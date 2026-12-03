@@ -57,20 +57,20 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@clack/prompts": "1.8.1",
+    "@clack/prompts": "1.9.0",
     "citty": "0.2.2",
     "diff": "9.0.0",
     "jsonc-parser": "3.3.1",
     "magic-string": "1.4.5",
     "node-diff3": "3.2.1",
-    "oxc-parser": "0.156.0",
-    "semver": "7.8.5",
+    "oxc-parser": "0.160.0",
+    "semver": "7.8.6",
     "yaml": "2.9.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@buildkitgg/typescript-config": "workspace:*",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@types/semver": "7.8.0",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
