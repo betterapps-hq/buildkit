@@ -26,7 +26,7 @@
   "version": "0.2.1",
   "type": "module",
   "devDependencies": {
-    "@types/node": "^24.19.2",
+    "@types/node": "^24.19.4",
     "@buildkitgg/typescript-config": "workspace:*",
     "vitest": "catalog:",
     "@vitest/coverage-v8": "catalog:",
