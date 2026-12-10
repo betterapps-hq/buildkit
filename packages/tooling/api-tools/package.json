@@ -8,9 +8,9 @@
     "release:check": "node src/check-release.mjs"
   },
   "devDependencies": {
-    "@microsoft/api-extractor": "^7.60.0",
+    "@microsoft/api-extractor": "^7.60.2",
     "@buildkitgg/typescript-config": "workspace:*",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "typescript": "catalog:"
   }
 }

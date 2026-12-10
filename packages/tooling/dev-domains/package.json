@@ -7,18 +7,18 @@
   "license": "MIT",
   "description": "Worktree-aware development domains built on Portless",
   "dependencies": {
-    "@clack/prompts": "1.8.1",
+    "@clack/prompts": "1.9.0",
     "c12": "^3.3.4",
     "citty": "0.2.2",
     "cross-spawn": "^7.0.6",
-    "package-manager-detector": "1.9.0",
-    "portless": "0.15.12",
+    "package-manager-detector": "1.10.0",
+    "portless": "0.19.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@buildkitgg/typescript-config": "workspace:*",
     "@types/cross-spawn": "^6.0.6",
-    "@types/node": "24.19.2",
+    "@types/node": "24.19.4",
     "@vitest/coverage-v8": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:",
