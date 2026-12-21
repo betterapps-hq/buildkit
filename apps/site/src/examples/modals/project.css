@@ -1,0 +1,189 @@
+html[data-example="modals"] {
+  color-scheme: light;
+  overflow: hidden;
+}
+[data-example="modals"] #root {
+  padding: 0;
+}
+[data-example="modals"] :is(.fui-FluentProvider, .fui-DialogSurface__backdrop, [data-slot="dialog-overlay"]) {
+  background: transparent;
+  backdrop-filter: none;
+}
+[data-example="modals"] :is(.decision, .project-form) {
+  position: fixed;
+  inset: auto;
+  top: calc(50% - 3px);
+  left: 50%;
+  translate: -50% -50%;
+  margin: 0;
+  width: min(428px, 100% - 32px);
+  max-width: none;
+  display: grid;
+  gap: 0;
+  color: #101521;
+  background: white;
+  border: 0;
+  border-radius: 14px;
+  box-shadow:
+    0 8px 22px -6px #1644994a,
+    0 4px 8px #1239900a;
+  padding: 27px;
+  font: 400 16px/1.5 var(--font-sans);
+  letter-spacing: -0.012em;
+  outline: 0;
+}
+[data-example="modals"] .decision.fui-DialogSurface {
+  transform: none;
+  border-radius: 8px;
+  animation: none;
+}
+.decision .fui-DialogBody {
+  display: block;
+}
+.decision :is(h2, [data-slot="dialog-title"], .fui-DialogTitle) {
+  margin: 0;
+  font: 600 21px/26px var(--font-sans);
+  letter-spacing: -0.028em;
+}
+.decision :is(p, [data-slot="dialog-description"]) {
+  font: 400 16px/24px var(--font-sans);
+  color: #455169;
+  margin: 9px 0 0;
+}
+.decision :is([data-slot="dialog-footer"], .fui-DialogActions),
+.project-form > div {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+  gap: 10px;
+  align-items: center;
+  margin: 23px 0 0;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.decision .fui-DialogActions {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+}
+.decision button,
+.project-form button {
+  background: white;
+  color: #101521;
+  border: 1px solid #cbd6ec;
+  box-shadow: none;
+  border-radius: 7px;
+  min-width: auto;
+  font: 450 14px/1.25 var(--font-sans);
+  letter-spacing: -0.012em;
+  height: 39px;
+  padding: 0 15px;
+  cursor: pointer;
+}
+.decision button:last-child {
+  background: #17181d;
+  color: white;
+  border-color: transparent;
+}
+.decision .fui-Button {
+  border-radius: 4px;
+}
+.decision .fui-Button:last-child {
+  background: #0f6cbd;
+}
+.decision button:hover,
+.project-form button:hover {
+  filter: brightness(0.92);
+}
+.decision button:focus-visible,
+.project-form button:focus-visible {
+  outline: 2px solid #164ff4;
+  outline-offset: 2px;
+}
+.project-form label {
+  font-size: 15px;
+}
+.project-form input {
+  font: inherit;
+  color: inherit;
+  margin-top: 6px;
+  min-width: 0;
+  height: 40px;
+  border-radius: 7px;
+  border: 1px solid #dce2ec;
+  padding-inline: 11px;
+}
+.project-form input:focus {
+  outline: 1px solid #164ff4;
+  outline-offset: -1px;
+}
+.project-form > div {
+  justify-content: space-between;
+  font-size: 14px;
+  min-height: 36px;
+}
+.project-form button,
+.project-form span {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.project-form button {
+  height: 36px;
+  padding-inline: 11px;
+}
+.project-form svg {
+  width: 16px;
+  height: 16px;
+}
+.project-form span {
+  color: #455169;
+}
+.project-form .restored {
+  color: #007545;
+}
+@media (max-width: 480px) {
+  [data-example="modals"] :is(.decision, .project-form) {
+    padding: 20px;
+    top: calc(50% - 11px);
+  }
+  .decision :is(h2, [data-slot="dialog-title"], .fui-DialogTitle) {
+    font-size: 18px;
+    line-height: 23px;
+  }
+  .decision :is(p, [data-slot="dialog-description"]) {
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .decision button,
+  .project-form button {
+    height: 37px;
+    padding: 0 12px;
+  }
+  .decision :is([data-slot="dialog-footer"], .fui-DialogActions),
+  .project-form > div {
+    margin-top: 20px;
+  }
+  .project-form > div,
+  .project-form button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 325px) {
+  [data-example="modals"] :is(.decision, .project-form) {
+    padding: 15px;
+  }
+  .decision button,
+  .project-form button {
+    padding-inline: 8px;
+  }
+  .project-form button svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}

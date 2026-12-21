@@ -5,13 +5,11 @@ import { defineConfig, lazyPlugins, type Plugin } from "vite-plus"
 const page = fileURLToPath(new URL("index.html", import.meta.url))
 const frame = fileURLToPath(new URL("example.html", import.meta.url))
 const memoryRouter = fileURLToPath(new URL("src/frame/memoryRouter.ts", import.meta.url))
-const watchedModals = fileURLToPath(new URL("src/frame/watchedModals.ts", import.meta.url))
 
 /**
- * Three changes the example frames need, kept out of the code they show. The routing example's router lives in memory,
- * so the frame never adds to the visitor's history. The modals example's manager reports each confirm to the page's
- * wire line. The configuration example keeps its development-only overrides in this production build, since
- * overriding is what it demonstrates.
+ * Two changes the example frames need, kept out of the code they show. The routing example's router lives in memory,
+ * so the frame never adds to the visitor's history. The configuration example keeps its development-only overrides
+ * in the production build so visitors can try them.
  */
 function exampleFrames(): Plugin {
   const isFile = (id: string | undefined, file: string) => id?.replaceAll("\\", "/").endsWith(file) ?? false
@@ -22,13 +20,6 @@ function exampleFrames(): Plugin {
     resolveId(source, importer) {
       if (source === "react-router" && isFile(importer, "/src/examples/routing/router.tsx")) {
         return memoryRouter
-      }
-
-      if (
-        source === "@buildkitgg/shadcn-modals-manager" &&
-        isFile(importer, "/src/examples/modals/ProjectNameForm.tsx")
-      ) {
-        return watchedModals
       }
 
       return null

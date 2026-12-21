@@ -1,26 +1,16 @@
-import { Check, Copy, File, FileCode } from "lucide-react"
+import { File, FileCode } from "lucide-react"
 import { useState, type KeyboardEvent } from "react"
 import { tokenize } from "../../components/Code"
+import { CopyButton } from "../../components/CopyButton"
 import type { Example } from "./content"
 
 /** The example's files as tabs, with the lines that matter tinted. Copy takes the whole file in view. */
 export function Editor({ example }: { example: Example }) {
   const [active, setActive] = useState(example.active)
-  const [copied, setCopied] = useState(false)
   const file = example.files.find((item) => item.name === active) ?? example.files[0]
   const lines = file.source.replace(/\n$/, "").split("\n")
   const highlight = new Set(file.highlight)
   const tabId = (name: string) => `example-${example.id}-file-${name.replace(/\W/g, "-")}`
-
-  function copy() {
-    navigator.clipboard
-      .writeText(file.source)
-      .then(() => {
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1600)
-      })
-      .catch(() => setCopied(false))
-  }
 
   function onTabKey(event: KeyboardEvent<HTMLDivElement>) {
     const index = example.files.indexOf(file)
@@ -43,8 +33,6 @@ export function Editor({ example }: { example: Example }) {
     setActive(next.name)
     document.getElementById(tabId(next.name))?.focus()
   }
-
-  const CopyIcon = copied ? Check : Copy
 
   return (
     <div className="ex-editor">
@@ -78,10 +66,7 @@ export function Editor({ example }: { example: Example }) {
             )
           })}
         </div>
-        <button type="button" className="ex-copy ex-copy-bar" onClick={copy}>
-          <CopyIcon aria-hidden="true" />
-          {copied ? "Copied" : "Copy"}
-        </button>
+        <CopyButton key={file.name} label={`Copy ${file.name}`} value={file.source} />
       </div>
       <pre
         id={`example-${example.id}-source`}
@@ -108,10 +93,6 @@ export function Editor({ example }: { example: Example }) {
           ))}
         </code>
       </pre>
-      <button type="button" className="ex-copy ex-copy-row" onClick={copy}>
-        <CopyIcon aria-hidden="true" />
-        {copied ? "Copied" : `Copy ${file.name}`}
-      </button>
     </div>
   )
 }

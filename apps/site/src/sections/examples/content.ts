@@ -1,7 +1,11 @@
 import type { ExampleId, WirePart } from "../../frame/bridge"
 
 // The editor shows the same files the frame runs
-const SOURCES = import.meta.glob<string>("../../examples/*/*", { query: "?raw", import: "default", eager: true })
+const SOURCES = import.meta.glob<string>("../../examples/{alerts,configuration,preferences,routing}/*", {
+  query: "?raw",
+  import: "default",
+  eager: true
+})
 
 function source(path: string) {
   const text = SOURCES[`../../examples/${path}`]
@@ -15,9 +19,6 @@ function source(path: string) {
 
 export type ExampleFile = { name: string; source: string; highlight?: readonly number[] }
 
-/** The package each layer of an example comes from, with the role it plays. */
-export type Layer = { role: string; name: string }
-
 /**
  * What the preview bar offers beside its hint: Reload, an Online and Offline switch, a `refresh()` call, or a browser's
  * Back, Forward, Reload and address.
@@ -27,7 +28,6 @@ export type Control = "reload" | "network" | "refresh" | "browser"
 export type Example = {
   id: ExampleId
   chip: string
-  layers: Layer[]
   title: string
   description: string
   hint: string
@@ -46,28 +46,8 @@ function lines(first: number, last: number) {
 
 export const EXAMPLES: Example[] = [
   {
-    id: "modals",
-    chip: "Modal results",
-    layers: [
-      { role: "Core", name: "modal-core" },
-      { role: "React", name: "react-modals" },
-      { role: "shadcn", name: "shadcn-modals-manager" }
-    ],
-    title: "Await a decision",
-    description:
-      "Open a modal and await its typed result. Ask before discarding unsaved changes, then act on the answer.",
-    hint: "Edit the name, then press Cancel",
-    files: [{ name: "ProjectNameForm.tsx", source: source("modals/ProjectNameForm.tsx"), highlight: lines(12, 22) }],
-    active: "ProjectNameForm.tsx",
-    wire: [{ label: "confirm()", value: "not called yet", tone: "muted" }]
-  },
-  {
     id: "preferences",
     chip: "Stored preferences",
-    layers: [
-      { role: "Core", name: "preferences-core" },
-      { role: "React", name: "react-preferences" }
-    ],
     title: "Remember every choice",
     description: "Typed defaults and overrides, saved to storage and synced across tabs and sessions.",
     hint: "Pick a size, then reload",
@@ -79,11 +59,6 @@ export const EXAMPLES: Example[] = [
   {
     id: "alerts",
     chip: "Inline alerts",
-    layers: [
-      { role: "Core", name: "alert-core" },
-      { role: "React", name: "react-alerts" },
-      { role: "shadcn", name: "shadcn-alerts-manager" }
-    ],
     title: "A queue for every region",
     description:
       "Send each alert to the region it belongs in. A failed save shows beside the form, and saving again replaces it instead of stacking another.",
@@ -96,11 +71,6 @@ export const EXAMPLES: Example[] = [
   {
     id: "routing",
     chip: "Route panels",
-    layers: [
-      { role: "Core", name: "router-core" },
-      { role: "React", name: "react-routing" },
-      { role: "React Router", name: "react-router" }
-    ],
     title: "Tabs and panels that live in the URL",
     description:
       "Keep route tabs and panels in sync with back, forward, refresh, and deep links. Closing a panel returns to where it opened.",
@@ -121,10 +91,6 @@ export const EXAMPLES: Example[] = [
   {
     id: "configuration",
     chip: "Config overrides",
-    layers: [
-      { role: "Core", name: "configuration-core" },
-      { role: "React", name: "react-configuration" }
-    ],
     title: "Settings with safe defaults",
     description:
       "Load settings from your service, typed from their defaults. Override any of them locally while you build.",

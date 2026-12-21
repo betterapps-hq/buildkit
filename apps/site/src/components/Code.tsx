@@ -91,7 +91,11 @@ export function Code({ lines, numbered = false, highlight, className, label }: C
             className={index + 1 === highlight ? "code-line is-highlighted" : "code-line"}
             data-line={index + 1}
           >
-            {numbered && <span className="code-no">{index + 1}</span>}
+            {numbered && (
+              <span className="code-no" aria-hidden="true">
+                {index + 1}
+              </span>
+            )}
             <span className="code-text">
               {tokenize(line).map((token, tokenIndex) => (
                 <span key={tokenIndex} className={`tok-${token.kind}`}>

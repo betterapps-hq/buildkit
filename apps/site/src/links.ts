@@ -6,8 +6,7 @@ export const links = {
   reference: `${docs}reference/`,
   routing: `${docs}routing/`,
   storybook: __STORYBOOK_URL__,
-  github: "https://github.com/betterapps-hq/buildkit",
-  portless: "https://github.com/vercel-labs/portless"
+  github: "https://github.com/betterapps-hq/buildkit"
 }
 
 /** The guide page for one package, such as `packageGuide("dev-domains")`. */
