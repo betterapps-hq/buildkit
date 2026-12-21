@@ -49,24 +49,30 @@ Pages as DNS-only records. To set the domain up again, configure the custom doma
 records at GitHub Pages in Cloudflare. Keep them DNS-only during GitHub's domain and certificate verification, then
 verify HTTPS and the canonical redirect. Use the Cloudflare `cf` CLI for DNS changes.
 
-The marketing page has its own dark blue design, set in Geist and Geist Mono, with the Stack mark as its logo; the
-reference site uses matching blue accents. The page is prerendered to static HTML, animated with GSAP, and keeps its
-final state when reduced motion is requested.
+The marketing page uses Geist and Geist Mono. Its wordmark and favicon share a folded blue b. The **Landing redesign**
+page in [Pen](https://pen.dev) has the desktop and phone layouts, dialog states, and tool previews.
 
-The page's design lives in `design/buildkit.pen`, a [Pen](https://pen.dev) file with the desktop and phone layouts side
-by side. Change the design there first, then match the page to it.
+The site prerenders to static HTML. WebGL animates the stack guides, worktree paths, and closing illustration while they
+are visible. Visitors who prefer reduced motion or have WebGL disabled see stills from the design.
 
 ## Interactive examples
 
-Each example on the page runs in its own frame, `apps/site/example.html`, so the styles of the site's generated shadcn
-components, the preferences example's root font size and the routing example's router stay out of the page. The frame
-runs the files in `apps/site/src/examples` on the real packages, and the editor beside it shows those same files, so the
-code and the running example can't drift apart. The formatter skips that folder, since its files are wrapped to fit the
-editor.
+The confirmation example runs the shadcn and Fluent UI modal managers. Switching libraries changes the package, code
+excerpt, Storybook link, and live dialog together. Discard restores the saved project name and returns `true`. Keep
+editing and Escape preserve the draft and return `false`. Reset opens a fresh example.
+
+The package directory links each layer to its guide. The adapter picker changes the destination of the row's guide link.
+Alerts, routing, preferences, and configuration also open live examples with their source files. Each example runs in
+`apps/site/example.html` to isolate its styles, focus handling, and router from the landing page.
+
+The Scaffolder preview opens at the localization prompt with **Server-rendered** already selected. Choose **Back** to
+change the rendering mode. If you enable localization, the next prompt asks for language tags. You can copy the
+resulting command and run it in your terminal to create the app.
+
+In the shadcn kit preview, choosing a style updates the installer command, such as
+`npx @buildkitgg/shadcn-sync --style vega`. The permission menu and invite form run locally and send no email.
 
 The frame code in `apps/site/src/frame` supplies what the examples assume: an `/api` that answers inside the frame (and
-fails while the preview is offline) and the state each example's wire line reports. Three build changes in
-`apps/site/vite.config.ts` keep that plumbing out of the code the editor shows. The routing example's
-`createBrowserRouter` keeps its history in memory, so it never adds to the visitor's Back button. The modals example's
-manager reports each `confirm()` to the wire line. The configuration example keeps its development-only overrides on in
-the production build.
+fails while the preview is offline), the state each example's wire line reports, and two build changes in
+`vite.config.ts`. The routing example's `createBrowserRouter` keeps its history in memory, so it never adds to the
+visitor's Back button, and the configuration example keeps its development-only overrides on in the production build.

@@ -32,12 +32,6 @@ a {
   padding: 18px 24px;
 }
 
-/* Modal results: the Cancel button keeps its own width under the field */
-[data-example="modals"] [data-slot="field"] > [data-slot="button"] {
-  align-self: flex-start;
-  width: auto;
-}
-
 /* Stored preferences: the page's text takes the size the reader picks, and the picker keeps its own */
 [data-example="preferences"] p {
   max-width: 32em;

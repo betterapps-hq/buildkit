@@ -59,6 +59,17 @@ function isPageMessage(data: unknown): data is PageMessage {
   )
 }
 
+export const readyMessage = "buildkit-example-ready"
+export const closeMessage = "buildkit-example-close"
+
+export function frameReady() {
+  window.parent.postMessage(readyMessage, window.location.origin)
+}
+
+export function requestClose() {
+  window.parent.postMessage(closeMessage, window.location.origin)
+}
+
 let latest: FrameState = { wire: [] }
 
 /** Frame side: shows a new state on the page's wire line. */
