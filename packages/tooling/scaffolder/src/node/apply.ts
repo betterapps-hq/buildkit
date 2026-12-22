@@ -258,7 +258,7 @@ export async function applyPlan(
         await removeFile(target)
       } else if (operation.content !== undefined) {
         if (operation.action === "create") {
-          await createExclusive(target, operation.content)
+          await createExclusive(target, operation.content, journal.fingerprint)
         } else {
           await writeAtomic(target, operation.content)
         }
@@ -347,8 +347,10 @@ async function rollback(root: string, journal: Journal): Promise<RollbackReport>
     }
 
     const hash = rawHash(state.kind === "file" ? state.content : undefined)
+    // Creating a file reserves its path with the fingerprint first, so this is a create that stopped part-way.
+    const reserved = entry.action === "create" && hash === rawHash(journal.fingerprint)
 
-    if (hash === entry.afterHash && hash !== entry.beforeHash) {
+    if (reserved || (hash === entry.afterHash && hash !== entry.beforeHash)) {
       if (entry.action === "create") {
         await removeFile(target)
         report.restored.push(entry.path)
