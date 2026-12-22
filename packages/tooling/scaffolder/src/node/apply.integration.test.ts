@@ -146,7 +146,7 @@ describe("applyPlan", () => {
     expect(listFiles(project).filter((file) => file.startsWith(".fixture/backup/"))).toEqual([])
   })
 
-  it("keeps a file that appeared at a path it was about to create, and rolls back the rest", async () => {
+  it.each(["mine\n", ""])("keeps a file (%j) that appeared where it was about to create one", async (content) => {
     await initProject()
     const planned = await planProject(context, addRequest(["auth", "i18n"]))
     const created = planned.operations.filter((operation) => operation.action === "create").map(({ path }) => path)
@@ -160,7 +160,7 @@ describe("applyPlan", () => {
           afterWrite: (path) => {
             if (path === created[0]) {
               ensureParent(join(project, raced))
-              writeFileSync(join(project, raced), "mine\n")
+              writeFileSync(join(project, raced), content)
             }
           }
         }
@@ -171,7 +171,7 @@ describe("applyPlan", () => {
     expect(error.message).toContain("EEXIST")
     expect(created.length).toBeGreaterThan(1)
     expect(created.filter((path) => existsSync(join(project, path)))).toEqual([raced])
-    expect(readFileSync(join(project, raced), "utf8")).toBe("mine\n")
+    expect(readFileSync(join(project, raced), "utf8")).toBe(content)
     expect(listFiles(project).filter((file) => file.endsWith(".tmp"))).toEqual([])
   })
 
@@ -279,7 +279,8 @@ describe("apply lock and recovery", () => {
     mkdirSync(join(project, "src/new"), { recursive: true })
     writeFileSync(join(project, "created.txt"), "ours\n")
     // A create that stopped after reserving its path, before its content was in place.
-    writeFileSync(join(project, "reserved.txt"), "")
+    writeFileSync(join(project, "reserved.txt"), fingerprint)
+    writeFileSync(join(project, "emptied.txt"), "")
     writeFileSync(join(project, "updated.txt"), "after\n")
     writeFileSync(join(project, backups, "updated.txt"), "before\n")
     writeFileSync(join(project, "untouched.txt"), "before\n")
@@ -297,13 +298,13 @@ describe("apply lock and recovery", () => {
           afterHash: rawHash("ours\n"),
           createdFolders: []
         },
-        {
-          path: "reserved.txt",
+        ...["reserved.txt", "emptied.txt"].map((path) => ({
+          path,
           action: "create",
           beforeHash: rawHash(undefined),
           afterHash: rawHash("ours\n"),
           createdFolders: []
-        },
+        })),
         {
           path: "updated.txt",
           action: "update",
@@ -354,9 +355,10 @@ describe("apply lock and recovery", () => {
     expect(result.status).toBe("recovered")
     expect(result.report.restored.sort()).toEqual(["created.txt", "deleted.txt", "reserved.txt", "updated.txt"])
     expect(result.report.unchanged.sort()).toEqual(["src/new/file.ts", "untouched.txt"])
-    expect(result.report.changed).toEqual(["elsewhere.txt"])
+    expect(result.report.changed.sort()).toEqual(["elsewhere.txt", "emptied.txt"])
     expect(existsSync(join(project, "created.txt"))).toBe(false)
     expect(existsSync(join(project, "reserved.txt"))).toBe(false)
+    expect(readFileSync(join(project, "emptied.txt"), "utf8")).toBe("")
     expect(readFileSync(join(project, "updated.txt"), "utf8")).toBe("before\n")
     expect(readFileSync(join(project, "deleted.txt"), "utf8")).toBe("deleted\n")
     expect(existsSync(join(project, "src/new"))).toBe(false)

@@ -1,5 +1,16 @@
 import { createHash, randomBytes } from "node:crypto"
-import { mkdirSync, readdirSync, renameSync, rmdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs"
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readdirSync,
+  renameSync,
+  rmdirSync,
+  rmSync,
+  statSync,
+  unlinkSync,
+  writeFileSync
+} from "node:fs"
 import { basename, dirname, join } from "node:path"
 import { setTimeout as delay } from "node:timers/promises"
 import { z } from "zod"
@@ -83,15 +94,26 @@ export async function writeAtomic(path: string, content: string, mode?: number):
 }
 
 /**
- * Creates a file only if it doesn't exist: an exclusive open reserves the path with an empty file, which fails if the
- * path appeared meanwhile, and the content then replaces it. If that stops part-way, the empty file stays for rollback
- * to remove.
+ * Creates a file only if it doesn't exist: an exclusive open reserves the path, which fails if the path appeared
+ * meanwhile, and the content then replaces the reservation. If that stops part-way, the file still holds the
+ * reservation's text, so rollback can tell it from someone else's file.
  *
  * Don't hard-link a temp file into place instead. On Windows, once the temp name is removed, the System process can keep
  * the file open for over 20 seconds, and no rename can replace it until then.
  */
-export async function createExclusive(path: string, content: string): Promise<void> {
-  writeFileSync(path, "", { flag: "wx" })
+export async function createExclusive(path: string, content: string, reservation: string): Promise<void> {
+  const file = openSync(path, "wx")
+
+  try {
+    writeFileSync(file, reservation)
+  } catch (error) {
+    // Rollback wouldn't recognize a partly written reservation, so it's removed here.
+    closeSync(file)
+    await removeFile(path).catch(() => undefined)
+    throw error
+  }
+
+  closeSync(file)
   await writeAtomic(path, content)
 }
 
