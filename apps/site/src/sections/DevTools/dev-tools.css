@@ -1,0 +1,257 @@
+.dev-tools {
+  padding-block: 112px 72px;
+}
+.dev-tools .lead {
+  max-width: 780px;
+}
+.jobs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  margin-top: 52px;
+}
+.jobs a {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: fit-content;
+  color: var(--bp-text);
+  font-size: 17px;
+  line-height: 25px;
+}
+.jobs strong {
+  display: block;
+  color: var(--bp-ink);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+  transition: color 0.15s;
+}
+.jobs a:hover strong {
+  color: var(--bp-blue);
+}
+.job-icon,
+.slab-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--bp-blue);
+  color: white;
+}
+.job-icon svg {
+  width: 25px;
+  height: 25px;
+}
+.slabs {
+  display: grid;
+  gap: 40px;
+  width: min(1312px, 100% - 2 * min(var(--gutter), 24px));
+  margin: 64px auto 0;
+}
+.slab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 48px;
+  overflow: clip;
+  padding: 52px 48px;
+  border-radius: 32px;
+  background: var(--bp-night);
+  color: var(--bp-night-ink);
+  scroll-margin-top: 24px;
+}
+.slab p {
+  color: var(--bp-night-text);
+}
+.slab h4 {
+  font-size: 18px;
+  line-height: 25px;
+  letter-spacing: -0.2px;
+}
+.slab .arrow-link {
+  margin-top: 14px;
+  color: var(--bp-night-blue);
+}
+.slab-head {
+  display: grid;
+  grid-template-columns: 476fr 740fr;
+}
+.slab-name {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-content: start;
+  column-gap: 20px;
+}
+.slab-icon {
+  grid-row: span 2;
+  width: 64px;
+  height: 64px;
+  border-radius: 17px;
+}
+.slab-icon svg {
+  width: 31px;
+  height: 31px;
+}
+.slab-name h3 {
+  font-size: 36px;
+  line-height: 41px;
+  letter-spacing: -0.9px;
+}
+.slab .slab-name p {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  line-height: 23px;
+}
+.slab .slab-purpose p {
+  font-size: 19px;
+  line-height: 1.6;
+}
+.slab-panels {
+  display: grid;
+  gap: 24px;
+}
+.panel {
+  min-width: 0;
+  overflow: clip;
+  border: 1px solid var(--bp-night-line);
+  border-radius: 22px;
+  background: var(--bp-night-code);
+}
+.panel-head {
+  padding: 21px 29px 22px;
+  background: var(--bp-night-panel);
+}
+.panel-head p {
+  margin-top: 4px;
+  font-size: 16px;
+  line-height: 24px;
+}
+.panel .code {
+  padding: 26px 29px 25px;
+}
+.small-tools-intro {
+  padding-top: 96px;
+}
+.small-tools-intro h3 {
+  font-size: 26px;
+  line-height: 1.3;
+  letter-spacing: -0.5px;
+}
+.small-tools-intro p {
+  margin-top: 8px;
+  font-size: 18px;
+}
+.small-tools {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 32px;
+  margin-top: 36px;
+}
+@media (max-width: 1263px) {
+  .small-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 1179px) {
+  .slab {
+    gap: 40px;
+    padding: 44px 36px;
+  }
+  .slab-head {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+}
+@media (max-width: 767px) {
+  .dev-tools {
+    padding-top: 72px;
+  }
+  .jobs {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    margin-top: 28px;
+  }
+  .jobs a {
+    gap: 14px;
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .jobs strong {
+    font-size: 20px;
+    line-height: 27px;
+  }
+  .job-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+  }
+  .slabs {
+    gap: 24px;
+    width: calc(100% - 32px);
+    margin-top: 32px;
+  }
+  /* On phones a slab's parts sit edge to edge, divided by lines. */
+  .slab {
+    gap: 0;
+    padding: 0;
+    border-radius: 24px;
+  }
+  .slab-head {
+    gap: 14px;
+    padding: 26px 20px 24px;
+  }
+  .slab-name {
+    grid-template-columns: 52px 1fr;
+    column-gap: 14px;
+  }
+  .slab-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+  }
+  .slab-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+  .slab-name h3 {
+    font-size: 26px;
+    line-height: 31px;
+    letter-spacing: -0.5px;
+  }
+  .slab .slab-name p {
+    font-size: 14px;
+    line-height: 21px;
+  }
+  .slab .slab-purpose p {
+    font-size: 17px;
+  }
+  .slab-panels {
+    gap: 0;
+  }
+  .panel {
+    border-width: 1px 0 0;
+    border-radius: 0;
+  }
+  .panel-head {
+    padding: 20px 20px 0;
+    background: none;
+  }
+  .panel .code {
+    padding: 14px 20px 22px;
+  }
+  .small-tools-intro {
+    padding-top: 64px;
+  }
+  .small-tools-intro h3 {
+    font-size: 23px;
+  }
+  .small-tools-intro p {
+    font-size: 17px;
+  }
+  .small-tools {
+    gap: 16px;
+    margin-top: 26px;
+  }
+}

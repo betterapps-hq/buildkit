@@ -1,0 +1,22 @@
+.flowing-lines {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url(/flowing-lines.webp) center/100% 100%;
+}
+.flowing-lines canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+.flowing-lines canvas[data-ready] {
+  opacity: 1;
+}
+@media (max-width: 640px) {
+  .flowing-lines {
+    background-image: url(/flowing-lines-narrow.webp);
+  }
+}

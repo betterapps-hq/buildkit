@@ -1,0 +1,31 @@
+.app-packages {
+  padding-block: 104px 120px;
+}
+.app-packages h2 {
+  max-width: 660px;
+}
+.app-packages .lead {
+  max-width: 900px;
+}
+.annotated {
+  position: relative;
+  height: 730px;
+  margin-top: 72px;
+}
+@media (max-width: 1263px) {
+  .screen-only {
+    display: none;
+  }
+  .annotated {
+    height: auto;
+    margin-top: 48px;
+  }
+}
+@media (max-width: 640px) {
+  .app-packages {
+    padding-block: 48px 72px;
+  }
+  .annotated {
+    margin-top: 36px;
+  }
+}

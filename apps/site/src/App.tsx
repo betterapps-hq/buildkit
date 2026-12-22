@@ -1,10 +1,10 @@
-import { ClosingCta } from "./sections/ClosingCta"
-import { Examples } from "./sections/Examples"
+import { AppPackages } from "./sections/AppPackages/AppPackages"
+import { DevTools } from "./sections/DevTools/DevTools"
 import { Footer } from "./sections/Footer"
 import { Header } from "./sections/Header"
 import { Hero } from "./sections/Hero"
-import { Packages } from "./sections/Packages"
-import { Tooling } from "./sections/Tooling"
+import { PackageLayers } from "./sections/PackageLayers"
+import { Start } from "./sections/Start"
 
 export function App() {
   return (
@@ -15,10 +15,10 @@ export function App() {
       <Header />
       <main id="main" tabIndex={-1}>
         <Hero />
-        <Examples />
-        <Packages />
-        <Tooling />
-        <ClosingCta />
+        <AppPackages />
+        <PackageLayers />
+        <DevTools />
+        <Start />
       </main>
       <Footer />
     </>

@@ -1,4 +1,3 @@
-import { ArrowUp } from "lucide-react"
 import { Link } from "../components/Link"
 import { Logo } from "../components/Logo"
 import { links, packageGuide } from "../links"
@@ -7,28 +6,26 @@ import "./footer.css"
 const year = new Date().getUTCFullYear()
 
 const groups = {
-  Resources: {
+  "App packages": {
+    Modals: packageGuide("react-modals"),
+    Alerts: packageGuide("react-alerts"),
+    Themes: packageGuide("react-theme"),
+    Routing: packageGuide("react-routing"),
+    Preferences: packageGuide("react-preferences"),
+    Configuration: packageGuide("react-configuration")
+  },
+  "Dev tools": {
+    Scaffolder: packageGuide("scaffolder"),
+    "Dev domains": packageGuide("dev-domains"),
+    "shadcn sync": packageGuide("shadcn-sync")
+  },
+  Learn: {
     "Package guides": links.packages,
     "API reference": links.reference,
-    Storybook: links.storybook,
-    Examples: "#examples"
-  },
-  Packages: {
-    Modals: packageGuide("modal-core"),
-    Alerts: packageGuide("alert-core"),
-    Themes: packageGuide("theme-core"),
-    "All packages": links.packages
-  },
-  Tools: {
-    "Dev domains": packageGuide("dev-domains"),
-    Scaffolder: packageGuide("scaffolder"),
-    "shadcn kit": packageGuide("shadcn-sync"),
-    CLI: packageGuide("cli")
+    Storybook: links.storybook
   },
   Project: {
     GitHub: links.github,
-    Contributing: `${links.github}/blob/main/CONTRIBUTING.md`,
-    Issues: `${links.github}/issues`,
     "MIT license": `${links.github}/blob/main/LICENSE`
   }
 }
@@ -37,12 +34,12 @@ export function Footer() {
   return (
     <footer className="footer">
       <div className="container">
-        <div className="footer-top">
-          <div className="footer-brand">
-            <a href="#top" aria-label="Buildkit home">
+        <div className="footer-links">
+          <div className="footer-about">
+            <a href="#top" aria-label="Back to the top">
               <Logo />
             </a>
-            <p>Open-source TypeScript packages for everyday app behavior.</p>
+            <p>App packages and dev tools for TypeScript projects.</p>
           </div>
           <nav aria-label="Footer">
             {Object.entries(groups).map(([title, items]) => (
@@ -59,14 +56,9 @@ export function Footer() {
             ))}
           </nav>
         </div>
-        <div className="copyright">
-          <span>
-            © {year} <Link href="https://betterapps.io">Better Apps</Link>
-          </span>
-          <a href="#top">
-            Back to top <ArrowUp />
-          </a>
-        </div>
+        <p className="copyright">
+          © {year} <Link href="https://betterapps.io">Better Apps</Link>
+        </p>
       </div>
     </footer>
   )

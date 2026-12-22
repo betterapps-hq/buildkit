@@ -1,87 +1,74 @@
 .footer {
+  padding-block: 72px 40px;
   border-top: 1px solid var(--bp-line);
-  padding-block: 75px 37px;
-  font-size: 15px;
-  color: var(--bp-text);
 }
-.footer-top {
+.footer-links {
   display: grid;
-  grid-template-columns: 31.4% 1fr;
+  grid-template-columns: 369fr 847fr;
 }
-.footer-brand p {
-  margin-top: 16px;
-  max-width: 241px;
-  font-size: 15px;
+.footer-about p {
+  max-width: 260px;
+  margin-top: 18px;
+  font-size: 16px;
+  line-height: 1.6;
 }
-.footer-brand a {
+.footer-about a {
   display: block;
   width: fit-content;
 }
 .footer nav {
   display: grid;
-  grid-template-columns: repeat(3, 1fr) 0.68fr;
+  grid-template-columns: repeat(3, 229fr) 160fr;
 }
 .footer h2 {
-  font-size: 15px;
-  color: var(--bp-ink);
-  letter-spacing: -0.012em;
-  margin: 4px 0 10px;
-  line-height: 1.25;
+  margin-bottom: 7px;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0;
 }
 .footer li a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 33px;
+  display: inline-block;
+  padding-block: 7px;
+  color: var(--bp-text);
+  font-size: 16px;
+  line-height: 22px;
 }
-.footer a:hover {
+.footer li a:hover,
+.copyright a:hover {
   color: var(--bp-blue);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 .copyright {
-  margin-top: 55px;
-  padding-top: 24px;
-  border-top: 1px solid var(--bp-line);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  line-height: 19px;
+  margin-top: 57px;
   color: var(--bp-muted);
-}
-.copyright > a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.copyright svg {
-  width: 14px;
-  height: 14px;
+  font-size: 15px;
+  line-height: 21px;
 }
 @media (max-width: 959px) {
-  .footer {
-    padding-block: 44px 34px;
-  }
-  .footer .container {
-    max-width: 650px;
-  }
-  .footer-top {
+  .footer-links {
     display: block;
   }
-  .footer-brand p {
-    max-width: 282px;
+  .footer-about p {
+    max-width: none;
+    margin-top: 14px;
   }
   .footer nav {
-    margin-top: 34px;
-    grid-template-columns: 1fr 1fr;
-    gap: 27px 26px;
-  }
-  .copyright {
-    margin-top: 30px;
+    margin-top: 40px;
   }
 }
-@media (max-width: 365px) {
+@media (max-width: 640px) {
+  .footer {
+    padding-block: 48px 36px;
+  }
+  .footer nav {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 20px;
+  }
+  .footer li a {
+    padding-block: 8px;
+  }
   .copyright {
-    font-size: 13px;
+    margin-top: 28px;
   }
 }

@@ -1,0 +1,140 @@
+.start {
+  position: relative;
+  isolation: isolate;
+  padding-block: 136px 208px;
+  overflow: clip;
+}
+.start h2 {
+  font-size: 76px;
+  line-height: 1.05;
+  letter-spacing: -2.6px;
+  text-align: center;
+}
+.start .lead {
+  max-width: 600px;
+  margin: 22px auto 64px;
+  text-align: center;
+  text-wrap: balance;
+}
+.ways {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 1088px;
+  margin-inline: auto;
+  border-radius: 28px;
+  overflow: clip;
+  box-shadow:
+    0 2px 6px #0b2a6b2e,
+    0 28px 72px #0b2a6b3d;
+}
+.way {
+  padding: 52px 48px 48px;
+  background: white;
+}
+.way.night {
+  background: var(--bp-night);
+  color: var(--bp-night-ink);
+}
+.way h3 {
+  font-size: 26px;
+  line-height: 34px;
+  letter-spacing: -0.5px;
+}
+.way p {
+  margin-top: 8px;
+  line-height: 27px;
+}
+.way.night p {
+  color: var(--bp-night-text);
+}
+.way-command {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  margin: 28px 0;
+  padding: 0 8px 0 19px;
+  border: 1px solid var(--bp-line);
+  border-radius: 12px;
+  font-size: 16px;
+}
+.night .way-command {
+  border-color: var(--bp-night-line);
+  background: var(--bp-night-panel);
+}
+.way-command code {
+  white-space: pre;
+}
+.way-copy {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  color: var(--bp-muted);
+}
+.way-copy:hover {
+  background: var(--bp-tile);
+  color: var(--bp-ink);
+}
+.night .way-copy {
+  color: var(--bp-night-text);
+}
+.night .way-copy:hover {
+  background: var(--bp-night-line);
+  color: white;
+}
+.way-copy svg {
+  width: 19px;
+  height: 19px;
+}
+.way.night .arrow-link {
+  color: var(--bp-night-blue);
+}
+.way.night :focus-visible {
+  outline-color: var(--bp-night-blue);
+}
+@media (max-width: 1099px) {
+  .start h2 {
+    font-size: clamp(38px, 9vw, 76px);
+    letter-spacing: -0.034em;
+  }
+  .ways {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 560px;
+  }
+}
+@media (max-width: 640px) {
+  .start {
+    --gutter: 16px;
+    padding-block: 88px 184px;
+  }
+  .start .lead {
+    margin: 16px auto 40px;
+  }
+  .ways {
+    border-radius: 24px;
+  }
+  .way {
+    padding: 30px 22px 32px;
+  }
+  .way h3 {
+    font-size: 23px;
+    line-height: 33px;
+  }
+  .way p {
+    margin-top: 2px;
+  }
+  .way-command {
+    height: 56px;
+    margin: 18px 0 20px;
+    padding-left: 13px;
+    font-size: 14px;
+  }
+}
+/* The command needs the whole row on a phone. */
+@media (max-width: 459px) {
+  .way-copy {
+    display: none;
+  }
+}

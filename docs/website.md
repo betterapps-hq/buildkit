@@ -49,30 +49,22 @@ Pages as DNS-only records. To set the domain up again, configure the custom doma
 records at GitHub Pages in Cloudflare. Keep them DNS-only during GitHub's domain and certificate verification, then
 verify HTTPS and the canonical redirect. Use the Cloudflare `cf` CLI for DNS changes.
 
-The marketing page uses Geist and Geist Mono. Its wordmark and favicon share a folded blue b. The **Landing redesign**
-page in [Pen](https://pen.dev) has the desktop and phone layouts, dialog states, and tool previews.
+The landing page uses Geist and Geist Mono. Its wordmark and favicon share a folded blue b. The **Landing v4** page in
+[Pen](https://pen.dev) has the desktop and phone layouts and the source of the page's artwork.
 
-The site prerenders to static HTML. WebGL animates the stack guides, worktree paths, and closing illustration while they
-are visible. Visitors who prefer reduced motion or have WebGL disabled see stills from the design.
+## Landing page
 
-## Interactive examples
+The page explains Buildkit in two halves: app packages, then dev tools. Each section makes one point.
 
-The confirmation example runs the shadcn and Fluent UI modal managers. Switching libraries changes the package, code
-excerpt, Storybook link, and live dialog together. Discard restores the saved project name and returns `true`. Keep
-editing and Escape preserve the draft and return `false`. Reset opens a fresh example.
+- **App packages** labels the parts of a sample app that a package runs, then lists every package by layer: TypeScript
+  core, React bindings, and adapters. Every package links to its guide.
+- **How a package fits your app** follows one dialog through its adapter, React bindings, and core.
+- **Dev tools** gives the Scaffolder, dev domains, and shadcn sync a panel each. The API mocker and anti-slop rules come
+  after them as smaller packages.
 
-The package directory links each layer to its guide. The adapter picker changes the destination of the row's guide link.
-Alerts, routing, preferences, and configuration also open live examples with their source files. Each example runs in
-`apps/site/example.html` to isolate its styles, focus handling, and router from the landing page.
+In the shadcn sync panel, picking an option adds its flag to the install command, such as `--style vega`. The other
+samples are fixed. When a package's API, a CLI's wording, or shadcn sync's options change, update the sample that shows
+it.
 
-The Scaffolder preview opens at the localization prompt with **Server-rendered** already selected. Choose **Back** to
-change the rendering mode. If you enable localization, the next prompt asks for language tags. You can copy the
-resulting command and run it in your terminal to create the app.
-
-In the shadcn kit preview, choosing a style updates the installer command, such as
-`npx @buildkitgg/shadcn-sync --style vega`. The permission menu and invite form run locally and send no email.
-
-The frame code in `apps/site/src/frame` supplies what the examples assume: an `/api` that answers inside the frame (and
-fails while the preview is offline), the state each example's wire line reports, and two build changes in
-`vite.config.ts`. The routing example's `createBrowserRouter` keeps its history in memory, so it never adds to the
-visitor's Back button, and the configuration example keeps its development-only overrides on in the production build.
+The site prerenders to static HTML. The lines behind the closing section move while they are on screen. Visitors who
+prefer reduced motion or have WebGL disabled see a still.

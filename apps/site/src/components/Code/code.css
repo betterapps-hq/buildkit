@@ -1,0 +1,60 @@
+:root {
+  --code-text: #1b2336;
+  --code-keyword: #7a35d8;
+  --code-string: #08734f;
+  --code-name: #164ff4;
+  --code-type: #a8480a;
+  --code-quiet: #5a667e;
+}
+.night {
+  --code-text: #e8edfb;
+  --code-keyword: #cdb2ff;
+  --code-string: #8ce8bc;
+  --code-name: #9abcff;
+  --code-type: #ffc79a;
+  --code-quiet: #93a0bf;
+}
+.code {
+  font-size: 15px;
+  line-height: 26px;
+  overflow-x: auto;
+  font-variant-ligatures: none;
+}
+.code-line {
+  display: block;
+  min-height: 1lh;
+  width: max-content;
+}
+.code-line.narrow-only {
+  display: none;
+}
+.code-text {
+  color: var(--code-text);
+}
+.code-keyword {
+  color: var(--code-keyword);
+}
+.code-string {
+  color: var(--code-string);
+}
+.code-name {
+  color: var(--code-name);
+}
+.code-type {
+  color: var(--code-type);
+}
+.code-quiet {
+  color: var(--code-quiet);
+}
+@media (max-width: 640px) {
+  .code {
+    font-size: 14px;
+    line-height: 25px;
+  }
+  .code-line.narrow-only {
+    display: block;
+  }
+  .code-line.wide-only {
+    display: none;
+  }
+}
