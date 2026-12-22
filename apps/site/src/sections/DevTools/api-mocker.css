@@ -1,0 +1,128 @@
+.mock,
+.mock-uses li {
+  border: 1px solid var(--bp-line);
+  border-radius: 16px;
+  background: white;
+}
+.mock {
+  padding: 21px 23px;
+}
+.mock-uses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 32px;
+}
+.mock-uses li {
+  position: relative;
+  min-height: 144px;
+  padding: 17px 19px;
+}
+/* The line from the mock to each place that uses it */
+.mock-uses li::before,
+.mock-uses li::after {
+  content: "";
+  position: absolute;
+}
+.mock-uses li::before {
+  left: 35px;
+  top: -33px;
+  width: 2px;
+  height: 32px;
+  background: var(--bp-blue);
+}
+.mock-uses li::after {
+  left: 31px;
+  top: -6px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--bp-blue);
+  border-radius: 50%;
+  background: white;
+}
+.mock-uses h5 {
+  margin: 0 0 8px;
+  color: var(--bp-muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 21px;
+}
+.mock-uses .code {
+  font-size: 14px;
+  line-height: 25px;
+}
+.mock-uses p {
+  color: var(--bp-ink);
+  font-size: 15px;
+  line-height: 21px;
+}
+.mock-uses svg {
+  width: 18px;
+  height: 18px;
+}
+.mock-passed {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  font-weight: 500;
+}
+.mock-passed svg {
+  color: var(--bp-green);
+}
+.mock-uses .mock-inbox {
+  padding-top: 4px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 23px;
+}
+.mock-message {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--bp-surface);
+}
+.mock-message svg {
+  color: var(--bp-blue);
+}
+@media (max-width: 640px) {
+  .mock {
+    padding: 17px;
+  }
+  .mock-uses {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 20px;
+    padding-left: 26px;
+  }
+  .mock-uses li {
+    min-height: 0;
+    padding: 17px;
+  }
+  /* The mock's line runs down the left side and turns in to each card. */
+  .mock-uses li::before {
+    left: -18px;
+    top: -21px;
+    width: 18px;
+    height: 50px;
+    border: solid var(--bp-blue);
+    border-width: 0 0 2px 2px;
+    background: none;
+  }
+  .mock-uses li + li::before {
+    top: -127px;
+    height: 156px;
+  }
+  .mock-uses li::after {
+    left: -5px;
+    top: 23px;
+  }
+}
+@media (max-width: 365px) {
+  .mock {
+    padding-inline: 12px;
+  }
+}

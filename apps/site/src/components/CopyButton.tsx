@@ -1,31 +1,42 @@
-import { Check, Copy } from "lucide-react"
+import { Check, Copy, X } from "lucide-react"
 import { useEffect, useState } from "react"
 
-export function CopyButton({ value, label = "Copy code" }: { value: string; label?: string }) {
-  const [message, setMessage] = useState("")
+const icons = { idle: Copy, copied: Check, failed: X }
+const messages = { idle: "", copied: "Copied", failed: "Couldn’t copy. Select the command and copy it instead." }
+
+type CopyButtonProps = { value: string; label: string; className?: string }
+
+export function CopyButton({ value, label, className }: CopyButtonProps) {
+  const [status, setStatus] = useState<keyof typeof icons>("idle")
+  const Icon = icons[status]
+
   useEffect(() => {
-    if (!message) {
+    if (status === "idle") {
       return
     }
 
-    const id = setTimeout(() => setMessage(""), 2000)
+    const id = setTimeout(() => setStatus("idle"), 2000)
 
     return () => clearTimeout(id)
-  }, [message, value])
+  }, [status])
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(value)
-      setMessage("Copied")
+      setStatus("copied")
     } catch {
-      setMessage("Copy failed")
+      setStatus("failed")
     }
   }
 
   return (
-    <button type="button" className="copy" onClick={copy} aria-label={label}>
-      {message === "Copied" ? <Check /> : <Copy />}
-      <span aria-live="polite">{message || "Copy"}</span>
-    </button>
+    <>
+      <button type="button" className={className} onClick={copy} aria-label={label}>
+        <Icon />
+      </button>
+      <span className="visually-hidden" aria-live="polite">
+        {messages[status]}
+      </span>
+    </>
   )
 }

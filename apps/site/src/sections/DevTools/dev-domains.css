@@ -1,0 +1,151 @@
+.worktrees-art {
+  position: relative;
+  aspect-ratio: 1312 / 478;
+  margin-inline: -48px;
+}
+.worktrees-art img {
+  position: absolute;
+  top: -10.9%;
+  left: 50%;
+  width: 100%;
+  height: auto;
+  translate: -50%;
+}
+.addresses table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  text-align: left;
+}
+.addresses th,
+.addresses td {
+  padding: 0;
+  font-weight: 500;
+}
+.addresses thead th {
+  width: 28.8%;
+  padding-bottom: 14px;
+  color: var(--bp-night-text);
+  font-size: 15px;
+  line-height: 21px;
+}
+.addresses thead th:first-child {
+  width: 18.6%;
+}
+.addresses thead th:nth-child(2) {
+  width: 23.8%;
+}
+.addresses tbody tr {
+  height: 62px;
+  border-top: 1px solid var(--bp-night-line);
+}
+.addresses tbody th {
+  font-size: 17px;
+}
+.addresses td {
+  color: var(--bp-night-text);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 400;
+}
+.addresses strong {
+  color: var(--bp-night-blue);
+  font-weight: 500;
+}
+.fixes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 56px;
+}
+.fixes li {
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--bp-night-line);
+}
+.fixes p {
+  max-width: 500px;
+  margin: 6px 0 12px;
+}
+.fixes code {
+  font-size: 15px;
+  line-height: 26px;
+}
+@media (max-width: 1263px) {
+  /* Too narrow for four columns: each worktree lists its addresses. */
+  .addresses table,
+  .addresses tbody,
+  .addresses tr,
+  .addresses tbody th,
+  .addresses td {
+    display: block;
+  }
+  .addresses thead {
+    display: none;
+  }
+  .addresses tbody {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 18px 24px;
+  }
+  .addresses tbody tr {
+    height: auto;
+    border: 0;
+  }
+  .addresses tbody th {
+    font-size: 16px;
+    line-height: 24px;
+  }
+  .addresses td {
+    margin-top: 4px;
+    color: var(--bp-night-ink);
+    font-size: 14px;
+    line-height: 24px;
+  }
+}
+@media (max-width: 1179px) {
+  .worktrees-art {
+    margin-inline: -36px;
+  }
+  .fixes {
+    column-gap: 40px;
+  }
+  .fixes code {
+    font-size: 14px;
+    white-space: nowrap;
+  }
+}
+@media (max-width: 767px) {
+  .worktrees-art {
+    margin-inline: 0;
+  }
+  .addresses {
+    padding: 20px 20px 22px;
+  }
+  .fixes {
+    grid-template-columns: 1fr;
+    padding: 4px 20px 8px;
+    border-top: 1px solid var(--bp-night-line);
+  }
+  .fixes li {
+    padding-block: 18px;
+  }
+  .fixes li:first-child {
+    border: 0;
+  }
+  .slab .fixes p {
+    margin-bottom: 6px;
+    font-size: 16px;
+    line-height: 24px;
+  }
+}
+/* A phone shows the middle worktree at a readable size. */
+@media (max-width: 640px) {
+  .worktrees-art {
+    aspect-ratio: auto;
+    height: 366px;
+    overflow: clip;
+  }
+  .worktrees-art img {
+    top: -52px;
+    width: 1040px;
+  }
+}

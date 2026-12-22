@@ -1,0 +1,79 @@
+.app-screen {
+  position: absolute;
+  left: 252px;
+  width: 716px;
+  height: 664px;
+  border: 1px solid var(--bp-line);
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 24px 56px #1b2f6b1f;
+  color: #66728a;
+  font-size: 17px;
+  line-height: 24px;
+  user-select: none;
+}
+.app-screen-bar {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  height: 71px;
+  padding: 0 22px 0 23px;
+  border-bottom: 1px solid var(--bp-line);
+  font-weight: 500;
+}
+.app-screen-bar .part-reports {
+  margin-right: -6px;
+}
+.app-screen-bar .part-theme {
+  margin-left: auto;
+}
+.app-screen-title {
+  margin: 32px 27px 32px;
+  color: #4c5870;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 38px;
+  letter-spacing: -0.8px;
+}
+.app-screen .part-tabs {
+  margin-inline: 27px;
+}
+.app-screen .part-alert {
+  margin: 22px 27px 19px;
+}
+.app-screen-rows {
+  margin-inline: 27px;
+}
+.app-screen-rows div {
+  display: grid;
+  grid-template-columns: 428px 1fr auto;
+  padding-block: 14px;
+  height: 52px;
+}
+.app-screen-rows div + div {
+  border-top: 1px solid #e9edf4;
+}
+.app-screen-rows span:first-child {
+  font-weight: 500;
+}
+.app-screen-foot {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  height: 71px;
+  padding-right: 27px;
+  border-top: 1px solid var(--bp-line);
+}
+.app-screen .part-dialog {
+  position: absolute;
+  left: 47px;
+  top: 391px;
+  width: 380px;
+}
+@media (max-width: 1263px) {
+  .app-screen {
+    display: none;
+  }
+}

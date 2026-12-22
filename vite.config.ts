@@ -29,8 +29,6 @@ export default defineConfig({
       "packages/core/typescript-utils/src/index.ts",
       "packages/core/typescript-utils/reexports.json",
       "packages/core/typescript-utils/AGENTS.md",
-      // The site shows these files as written, wrapped to fit its code editor
-      "apps/site/src/examples/**",
       // Upstream copies, written by a sync script
       "**/src/vendor/**"
     ]

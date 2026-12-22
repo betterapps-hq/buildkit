@@ -1,0 +1,45 @@
+.findings {
+  padding: 5px 23px;
+  border: 1px solid var(--bp-line);
+  border-radius: 16px;
+  background: white;
+}
+.findings li {
+  padding-block: 14px 22px;
+}
+.findings li + li {
+  border-top: 1px solid var(--bp-line);
+}
+.findings code {
+  font-size: 15px;
+  line-height: 26px;
+  white-space: pre;
+}
+.finding-flagged {
+  text-decoration: underline wavy var(--bp-red) 1.5px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+}
+.findings h5 {
+  margin: 11px 0 4px;
+  color: var(--bp-red);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 21px;
+}
+.findings p {
+  font-size: 16px;
+  line-height: 23px;
+}
+@media (max-width: 640px) {
+  .findings {
+    padding: 3px 15px;
+  }
+  .findings code {
+    font-size: 14px;
+  }
+  .finding-assignment {
+    display: none;
+  }
+}

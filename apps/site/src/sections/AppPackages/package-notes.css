@@ -1,0 +1,138 @@
+.note h3 {
+  font-size: 21px;
+  line-height: 30px;
+  letter-spacing: -0.3px;
+}
+.note p {
+  margin: 6px 0;
+  line-height: 26px;
+}
+.note .package-link {
+  display: block;
+}
+@media (min-width: 1264px) {
+  /* --leader is how far a note's line reaches from the edge of its text. */
+  .note {
+    position: absolute;
+    left: 0;
+    width: 216px;
+  }
+  .note-example {
+    display: none;
+  }
+  .note h3 {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: var(--leader);
+  }
+  .note-leader {
+    position: relative;
+    flex: 1;
+    height: 2px;
+    margin-right: 8px;
+    background: var(--bp-blue);
+  }
+  .note-leader::after {
+    content: "";
+    position: absolute;
+    right: -8px;
+    top: -3px;
+    width: 8px;
+    height: 8px;
+    border: 2px solid var(--bp-blue);
+    border-radius: 50%;
+    background: white;
+  }
+  .note-react-configuration {
+    --leader: 271px;
+    top: 20px;
+  }
+  .note-react-routing {
+    --leader: 274px;
+    top: 181px;
+  }
+  .note-react-modals {
+    --leader: 295px;
+    top: 412px;
+  }
+  .note-react-theme,
+  .note-react-alerts,
+  .note-react-preferences {
+    --leader: 62px;
+    left: 1008px;
+    width: 208px;
+  }
+  .note-react-theme h3,
+  .note-react-alerts h3,
+  .note-react-preferences h3 {
+    position: relative;
+    width: auto;
+  }
+  .note-react-theme .note-leader,
+  .note-react-alerts .note-leader,
+  .note-react-preferences .note-leader {
+    position: absolute;
+    right: calc(100% + 12px);
+    width: calc(var(--leader) - 20px);
+    margin: 0;
+  }
+  .note-react-theme .note-leader::after,
+  .note-react-alerts .note-leader::after,
+  .note-react-preferences .note-leader::after {
+    right: auto;
+    left: -8px;
+  }
+  .note-react-theme {
+    --leader: 59px;
+    top: 20px;
+  }
+  .note-react-alerts {
+    top: 257px;
+  }
+  .note-react-preferences {
+    top: 613px;
+  }
+}
+@media (max-width: 1263px) {
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+    gap: 44px 32px;
+  }
+  .note-example {
+    display: grid;
+    place-items: center;
+    height: 212px;
+    margin-bottom: 16px;
+    border: 1px solid var(--bp-line);
+    border-radius: 16px;
+    background: var(--bp-surface);
+    user-select: none;
+  }
+  .note-example .part-dialog {
+    width: min(290px, 100% - 32px);
+  }
+  .note-example .part-alert {
+    width: calc(100% - 32px);
+    height: 58px;
+  }
+  .note-example .part-alert-text {
+    display: none;
+  }
+  .note-example .part-tabs {
+    gap: 22px;
+    font-size: 16px;
+  }
+  .note-example .part-tabs span {
+    padding-bottom: 9px;
+  }
+}
+@media (max-width: 640px) {
+  .notes {
+    gap: 36px;
+  }
+  .note:not(.note-react-modals) .note-example {
+    height: 104px;
+  }
+}

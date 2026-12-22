@@ -4,7 +4,6 @@ export const links = {
   docs,
   packages: `${docs}packages/`,
   reference: `${docs}reference/`,
-  routing: `${docs}routing/`,
   storybook: __STORYBOOK_URL__,
   github: "https://github.com/betterapps-hq/buildkit"
 }
