@@ -1,8 +1,16 @@
 # Change Log - @buildkitgg/catalog
 
-<!-- This log was last generated on Wed, 04 Nov 2026 03:09:03 GMT and should not be manually modified. -->
+<!-- This log was last generated on Tue, 22 Dec 2026 13:27:53 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.6.1
+
+Tue, 22 Dec 2026 13:27:53 GMT
+
+### Patches
+
+- Bump @buildkitgg/scaffolder to v0.9.1
 
 ## 0.6.0
 

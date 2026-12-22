@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Updating files the scaffolder has just created no longer fails with EPERM and rolls back on Windows",
-  "packageName": "@buildkitgg/scaffolder",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}

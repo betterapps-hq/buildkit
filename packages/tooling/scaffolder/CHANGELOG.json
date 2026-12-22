@@ -2,6 +2,21 @@
   "name": "@buildkitgg/scaffolder",
   "entries": [
     {
+      "date": "Tue, 22 Dec 2026 13:27:53 GMT",
+      "version": "0.9.1",
+      "tag": "@buildkitgg/scaffolder_v0.9.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/scaffolder",
+            "commit": "7e1c24bfa9a6595d88e6bff06a0eb7c145e345be",
+            "comment": "Updating files the scaffolder has just created no longer fails with EPERM and rolls back on Windows"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 03 Nov 2026 11:33:32 GMT",
       "version": "0.9.0",
       "tag": "@buildkitgg/scaffolder_v0.9.0",
