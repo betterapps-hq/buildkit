@@ -347,8 +347,10 @@ async function rollback(root: string, journal: Journal): Promise<RollbackReport>
     }
 
     const hash = rawHash(state.kind === "file" ? state.content : undefined)
+    // Creating a file reserves its path with an empty one first, so an empty file is a create that stopped part-way.
+    const reserved = entry.action === "create" && state.kind === "file" && state.content === ""
 
-    if (hash === entry.afterHash && hash !== entry.beforeHash) {
+    if (reserved || (hash === entry.afterHash && hash !== entry.beforeHash)) {
       if (entry.action === "create") {
         await removeFile(target)
         report.restored.push(entry.path)

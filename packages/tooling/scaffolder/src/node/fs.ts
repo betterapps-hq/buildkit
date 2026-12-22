@@ -1,15 +1,5 @@
 import { createHash, randomBytes } from "node:crypto"
-import {
-  linkSync,
-  mkdirSync,
-  readdirSync,
-  renameSync,
-  rmdirSync,
-  rmSync,
-  statSync,
-  unlinkSync,
-  writeFileSync
-} from "node:fs"
+import { mkdirSync, readdirSync, renameSync, rmdirSync, rmSync, statSync, unlinkSync, writeFileSync } from "node:fs"
 import { basename, dirname, join } from "node:path"
 import { setTimeout as delay } from "node:timers/promises"
 import { z } from "zod"
@@ -93,30 +83,16 @@ export async function writeAtomic(path: string, content: string, mode?: number):
 }
 
 /**
- * Creates a file only if it doesn't exist: writes a temp file, then hard-links it into place, which fails if the path
- * appeared meanwhile. File systems without hard links fall back to an exclusive open.
+ * Creates a file only if it doesn't exist: an exclusive open reserves the path with an empty file, which fails if the
+ * path appeared meanwhile, and the content then replaces it. If that stops part-way, the empty file stays for rollback
+ * to remove.
+ *
+ * Don't hard-link a temp file into place instead. On Windows, once the temp name is removed, the System process can keep
+ * the file open for over 20 seconds, and no rename can replace it until then.
  */
 export async function createExclusive(path: string, content: string): Promise<void> {
-  const temp = tempPath(path)
-  writeFileSync(temp, content, { flag: "wx" })
-
-  try {
-    linkSync(temp, path)
-  } catch (error) {
-    const code = errorCode(error)
-
-    if (code === "EEXIST") {
-      unlinkSync(temp)
-      throw error
-    }
-
-    unlinkSync(temp)
-    writeFileSync(path, content, { flag: "wx" })
-
-    return
-  }
-
-  await withRetries(() => unlinkSync(temp))
+  writeFileSync(path, "", { flag: "wx" })
+  await writeAtomic(path, content)
 }
 
 export async function removeFile(path: string): Promise<void> {

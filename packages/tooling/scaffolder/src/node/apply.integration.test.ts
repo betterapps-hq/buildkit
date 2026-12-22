@@ -18,7 +18,7 @@ import { PlanError } from "../plan/errors.js"
 import type { Plan } from "../plan/types.js"
 import { addRequest, fixtureCatalog, initRequest, settings } from "../testing/fixture.js"
 import { applyPlan, isStaleLock, recover, type ApplyLockInfo } from "./apply.js"
-import { rawHash } from "./fs.js"
+import { ensureParent, rawHash } from "./fs.js"
 import { applyReviewed, planProject, type ProjectContext } from "./project.js"
 import { nodeTree, readSafely } from "./tree.js"
 
@@ -146,6 +146,35 @@ describe("applyPlan", () => {
     expect(listFiles(project).filter((file) => file.startsWith(".fixture/backup/"))).toEqual([])
   })
 
+  it("keeps a file that appeared at a path it was about to create, and rolls back the rest", async () => {
+    await initProject()
+    const planned = await planProject(context, addRequest(["auth", "i18n"]))
+    const created = planned.operations.filter((operation) => operation.action === "create").map(({ path }) => path)
+    const raced = created.at(-1) ?? ""
+
+    const error = await failure(() =>
+      applyPlan(planned, {
+        root: project,
+        settings,
+        hooks: {
+          afterWrite: (path) => {
+            if (path === created[0]) {
+              ensureParent(join(project, raced))
+              writeFileSync(join(project, raced), "mine\n")
+            }
+          }
+        }
+      })
+    )
+
+    expect(error.code).toBe("E_INTERNAL")
+    expect(error.message).toContain("EEXIST")
+    expect(created.length).toBeGreaterThan(1)
+    expect(created.filter((path) => existsSync(join(project, path)))).toEqual([raced])
+    expect(readFileSync(join(project, raced), "utf8")).toBe("mine\n")
+    expect(listFiles(project).filter((file) => file.endsWith(".tmp"))).toEqual([])
+  })
+
   it("refuses when a file changed after planning, without writing anything", async () => {
     await initProject()
     const planned = await planProject(context, addRequest(["i18n"]))
@@ -249,6 +278,8 @@ describe("apply lock and recovery", () => {
     mkdirSync(join(project, backups), { recursive: true })
     mkdirSync(join(project, "src/new"), { recursive: true })
     writeFileSync(join(project, "created.txt"), "ours\n")
+    // A create that stopped after reserving its path, before its content was in place.
+    writeFileSync(join(project, "reserved.txt"), "")
     writeFileSync(join(project, "updated.txt"), "after\n")
     writeFileSync(join(project, backups, "updated.txt"), "before\n")
     writeFileSync(join(project, "untouched.txt"), "before\n")
@@ -261,6 +292,13 @@ describe("apply lock and recovery", () => {
       entries: [
         {
           path: "created.txt",
+          action: "create",
+          beforeHash: rawHash(undefined),
+          afterHash: rawHash("ours\n"),
+          createdFolders: []
+        },
+        {
+          path: "reserved.txt",
           action: "create",
           beforeHash: rawHash(undefined),
           afterHash: rawHash("ours\n"),
@@ -314,10 +352,11 @@ describe("apply lock and recovery", () => {
     )
     const result = await recover(project, settings)
     expect(result.status).toBe("recovered")
-    expect(result.report.restored.sort()).toEqual(["created.txt", "deleted.txt", "updated.txt"])
+    expect(result.report.restored.sort()).toEqual(["created.txt", "deleted.txt", "reserved.txt", "updated.txt"])
     expect(result.report.unchanged.sort()).toEqual(["src/new/file.ts", "untouched.txt"])
     expect(result.report.changed).toEqual(["elsewhere.txt"])
     expect(existsSync(join(project, "created.txt"))).toBe(false)
+    expect(existsSync(join(project, "reserved.txt"))).toBe(false)
     expect(readFileSync(join(project, "updated.txt"), "utf8")).toBe("before\n")
     expect(readFileSync(join(project, "deleted.txt"), "utf8")).toBe("deleted\n")
     expect(existsSync(join(project, "src/new"))).toBe(false)
