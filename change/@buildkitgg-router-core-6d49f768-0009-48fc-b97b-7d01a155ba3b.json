@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Selecting a broad tab from a more specific one now navigates",
+  "packageName": "@buildkitgg/router-core",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

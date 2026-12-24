@@ -7,6 +7,7 @@ import {
   type createMemoryRouter,
   type To,
   type NavigateOptions,
+  type Path,
   type PathPattern
 } from "react-router"
 
@@ -22,9 +23,19 @@ type DataRouter = Pick<
 export type RouteOptions = {
   to: To
   navigate?: NavigateOptions
-  /** Defaults to an exact match of the resolved destination pathname. */
+  /**
+   * A pattern to compare the current path with. By default, the route is active on the destination's exact path, with at
+   * least the destination's query.
+   */
   match?: string | PathPattern
   preserveSearch?: boolean
+}
+
+/** Whether the current query has every value the wanted one names, whatever else it has. */
+function hasQuery(current: Partial<Path>, wanted: Path): boolean {
+  const query = new URLSearchParams(current.search)
+
+  return [...new URLSearchParams(wanted.search)].every(([name, value]) => query.getAll(name).includes(value))
 }
 
 /** Create once per router. Requires a data router (createBrowserRouter/createMemoryRouter). */
@@ -54,9 +65,16 @@ export function createRouterAdapter(router: DataRouter) {
         })
       },
       isActive(location = createPath(router.state.location)) {
-        const pathname = (parsePath(location).pathname ?? "/").slice(basename.length) || "/"
+        const current = parsePath(location)
+        const pathname = (current.pathname ?? "/").slice(basename.length) || "/"
 
-        return matchPath(options.match ?? { path: destination().pathname, end: true }, pathname) !== null
+        if (options.match !== undefined) {
+          return matchPath(options.match, pathname) !== null
+        }
+
+        const wanted = resolvePath(options.to, "/")
+
+        return matchPath({ path: wanted.pathname, end: true }, pathname) !== null && hasQuery(current, wanted)
       },
       navigate: () => router.navigate(destination(), options.navigate)
     }

@@ -33,9 +33,10 @@ export function App() {
 
 The adapter needs a data router, from `createBrowserRouter` or `createMemoryRouter`; declarative `<BrowserRouter>` isn't
 one. Buildkit adds no provider of its own. Destinations resolve from the root and need concrete params. React Router's
-`matchPath` matches route patterns, and a target matches its exact destination unless you pass `match`. Keeping the
-current query string is opt-in: `preserveSearch` keeps it when `to` has no query of its own. Use React Router's `Link`
-for ordinary links.
+`matchPath` matches route patterns, and a target matches its exact destination unless you pass `match`. That includes
+every query value the destination names, so tabs can share a path and differ in their query; list the tab without one
+last. A `match` pattern is compared with the path alone. Keeping the current query string is opt-in: `preserveSearch`
+keeps it when `to` has no query of its own. Use React Router's `Link` for ordinary links.
 
 | Export                                                      | Behavior                                                                                     |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------- |

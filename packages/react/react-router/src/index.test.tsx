@@ -51,3 +51,41 @@ it("supports basename, explicit query values, hashes and replace navigation", as
   expect(router.state.historyAction).toBe("REPLACE")
   router.dispose()
 })
+
+it("follows tabs that share a path and differ in their query", async () => {
+  const router = createMemoryRouter([{ path: "*", element: null }], { initialEntries: ["/bookings?host=ada"] })
+  const adapter = createRouterAdapter(router)
+
+  const { result, unmount } = renderHook(() =>
+    useRouteTabs(adapter, {
+      tabs: [
+        { id: "past", route: adapter.route({ to: "/bookings?tab=past" }) },
+        { id: "cancelled", route: adapter.route({ to: "/bookings?tab=cancelled" }) },
+        { id: "upcoming", route: adapter.route({ to: "/bookings" }) }
+      ]
+    })
+  )
+
+  expect(result.current.activeTab).toBe("upcoming")
+
+  for (const id of ["past", "cancelled", "upcoming", "past"] as const) {
+    await act(async () => result.current.select(id))
+    expect(result.current.activeTab).toBe(id)
+  }
+
+  // Other query values don't matter, and neither does their order.
+  await act(() => router.navigate("/bookings?host=ada&tab=cancelled"))
+  expect(result.current.activeTab).toBe("cancelled")
+  await act(() => router.navigate(-1))
+  expect(result.current.activeTab).toBe("past")
+  unmount()
+  router.dispose()
+})
+
+it("compares only the path with a pattern", () => {
+  const router = createMemoryRouter([{ path: "*", element: null }], { initialEntries: ["/people/7?tab=notes"] })
+  const adapter = createRouterAdapter(router)
+  expect(adapter.route({ to: "/people/42?tab=profile", match: "/people/:id" }).isActive()).toBe(true)
+  expect(adapter.route({ to: "/people/7?tab=profile" }).isActive()).toBe(false)
+  router.dispose()
+})
