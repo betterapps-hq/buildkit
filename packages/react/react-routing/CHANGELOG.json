@@ -2,6 +2,21 @@
   "name": "@buildkitgg/react-routing",
   "entries": [
     {
+      "date": "Fri, 25 Dec 2026 02:43:36 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/react-routing_v0.1.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/react-routing",
+            "comment": "Bump @buildkitgg/router-core to v0.1.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 03 Nov 2026 11:33:32 GMT",
       "version": "0.1.0",
       "tag": "@buildkitgg/react-routing_v0.1.0",

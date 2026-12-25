@@ -2,6 +2,21 @@
   "name": "@buildkitgg/router-core",
   "entries": [
     {
+      "date": "Fri, 25 Dec 2026 02:43:36 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/router-core_v0.1.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/router-core",
+            "commit": "92db2a3c70490041841d57847ba9e1a6710eb1e3",
+            "comment": "Selecting a broad tab from a more specific one now navigates"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 03 Nov 2026 11:33:32 GMT",
       "version": "0.1.0",
       "tag": "@buildkitgg/router-core_v0.1.0",

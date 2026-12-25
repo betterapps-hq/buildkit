@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Tabs that share a path and differ in their query now follow the query, instead of always showing the first one",
-  "packageName": "@buildkitgg/react-router",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}

@@ -2,6 +2,33 @@
   "name": "@buildkitgg/react-router",
   "entries": [
     {
+      "date": "Fri, 25 Dec 2026 02:43:36 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/react-router_v0.1.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/react-router",
+            "commit": "92db2a3c70490041841d57847ba9e1a6710eb1e3",
+            "comment": "Tabs that share a path and differ in their query now follow the query, instead of always showing the first one"
+          },
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/react-router",
+            "comment": "Bump @buildkitgg/router-core to v0.1.1",
+            "commit": "not available"
+          },
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/react-router",
+            "comment": "Bump @buildkitgg/react-routing to v0.1.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 03 Nov 2026 11:33:32 GMT",
       "version": "0.1.0",
       "tag": "@buildkitgg/react-router_v0.1.0",

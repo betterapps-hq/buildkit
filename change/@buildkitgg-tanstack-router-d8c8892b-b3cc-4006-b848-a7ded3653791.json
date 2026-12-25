@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Tabs that share a path and differ in their search no longer show the previous tab, or none, after the search changes",
-  "packageName": "@buildkitgg/tanstack-router",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}
