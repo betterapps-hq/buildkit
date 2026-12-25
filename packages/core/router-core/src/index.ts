@@ -31,9 +31,11 @@ export function createRouteTabs<const TId extends string>(options: RouteTabsOpti
     throw new Error("Default tab must be a configured tab")
   }
 
+  // First match wins: put specific routes before broad parent matches.
+  const findActive = (currentLocation?: string) => tabs.find((tab) => tab.route.isActive(currentLocation))?.id
+
   return {
-    // First match wins: put specific routes before broad parent matches.
-    activeTab: tabs.find((tab) => tab.route.isActive(location))?.id ?? defaultTab,
+    activeTab: findActive(location) ?? defaultTab,
     select(id: TId): void | Promise<void> {
       const tab = tabs.find((item) => item.id === id)
 
@@ -41,7 +43,7 @@ export function createRouteTabs<const TId extends string>(options: RouteTabsOpti
         throw new Error("Unknown route tab")
       }
 
-      if (!tab.route.isActive()) {
+      if (findActive() !== id) {
         return tab.route.navigate()
       }
     }

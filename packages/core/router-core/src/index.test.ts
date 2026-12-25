@@ -43,6 +43,20 @@ describe("route state", () => {
     // @ts-expect-error Only configured IDs are valid.
     expect(() => tabs.select("missing")).toThrow("Unknown")
   })
+  it("goes to a broad tab from a more specific one", () => {
+    const broad = target(true)
+
+    const tabs = createRouteTabs({
+      tabs: [
+        { id: "past", route: target(true) },
+        { id: "all", route: broad }
+      ]
+    })
+
+    expect(tabs.activeTab).toBe("past")
+    tabs.select("all")
+    expect(broad.navigate).toHaveBeenCalledOnce()
+  })
   it("rejects duplicate IDs and invalid defaults", () => {
     const route = target()
     expect(() =>

@@ -15,9 +15,13 @@ export type { RouteTarget, RouteTab, RouteTabsOptions, RoutePanelOptions } from 
 export function createRouterAdapter<TRouter extends AnyRouter = RegisteredRouter>(router: TRouter) {
   const serverSnapshot = router.state.location.href
 
+  // Where the last completed navigation led. state.location changes before a navigation completes, so a page that renders
+  // in between would already hold the new address, and completing the navigation wouldn't render it again.
+  const getLocation = () => router.state.resolvedLocation ?? router.state.location
+
   const adapter: RouterAdapter = {
     subscribe: (listener) => router.subscribe("onResolved", listener),
-    getSnapshot: () => router.state.location.href,
+    getSnapshot: () => getLocation().href,
     getServerSnapshot: () => serverSnapshot
   }
 
@@ -30,7 +34,9 @@ export function createRouterAdapter<TRouter extends AnyRouter = RegisteredRouter
       get href() {
         return router.buildLocation(options).href
       },
-      isActive: () => router.matchRoute(options, { ...match, pending: false }) !== false,
+      // A search reducer has to start from the location that matchRoute compares its result with.
+      isActive: () =>
+        router.matchRoute({ ...options, _fromLocation: getLocation() }, { ...match, pending: false }) !== false,
       navigate: () => router.navigate(options)
     }
   }

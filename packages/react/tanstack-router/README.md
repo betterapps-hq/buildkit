@@ -37,8 +37,9 @@ export function App() {
 
 Route targets take TanStack Router's own navigation options, so `search`, `hash`, `replace`, and typed params work as
 they do in `navigate`; `search: true` keeps the current search. The second argument to `adapter.route` takes its match
-options, such as `{ fuzzy: true }` for a parent tab that stays active on child routes. State updates when a navigation
-completes. Use TanStack Router's `Link` for ordinary links.
+options, such as `{ fuzzy: true }` for a parent tab that stays active on child routes. Search values in a destination
+have to match too, so tabs can share a path and differ in their search; list the tab without one last. State updates
+when a navigation completes. Use TanStack Router's `Link` for ordinary links.
 
 | Export                              | Behavior                                                                                                  |
 | ----------------------------------- | --------------------------------------------------------------------------------------------------------- |
