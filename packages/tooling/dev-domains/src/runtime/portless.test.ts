@@ -122,3 +122,16 @@ it("preserves explicit aliases without inheriting another project's domains", as
   await runEndpoint(aliased, endpoint)
   expect(routeStore().loadRoutesRaw()).toEqual([])
 })
+
+it("lets Vite accept names below the server's own when the project uses wildcard mode", async () => {
+  const wildcard = {
+    ...project,
+    config: configSchema.parse({ ...config, domain: "example.test", proxy: { wildcard: true } })
+  }
+
+  vi.mocked(runProcess).mockResolvedValue({ code: 0, stderr: "" })
+  await runEndpoint(wildcard, resolveEndpoints(wildcard)[0]!)
+  expect(vi.mocked(runProcess).mock.calls[0]![1].env?.__VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS).toBe(
+    `.${endpoint.name}.example.test`
+  )
+})

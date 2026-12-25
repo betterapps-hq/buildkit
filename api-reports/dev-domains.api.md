@@ -16,6 +16,7 @@ export const configSchema: z.ZodObject<{
         port: z.ZodDefault<z.ZodNumber>;
         https: z.ZodDefault<z.ZodBoolean>;
         syncHosts: z.ZodDefault<z.ZodBoolean>;
+        wildcard: z.ZodDefault<z.ZodBoolean>;
     }, z.core.$strict>>;
     packageManager: z.ZodDefault<z.ZodEnum<{
         bun: "bun";

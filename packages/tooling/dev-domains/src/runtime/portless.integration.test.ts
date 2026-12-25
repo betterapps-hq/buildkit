@@ -4,7 +4,7 @@ import { createServer, request } from "node:http"
 import os from "node:os"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
-import { expect, it } from "vite-plus/test"
+import { expect, it, vi } from "vite-plus/test"
 import { runEndpoint } from "../../dist/runtime/portless.js"
 import { proxyCommand } from "../../dist/runtime/proxy.js"
 import { routeStore } from "../../dist/runtime/state.js"
@@ -41,9 +41,9 @@ async function waitFor(check: () => boolean | Promise<boolean>) {
   throw new Error("Timed out waiting for server state")
 }
 
-async function get(port: number, hostname: string) {
+async function get(port: number, hostname: string, url = "/") {
   return new Promise<string>((resolve, reject) => {
-    const req = request({ host: "127.0.0.1", port, headers: { host: hostname } }, (res) => {
+    const req = request({ host: "127.0.0.1", port, path: url, headers: { host: hostname } }, (res) => {
       let body = ""
       res.on("data", (chunk) => {
         body += chunk
@@ -53,6 +53,15 @@ async function get(port: number, hostname: string) {
 
     req.on("error", reject)
     req.end()
+  })
+}
+
+async function stopProxy(cwd: string, port: number) {
+  const portless = fileURLToPath(new URL("./cli.js", import.meta.resolve("portless")))
+  await runProcess([process.execPath, portless, "proxy", "stop"], {
+    cwd,
+    env: { ...process.env, PORTLESS_PORT: String(port), PORTLESS_HTTPS: "0", PORTLESS_SYNC_HOSTS: "0" },
+    quiet: true
   })
 }
 
@@ -165,12 +174,7 @@ it("isolates real repositories and linked worktrees, rejects takeover, and clean
     controllers.forEach((controller) => controller.abort())
     await Promise.allSettled(running)
     expect(routeStore().loadRoutes().length).toBe(0)
-    const portless = fileURLToPath(new URL("./cli.js", import.meta.resolve("portless")))
-    await runProcess([process.execPath, portless, "proxy", "stop"], {
-      cwd: root,
-      env: { ...process.env, PORTLESS_PORT: String(port), PORTLESS_HTTPS: "0", PORTLESS_SYNC_HOSTS: "0" },
-      quiet: true
-    })
+    await stopProxy(root, port)
 
     try {
       git("worktree", "remove", "--force", worktree)
@@ -184,6 +188,55 @@ it("isolates real repositories and linked worktrees, rejects takeover, and clean
       process.env.PORTLESS_STATE_DIR = previous
     }
 
+    await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
+})
+
+it("lets a server call its own address, and reaches names below it after a restart in wildcard mode", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "buildkit-wildcard-"))
+  const port = await unusedPort()
+  const controller = new AbortController()
+  let running: Promise<number> | undefined
+  vi.stubEnv("PORTLESS_STATE_DIR", path.join(root, "state"))
+  const stderr = vi.spyOn(process.stderr, "write")
+
+  try {
+    await writeFile(
+      path.join(root, "server.mjs"),
+      `import { createServer } from "node:http"
+      createServer(async (request, response) => {
+        const own = request.url === "/own" ? await fetch(process.env.DEV_DOMAINS_ORIGIN) : undefined
+        response.end(own ? "own address: " + (await own.text()) : request.headers.host)
+      }).listen(Number(process.env.PORT), "127.0.0.1")`
+    )
+    await writeFile(
+      path.join(root, "dev-domains.json"),
+      JSON.stringify({
+        project: "shop",
+        proxy: { port, https: false, syncHosts: false },
+        endpoints: { app: { command: [process.execPath, "server.mjs"], primaryName: "{project}" } }
+      })
+    )
+    const plain = await loadProject(root)
+    const project = { ...plain, config: { ...plain.config, proxy: { ...plain.config.proxy, wildcard: true } } }
+    expect((await proxyCommand(plain, "setup")).code).toBe(0)
+    running = runEndpoint(project, resolveEndpoints(project)[0]!, controller.signal, true)
+    await waitFor(async () => (await get(port, "shop.localhost")) === "shop.localhost")
+    expect(await get(port, "shop.localhost", "/own")).toBe(`own address: shop.localhost:${port}`)
+    expect(stderr.mock.calls.join("")).toContain("running without wildcard mode")
+    expect(await get(port, "api.shop.localhost")).toContain("not_found")
+
+    stderr.mockClear()
+    await stopProxy(root, port)
+    expect((await proxyCommand(project, "setup")).code).toBe(0)
+    expect(await get(port, "api.shop.localhost")).toBe("api.shop.localhost")
+    expect(stderr.mock.calls.join("")).not.toContain("wildcard")
+  } finally {
+    controller.abort()
+    await running
+    await stopProxy(root, port)
+    vi.restoreAllMocks()
+    vi.unstubAllEnvs()
     await rm(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
   }
 })

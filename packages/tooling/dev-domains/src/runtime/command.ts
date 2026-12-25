@@ -1,8 +1,12 @@
 import path from "node:path"
+import { fileURLToPath } from "node:url"
 import { resolveCommand } from "package-manager-detector/commands"
 import { type Endpoint, type ResolvedConfig } from "../config/schema.js"
 import { interpolate, type ResolvedEndpoint } from "../domains/resolve.js"
 import { readManifest } from "../project/manifest.js"
+import { addPreload } from "./node-options.js"
+
+const localhostPreload = fileURLToPath(new URL("./resolve-localhost.cjs", import.meta.url))
 
 export async function serverCommand(
   endpoint: Endpoint,
@@ -60,9 +64,9 @@ export function serverEnvironment(
   endpoint: ResolvedEndpoint,
   port: number,
   inherited: NodeJS.ProcessEnv,
-  hostnames = [endpoint.hostname]
+  allowedHosts = [endpoint.hostname]
 ): NodeJS.ProcessEnv {
-  const env = {
+  const env: NodeJS.ProcessEnv = {
     ...inherited,
     ...Object.fromEntries(
       Object.entries(endpoint.endpoint.env).map(([key, value]) => [
@@ -100,8 +104,9 @@ export function serverEnvironment(
     PATH: [...bins, path.dirname(process.execPath), existingPath].join(path.delimiter),
     PORT: String(port),
     HOST: "127.0.0.1",
+    NODE_OPTIONS: addPreload(env.NODE_OPTIONS, localhostPreload),
     PORTLESS_URL: endpoint.origin,
-    __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: hostnames.join(","),
+    __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: allowedHosts.join(","),
     BUILDKIT_ACTIVE: "1",
     DEV_DOMAINS_ORIGIN: endpoint.origin,
     DEV_DOMAINS_HOSTNAME: endpoint.hostname,

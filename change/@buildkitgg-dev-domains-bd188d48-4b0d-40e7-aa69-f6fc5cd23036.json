@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Add proxy.wildcard, which sends names below a server's own address to that server, and say how to restart a running proxy that is not in that mode",
+  "packageName": "@buildkitgg/dev-domains",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}
