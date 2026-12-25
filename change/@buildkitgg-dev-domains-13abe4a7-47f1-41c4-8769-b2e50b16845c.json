@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Node.js servers can call each other at their .localhost addresses on Windows without an administrator",
+  "packageName": "@buildkitgg/dev-domains",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}
