@@ -2,6 +2,29 @@
   "name": "@buildkitgg/dev-domains",
   "entries": [
     {
+      "date": "Sat, 26 Dec 2026 23:57:26 GMT",
+      "version": "0.2.0",
+      "tag": "@buildkitgg/dev-domains_v0.2.0",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/dev-domains",
+            "commit": "d54d004031ecb46b642bb7a7601fb6224b582a3e",
+            "comment": "Node.js servers can call each other at their .localhost addresses on Windows without an administrator"
+          }
+        ],
+        "minor": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/dev-domains",
+            "commit": "d54d004031ecb46b642bb7a7601fb6224b582a3e",
+            "comment": "Add proxy.wildcard, which sends names below a server's own address to that server, and say how to restart a running proxy that is not in that mode"
+          }
+        ]
+      }
+    },
+    {
       "date": "Wed, 18 Nov 2026 02:20:24 GMT",
       "version": "0.1.4",
       "tag": "@buildkitgg/dev-domains_v0.1.4",

@@ -1,8 +1,22 @@
 # Change Log - @buildkitgg/dev-domains
 
-<!-- This log was last generated on Wed, 18 Nov 2026 02:20:24 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sat, 26 Dec 2026 23:57:26 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.2.0
+
+Sat, 26 Dec 2026 23:57:26 GMT
+
+### Minor changes
+
+- Add proxy.wildcard, which sends names below a server's own address to that server, and say how to restart a running
+  proxy that is not in that mode (ajcraswell@gmail.com)
+
+### Patches
+
+- Node.js servers can call each other at their .localhost addresses on Windows without an administrator
+  (ajcraswell@gmail.com)
 
 ## 0.1.4
 
