@@ -423,6 +423,7 @@ Names, paths, and templates are validated when the config is loaded or resolved.
 | `proxy.port`      | Integer, 1–65535      | `443`                   | Browser-facing proxy port, not an app's upstream port                                                        |
 | `proxy.https`     | `boolean`             | `true`                  | Serve local origins over HTTPS                                                                               |
 | `proxy.syncHosts` | `boolean`             | `true`                  | Allow Portless to synchronize local hosts entries                                                            |
+| `proxy.wildcard`  | `boolean`             | `false`                 | Send names with no server of their own to the closest server above them; see [Wildcard mode](#wildcard-mode) |
 | `proxy.domains`   | Nonempty string array | `[domain]` when omitted | Explicit aliases for this project; must include its `domain`; each suffix follows the same rules as `domain` |
 
 ### Endpoint fields
@@ -496,8 +497,16 @@ The server also receives a few variables for its tools:
   configuration.
 - With HTTPS, `NODE_EXTRA_CA_CERTS` points at Portless's local certificate authority, so Node.js code in the server
   trusts the local origins. A value you already set is kept.
+- `NODE_OPTIONS` loads a small script that resolves names ending in `.localhost` to your computer, so Node.js code in
+  one server can call another at its `https://{name}.localhost` address. Windows can't look those names up itself, and
+  this needs no administrator. Options you already set are kept.
 - `PORTLESS_URL` holds the origin.
 - `BUILDKIT_ACTIVE` makes a nested `dev-domains run` inside the server stop with a recursion error.
+
+The `NODE_OPTIONS` script only reaches Node.js. Code that runs in Cloudflare's `workerd` runtime, which Wrangler and the
+Cloudflare Vite plugin start, still can't find `.localhost` names on Windows. For those, keep `proxy.syncHosts` on and
+start the proxy by running `setup` in an administrator terminal, so Portless can add each server's name to the hosts
+file.
 
 ## Server commands and frameworks
 
@@ -673,6 +682,8 @@ share the proxy follow these rules:
 - Hosts synchronization is set when the proxy starts. If it started with synchronization disabled, `syncHosts: true`
   cannot change that running process; coordinate proxy configuration or configure DNS yourself. Either way, every custom
   hostname must resolve to loopback.
+- Wildcard mode is also set when the proxy starts, and it applies to every project. If the running proxy isn't in that
+  mode and your project asks for it, `run` and `setup` print the commands that restart it.
 - A collision means the **complete hostname** is occupied, not just the endpoint name. A running server keeps its
   hostname; choose another name if the CLI reports a collision.
 - Backend ports are assigned automatically. After a port conflict, startup can run the server command up to three times,
@@ -695,6 +706,36 @@ proxy: {
 
 An explicit list registers each endpoint under those suffixes only, and `domain` selects its canonical origin. Leave
 `proxy.domains` unset unless this project's endpoints need aliases.
+
+### Wildcard mode
+
+The proxy answers only for the names your servers register. With a server at `shop.localhost`, a request for
+`api.shop.localhost` returns 404. To send it to the `shop.localhost` server instead, turn on wildcard mode:
+
+```ts
+proxy: {
+  wildcard: true
+}
+```
+
+A name that has its own server still goes to that server. Any other name goes to the closest server above it, however
+many labels down it is. Vite servers accept these names without allowed-hosts configuration.
+
+If the proxy is already running without wildcard mode, your server starts and keeps its own address, and the CLI prints
+the commands that restart the proxy:
+
+```sh
+npx portless proxy stop
+npx @buildkitgg/dev-domains setup
+```
+
+Servers that are running keep their addresses and are reachable again once the proxy is back. Before you turn the mode
+on, consider two effects:
+
+- It changes 404s for every project on the proxy. If your worktree names sit below the primary checkout's name, such as
+  `fix-login.local.example.com` below `local.example.com`, a stopped worktree's address opens the primary checkout.
+- The hosts file can't hold wildcard names. Browsers find names ending in `.localhost` without it; for another domain,
+  arrange wildcard DNS that points to loopback.
 
 ## CI usage
 
@@ -744,18 +785,20 @@ state.
 
 ## Troubleshooting
 
-| Symptom                                              | What to check                                                                                                                    |
-| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| No endpoints were detected                           | Run `detect`; check the app script conventions or add an explicit `command` / `script` endpoint                                  |
-| A wrapped script is rejected                         | Set `command` to the server executable, or reference a script that starts the server directly                                    |
-| An endpoint name is ambiguous                        | Use `urls` for configured names or `detect` for discovered names, then pass one to `run`                                         |
-| Multiple configs or Storybook candidates were found  | Keep one dev-domains config per directory; select the intended Storybook script or config directory explicitly                   |
-| The wrong package manager is used                    | In a saved config, set `packageManager`; during discovery, check the root declaration and conflicting lockfiles                  |
-| A hostname is already in use                         | Check `status`, then choose a distinct name or stop the server you own; do not take over another process's route                 |
-| The proxy has different settings                     | Align port and TLS settings with the existing shared proxy before restarting your endpoint                                       |
-| The hostname does not resolve or HTTPS is untrusted  | Run `doctor`; check loopback DNS or hosts synchronization and complete Portless certificate setup                                |
-| The framework rejects the hostname                   | Configure its allowed hosts or development origins for your generated domains                                                    |
-| App and E2E servers conflict despite different ports | Configure separate framework build/output directories or caches                                                                  |
-| A webhook returns 404                                | Confirm it is a POST request to an exact allowed path; GET verification challenges are not supported by this gateway             |
-| A webhook returns 502, 503, or 413                   | 502: the app couldn't be reached or didn't respond within 15 seconds; 503: start the endpoint again; 413: the body exceeds 1 MiB |
-| A webhook cannot reach the app                       | Start the target endpoint first, verify the provider's current public URL, and check the tunnel process                          |
+| Symptom                                              | What to check                                                                                                                                                              |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| No endpoints were detected                           | Run `detect`; check the app script conventions or add an explicit `command` / `script` endpoint                                                                            |
+| A wrapped script is rejected                         | Set `command` to the server executable, or reference a script that starts the server directly                                                                              |
+| An endpoint name is ambiguous                        | Use `urls` for configured names or `detect` for discovered names, then pass one to `run`                                                                                   |
+| Multiple configs or Storybook candidates were found  | Keep one dev-domains config per directory; select the intended Storybook script or config directory explicitly                                                             |
+| The wrong package manager is used                    | In a saved config, set `packageManager`; during discovery, check the root declaration and conflicting lockfiles                                                            |
+| A hostname is already in use                         | Check `status`, then choose a distinct name or stop the server you own; do not take over another process's route                                                           |
+| The proxy has different settings                     | Align port and TLS settings with the existing shared proxy before restarting your endpoint                                                                                 |
+| The hostname does not resolve or HTTPS is untrusted  | Run `doctor`; check loopback DNS or hosts synchronization and complete Portless certificate setup                                                                          |
+| A name below a server's own address returns 404      | Set `proxy.wildcard: true`, run `setup`, and follow the restart commands it prints                                                                                         |
+| Node.js reports `ENOTFOUND` for a `.localhost` name  | Start the process that makes the call with `dev-domains run`; for `workerd`, keep `proxy.syncHosts` on and start the proxy by running `setup` in an administrator terminal |
+| The framework rejects the hostname                   | Configure its allowed hosts or development origins for your generated domains                                                                                              |
+| App and E2E servers conflict despite different ports | Configure separate framework build/output directories or caches                                                                                                            |
+| A webhook returns 404                                | Confirm it is a POST request to an exact allowed path; GET verification challenges are not supported by this gateway                                                       |
+| A webhook returns 502, 503, or 413                   | 502: the app couldn't be reached or didn't respond within 15 seconds; 503: start the endpoint again; 413: the body exceeds 1 MiB                                           |
+| A webhook cannot reach the app                       | Start the target endpoint first, verify the provider's current public URL, and check the tunnel process                                                                    |

@@ -76,9 +76,10 @@ export const configSchema = z
         domains: z.array(domain).min(1).optional(),
         port: z.number().int().min(1).max(65535).default(443),
         https: z.boolean().default(true),
-        syncHosts: z.boolean().default(true)
+        syncHosts: z.boolean().default(true),
+        wildcard: z.boolean().default(false)
       })
-      .default({ port: 443, https: true, syncHosts: true }),
+      .default({ port: 443, https: true, syncHosts: true, wildcard: false }),
     packageManager: z.enum(["npm", "pnpm", "yarn", "bun"]).default("npm"),
     endpoints: z
       .record(label, endpointSchema)

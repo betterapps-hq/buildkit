@@ -78,6 +78,7 @@
         "src/config/schema.ts",
         "src/node.ts",
         "src/playwright.ts",
+        "src/runtime/resolve-localhost.cjs",
         "vitest.integration.config.ts"
       ]
     },

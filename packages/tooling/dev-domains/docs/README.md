@@ -37,6 +37,15 @@ before upgrading it.
 The proxy adapter validates the live proxy's port, TLS mode, and response identity. HTTPS probes verify its certificate
 using Portless's local CA. Startup suffixes do not restrict exact routing or per-hostname SNI certificates.
 
+Portless does not record whether its proxy started in wildcard mode. When a project sets `proxy.wildcard`, setup
+registers a temporary route to its own listener, asks the proxy for a name below it, and prints the restart commands if
+the request does not arrive. The mismatch is a notice rather than an error because the server's own hostname still
+routes.
+
+`resolve-localhost.cjs` is added to a server's `NODE_OPTIONS` with `--require`. `--import` would load every CommonJS
+entry point through the ESM loader. It goes after existing options so Yarn's Plug'n'Play loader runs first. The shared
+proxy does not get it, because the proxy can outlive the checkout that holds the file.
+
 Port reservations are released immediately before the child starts, because framework CLIs generally accept a port
 rather than an inherited socket. Other Buildkit launchers avoid registered ports; an unrelated process can still bind
 during the handoff. The launcher makes at most three attempts, and retries only after an explicit address-in-use
@@ -55,8 +64,8 @@ for portable execution. Node supplies HTTP, sockets, files, child processes, and
 
 Run root `pnpm verify` for formatting, lint, types, unused code, API reports, coverage, and builds. Run
 `pnpm --filter @buildkitgg/dev-domains test:integration` for real routing, concurrent repositories and linked worktrees,
-takeover refusal, cancellation, and cleanup. These tests use isolated state, unprivileged HTTP, and no hosts/certificate
-changes. They do not stop the developer's shared proxy.
+takeover refusal, a server calling its own address, wildcard mode, cancellation, and cleanup. These tests use isolated
+state, unprivileged HTTP, and no hosts/certificate changes. They do not stop the developer's shared proxy.
 
 CI runs full verification on Linux and the integration tests on Linux, Windows, and macOS. HTTP tests do not prove OS
 certificate trust or privileged port setup; those remain manual platform checks delegated to Portless.

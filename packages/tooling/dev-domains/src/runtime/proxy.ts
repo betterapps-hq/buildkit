@@ -1,13 +1,13 @@
 import { existsSync } from "node:fs"
 import { readFile } from "node:fs/promises"
-import http from "node:http"
-import https from "node:https"
 import path from "node:path"
 import { fileURLToPath } from "node:url"
 import { isErrnoException, isProcessAlive, PORTLESS_HEADER } from "portless"
 import type { Project } from "../domains/resolve.js"
+import { requestProxy } from "./probe.js"
 import { runProcess } from "./process.js"
 import { stateDirectory } from "./state.js"
+import { isWildcardProxy, wildcardNotice } from "./wildcard.js"
 
 const cli = fileURLToPath(new URL("./cli.js", import.meta.resolve("portless")))
 
@@ -63,57 +63,55 @@ export async function hasCompatibleProxy(project: Project, signal?: AbortSignal)
     )
   }
 
-  const ca = isHttps ? await readFile(path.join(stateDirectory(), "ca.pem")) : undefined
-  const request = isHttps ? https.request : http.request
-  const hostname = `proxy.${project.config.domain}`
-  await new Promise<void>((resolve, reject) => {
-    const req = request(
-      {
-        host: "127.0.0.1",
-        port,
-        method: "HEAD",
-        path: "/",
-        servername: hostname,
-        ca,
-        headers: { host: hostname },
-        signal: AbortSignal.any([AbortSignal.timeout(10000), ...(signal ? [signal] : [])])
-      },
-      (response) => {
-        response.resume()
+  const headers = await requestProxy(project, `proxy.${project.config.domain}`, signal)
 
-        if (response.headers[PORTLESS_HEADER.toLowerCase()] !== "1") {
-          reject(new Error("The configured port is not responding as Portless. The existing process was left running."))
-        } else {
-          resolve()
-        }
-      }
-    )
-
-    req.once("error", reject)
-    req.end()
-  })
+  if (headers[PORTLESS_HEADER.toLowerCase()] !== "1") {
+    throw new Error("The configured port is not responding as Portless. The existing process was left running.")
+  }
 
   return true
 }
 
-export async function proxyCommand(project: Project, action: "setup" | "status" | "doctor", signal?: AbortSignal) {
-  if (action === "setup" && (await hasCompatibleProxy(project, signal))) {
-    return { code: 0, stderr: "" }
-  }
+function runPortless(project: Project, args: string[], signal?: AbortSignal) {
+  return runProcess([process.execPath, cli, ...args], { cwd: project.root, env: proxyEnvironment(project), signal })
+}
 
-  const args =
-    action === "setup"
-      ? [
+async function setupProxy(project: Project, signal?: AbortSignal) {
+  const { domains, port, https, wildcard } = project.config.proxy
+
+  const result = (await hasCompatibleProxy(project, signal))
+    ? { code: 0, stderr: "" }
+    : await runPortless(
+        project,
+        [
           "proxy",
           "start",
-          ...(project.config.proxy.domains ?? [project.config.domain]).flatMap((domain) => ["--tld", domain]),
+          ...(domains ?? [project.config.domain]).flatMap((domain) => ["--tld", domain]),
           "--port",
-          String(project.config.proxy.port),
-          ...(project.config.proxy.https ? [] : ["--no-tls"])
-        ]
-      : [action === "status" ? "list" : "doctor"]
+          String(port),
+          ...(https ? [] : ["--no-tls"]),
+          ...(wildcard ? ["--wildcard"] : [])
+        ],
+        signal
+      )
 
-  return runProcess([process.execPath, cli, ...args], { cwd: project.root, env: proxyEnvironment(project), signal })
+  // Another project can start the proxy first, so the mode is checked even after a start that succeeded.
+  if (
+    wildcard &&
+    result.code === 0 &&
+    (await hasCompatibleProxy(project, signal)) &&
+    !(await isWildcardProxy(project, signal))
+  ) {
+    process.stderr.write(wildcardNotice(project))
+  }
+
+  return result
+}
+
+export async function proxyCommand(project: Project, action: "setup" | "status" | "doctor", signal?: AbortSignal) {
+  return action === "setup"
+    ? setupProxy(project, signal)
+    : runPortless(project, [action === "status" ? "list" : "doctor"], signal)
 }
 
 export async function ensureProxy(project: Project, signal?: AbortSignal) {

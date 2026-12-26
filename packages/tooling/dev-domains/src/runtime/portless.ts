@@ -17,6 +17,9 @@ export async function runEndpoint(project: Project, endpoint: ResolvedEndpoint, 
     (domain) => `${endpoint.name}.${domain}`
   )
 
+  // Vite reads a leading dot as the name itself and every name below it.
+  const allowedHosts = project.config.proxy.wildcard ? hostnames.map((hostname) => `.${hostname}`) : hostnames
+
   await ensureProxy(project, signal)
   const store = routeStore()
 
@@ -57,7 +60,7 @@ export async function runEndpoint(project: Project, endpoint: ResolvedEndpoint, 
         }
       }
 
-      const env = serverEnvironment(endpoint, reservation.port, proxyEnvironment(project), hostnames)
+      const env = serverEnvironment(endpoint, reservation.port, proxyEnvironment(project), allowedHosts)
       // Most framework CLIs accept a port, not an inherited listening socket.
       // Keep the registration until the child exits; retry a competing external bind.
       await reservation.release()

@@ -62,6 +62,16 @@ it("delegates setup, status, and doctor without force or stopping the proxy", as
   expect(env?.PNPM_SCRIPT_SRC_DIR).toBeUndefined()
 })
 
+it("starts the proxy in wildcard mode only for a project that asks for it", async () => {
+  vi.mocked(runProcess).mockResolvedValue({ code: 0, stderr: "" })
+  const wildcard = { ...project, config: configSchema.parse({ ...config, proxy: { wildcard: true } }) }
+  await proxyCommand(project, "setup")
+  await proxyCommand(wildcard, "setup")
+  const [plain, requested] = vi.mocked(runProcess).mock.calls.map(([command]) => command)
+  expect(plain).not.toContain("--wildcard")
+  expect(requested).toContain("--wildcard")
+})
+
 it("reuses a live proxy regardless of suffix, but rejects mismatched port, TLS, and identity", async () => {
   let isPortless = true
 
