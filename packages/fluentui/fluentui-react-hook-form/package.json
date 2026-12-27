@@ -6,7 +6,6 @@
     }
   },
   "name": "@buildkitgg/fluentui-react-hook-form",
-  "private": true,
   "description": "Fluent UI form fields for React Hook Form, with labels, errors, and focus handled.",
   "license": "MIT",
   "peerDependencies": {
@@ -35,7 +34,7 @@
     "test": "vp test run",
     "build": "tsc -p tsconfig.build.json"
   },
-  "version": "0.0.0",
+  "version": "0.1.1",
   "type": "module",
   "devDependencies": {
     "@buildkitgg/typescript-config": "workspace:*",
