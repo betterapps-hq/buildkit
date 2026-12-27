@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Add ControlledDatePicker, which needs @fluentui/react-datepicker-compat",
+  "packageName": "@buildkitgg/fluentui-form-controls",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

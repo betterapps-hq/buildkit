@@ -5,7 +5,8 @@
 ```ts
 
 import { Combobox } from '@fluentui/react-components';
-import type { ComponentProps } from 'react';
+import { ComponentProps } from 'react';
+import { DatePicker } from '@fluentui/react-datepicker-compat';
 import { JSX } from 'react';
 import { RadioGroup } from '@fluentui/react-components';
 import { Rating } from '@fluentui/react-components';
@@ -24,6 +25,14 @@ export function ControlledCombobox(input: ControlledComboboxProps): JSX.Element;
 // @public (undocumented)
 export type ControlledComboboxProps = Omit<ComponentProps<typeof Combobox>, "children" | "defaultSelectedOptions" | "defaultValue" | "freeform" | "multiselect" | "onChange" | "onOptionSelect" | "selectedOptions" | "value"> & ControlledValue<string> & {
     options: readonly ComboboxOption[];
+};
+
+// @public
+export function ControlledDatePicker(input: ControlledDatePickerProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledDatePickerProps = Omit<ComponentProps<typeof DatePicker>, "defaultValue" | "onBlur" | "onChange" | "onSelectDate" | "value"> & ControlledValue<Date> & {
+    onBlur?: () => void;
 };
 
 // @public

@@ -1,5 +1,6 @@
 import {
   ControlledCombobox,
+  ControlledDatePicker,
   ControlledRadioGroup,
   ControlledRating,
   ControlledTimePicker
@@ -11,6 +12,7 @@ import {
   cities,
   exampleDay,
   fieldLabels,
+  formatDay,
   getMessageProps,
   plans,
   requiredMessages,
@@ -68,6 +70,20 @@ export function ReactHookFormField({ name, ...options }: FieldOptions & { name: 
       return (
         <LabelledField {...options} name="combobox">
           {(field) => <ControlledCombobox {...field} options={cities} placeholder="Search cities" />}
+        </LabelledField>
+      )
+
+    case "datePicker":
+      return (
+        <LabelledField {...options} name="datePicker">
+          {(field) => (
+            <ControlledDatePicker
+              {...field}
+              placeholder="Choose a date"
+              initialPickerDate={exampleDay}
+              formatDate={formatDay}
+            />
+          )}
         </LabelledField>
       )
 

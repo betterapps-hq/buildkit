@@ -3,6 +3,7 @@ import type { FieldProps } from "@fluentui/react-components"
 /** One value for each control, so a form can hold all of them. */
 export type ExampleValues = {
   combobox: string | null
+  datePicker: Date | null
   radioGroup: string | null
   rating: number | null
   timePicker: Date | null
@@ -10,13 +11,20 @@ export type ExampleValues = {
 
 export type ExampleFieldName = keyof ExampleValues
 
-export const exampleFieldNames: readonly ExampleFieldName[] = ["combobox", "radioGroup", "rating", "timePicker"]
+export const exampleFieldNames: readonly ExampleFieldName[] = [
+  "combobox",
+  "datePicker",
+  "radioGroup",
+  "rating",
+  "timePicker"
+]
 
 /** What a form can hold before anyone fills it in. */
 export type StartingValues = Partial<ExampleValues>
 
 export const filledValues: ExampleValues = {
   combobox: "london",
+  datePicker: new Date(2026, 0, 15),
   radioGroup: "team",
   rating: 3,
   timePicker: new Date(2026, 0, 15, 9, 0)
@@ -24,6 +32,7 @@ export const filledValues: ExampleValues = {
 
 export const fieldLabels = {
   combobox: "City",
+  datePicker: "Start date",
   radioGroup: "Plan",
   rating: "Rating",
   timePicker: "Start time"
@@ -31,6 +40,7 @@ export const fieldLabels = {
 
 export const requiredMessages = {
   combobox: "Choose a city",
+  datePicker: "Choose a start date",
   radioGroup: "Choose a plan",
   rating: "Choose a rating",
   timePicker: "Choose a start time"
@@ -38,6 +48,7 @@ export const requiredMessages = {
 
 export const fieldHints = {
   combobox: "Where you work most days",
+  datePicker: "Your first day in the office",
   radioGroup: "You can change plans later",
   rating: "Out of 5 stars",
   timePicker: "In your own time zone"
@@ -58,6 +69,10 @@ export const plans = [
 type ExampleValue = ExampleValues[ExampleFieldName] | undefined
 
 export const exampleDay = new Date(2026, 0, 15)
+
+const dayFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "long" })
+
+export const formatDay = (date?: Date) => (date ? dayFormat.format(date) : "")
 
 /** A message from the app rather than the form, as `Field` takes it. */
 export type AppMessage = Pick<FieldProps, "validationMessage" | "validationState">

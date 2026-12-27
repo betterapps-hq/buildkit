@@ -58,6 +58,17 @@ export const fieldChecks = {
     clear: clearText,
     cleared: describeValue(null)
   },
+  datePicker: {
+    ...getFieldText("datePicker"),
+    role: "combobox",
+    popupRole: "dialog",
+    expectFilled: expectText("15 January 2026"),
+    edit: async (actions) => {
+      await actions.userEvent.click(actions.control)
+      await actions.userEvent.click(await inPage(actions).findByRole("button", { name: "20, January, 2026" }))
+    },
+    edited: describeValue(new Date(2026, 0, 20))
+  },
   radioGroup: {
     ...getFieldText("radioGroup"),
     role: "radiogroup",
