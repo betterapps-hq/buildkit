@@ -1,15 +1,18 @@
 import { useForm } from "@tanstack/react-form"
-import type { StartingValues } from "./exampleFields.js"
 
-type TanstackExampleFormOptions = {
-  startingValues: StartingValues
+type TanstackExampleFormOptions<TValues> = {
+  startingValues: TValues
   /** The errors a server sends back, by field. */
   getServerErrors?: () => { [name: string]: string } | undefined
-  onSave: (values: StartingValues) => void
+  onSave: (values: TValues) => void
 }
 
 /** A TanStack Form form with what it leaves to the app: focusing an invalid field, and clearing errors while editing. */
-export function useTanstackExampleForm({ startingValues, getServerErrors, onSave }: TanstackExampleFormOptions) {
+export function useTanstackExampleForm<TValues>({
+  startingValues,
+  getServerErrors,
+  onSave
+}: TanstackExampleFormOptions<TValues>) {
   return useForm({
     defaultValues: startingValues,
     validators: {
@@ -35,4 +38,4 @@ export function useTanstackExampleForm({ startingValues, getServerErrors, onSave
   })
 }
 
-export type TanstackExampleForm = ReturnType<typeof useTanstackExampleForm>
+export type TanstackExampleForm<TValues> = ReturnType<typeof useTanstackExampleForm<TValues>>

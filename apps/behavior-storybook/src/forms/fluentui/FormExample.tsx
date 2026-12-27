@@ -1,56 +1,25 @@
 import { ExampleResult } from "@buildkitgg/storybook-config/examples"
 import { Button, FluentProvider, Switch, webLightTheme } from "@fluentui/react-components"
 import type { ReactNode } from "react"
+import { settingLabels, type FormSettingName, type FormSettings } from "../formSettings.js"
 import type { AppMessage } from "./exampleFields.js"
 import { useFormExampleStyles } from "./FormExample.styles.js"
-
-export type FormExampleSettings = {
-  hasStartingValue: boolean
-  isRequired: boolean
-  hasHint: boolean
-  hasAppMessage: boolean
-  isFieldDisabled: boolean
-  isFormDisabled: boolean
-  isSaveRefused: boolean
-}
-
-export const initialSettings: FormExampleSettings = {
-  hasStartingValue: true,
-  isRequired: true,
-  hasHint: false,
-  hasAppMessage: false,
-  isFieldDisabled: false,
-  isFormDisabled: false,
-  isSaveRefused: false
-}
-
-export const refusedMessage = "The server didn't accept this value"
 
 export const appMessage = "Looks good"
 
 /** A message of the app's own, passed the way an app would pass it. */
-export function getAppMessage({ hasAppMessage }: FormExampleSettings): AppMessage | undefined {
+export function getAppMessage({ hasAppMessage }: FormSettings): AppMessage | undefined {
   return hasAppMessage ? { validationMessage: appMessage, validationState: "success" } : undefined
 }
 
-const settingLabels = {
-  hasStartingValue: "Start with a value",
-  isRequired: "Require a value",
-  hasHint: "Show a hint",
-  hasAppMessage: "Show a success message",
-  isFieldDisabled: "Disable the field",
-  isFormDisabled: "Disable the whole form",
-  isSaveRefused: "Make the server refuse saves"
-} satisfies { [TName in keyof FormExampleSettings]: string }
-
 type FormExampleProps = {
   id?: string
-  settings: FormExampleSettings
+  settings: FormSettings
   /** Settings this form library supports, in order. */
-  settingNames: readonly (keyof FormExampleSettings)[]
+  settingNames: readonly FormSettingName[]
   savedValue: string | undefined
   children: ReactNode
-  onSettingsChange: (settings: FormExampleSettings) => void
+  onSettingsChange: (settings: FormSettings) => void
   onSave: () => void
   onReset: () => void
 }

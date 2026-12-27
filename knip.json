@@ -109,6 +109,9 @@
     "packages/fluentui/fluentui-form-controls": {
       "entry": ["src/index.ts"]
     },
+    "packages/shadcn/shadcn-form-controls": {
+      "entry": ["src/index.ts"]
+    },
     "packages/core/router-core": {
       "entry": ["src/index.ts"]
     },

@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
-import { checkField } from "./checkField.js"
+import { checkField } from "../checkField.js"
 import type { ExampleFieldName } from "./exampleFields.js"
+import { fieldChecks } from "./fieldChecks.js"
+import { appMessage } from "./FormExample.js"
 import { ReactHookFormExample } from "./ReactHookFormExample.js"
 import { TanstackFormExample } from "./TanstackFormExample.js"
 
@@ -15,11 +17,17 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 function reactHookFormStory(name: ExampleFieldName): Story {
-  return { render: () => <ReactHookFormExample name={name} />, play: checkField({ name, canDisableForm: true }) }
+  return {
+    render: () => <ReactHookFormExample name={name} />,
+    play: checkField(fieldChecks[name], { canDisableForm: true, appMessage })
+  }
 }
 
 function tanstackFormStory(name: ExampleFieldName): Story {
-  return { render: () => <TanstackFormExample name={name} />, play: checkField({ name, canDisableForm: false }) }
+  return {
+    render: () => <TanstackFormExample name={name} />,
+    play: checkField(fieldChecks[name], { canDisableForm: false, appMessage })
+  }
 }
 
 export const ComboboxInReactHookForm: Story = {
