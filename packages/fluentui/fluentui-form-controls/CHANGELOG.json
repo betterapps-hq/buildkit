@@ -2,6 +2,21 @@
   "name": "@buildkitgg/fluentui-form-controls",
   "entries": [
     {
+      "date": "Sun, 27 Dec 2026 05:34:08 GMT",
+      "version": "0.2.0",
+      "tag": "@buildkitgg/fluentui-form-controls_v0.2.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/fluentui-form-controls",
+            "commit": "487e9a3c300b5bd9cb999f08ec80e395033f39d2",
+            "comment": "Add ControlledDatePicker, which needs @fluentui/react-datepicker-compat"
+          }
+        ]
+      }
+    },
+    {
       "date": "Sun, 27 Dec 2026 03:17:04 GMT",
       "version": "0.1.1",
       "tag": "@buildkitgg/fluentui-form-controls_v0.1.1",
