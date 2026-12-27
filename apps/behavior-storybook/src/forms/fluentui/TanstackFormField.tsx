@@ -1,5 +1,6 @@
 import {
   ControlledCombobox,
+  ControlledDatePicker,
   ControlledRadioGroup,
   ControlledRating,
   ControlledTimePicker
@@ -10,6 +11,7 @@ import {
   cities,
   exampleDay,
   fieldLabels,
+  formatDay,
   getMessageProps,
   plans,
   requiredMessages,
@@ -53,6 +55,26 @@ export function TanstackFormField({ name, form, isRequired, disabled, hint, appM
                 disabled={disabled}
                 options={cities}
                 placeholder="Search cities"
+              />
+            </Field>
+          )}
+        </form.Field>
+      )
+
+    case "datePicker":
+      return (
+        <form.Field name="datePicker" validators={{ onBlur: ({ value }) => getRequiredError(value) }}>
+          {(field) => (
+            <Field {...getFieldProps(field.state.meta.errors[0])}>
+              <ControlledDatePicker
+                name={field.name}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                disabled={disabled}
+                placeholder="Choose a date"
+                initialPickerDate={exampleDay}
+                formatDate={formatDay}
               />
             </Field>
           )}
