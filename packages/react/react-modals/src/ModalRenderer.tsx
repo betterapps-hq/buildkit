@@ -2,6 +2,7 @@
 
 import { useEffect } from "react"
 import type { ModalManager, ModalSurfaceOptions } from "./types.js"
+import { useFocusReturn } from "./useFocusReturn.js"
 import { useModals } from "./useModals.js"
 
 export type ModalRendererProps<TSurface = ModalSurfaceOptions> = {
@@ -12,6 +13,7 @@ const hosts = new WeakSet<object>()
 
 export function ModalRenderer<TSurface>({ manager }: ModalRendererProps<TSurface>) {
   const entries = useModals(manager)
+  useFocusReturn(manager, entries)
   useEffect(() => {
     if (hosts.has(manager)) {
       throw new Error("Mount only one modal renderer per manager")

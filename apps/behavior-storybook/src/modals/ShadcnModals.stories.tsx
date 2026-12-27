@@ -3,6 +3,8 @@ import { baseUiComponents, createModalManager, ModalRenderer } from "@buildkitgg
 import type { ModalAdapter } from "@buildkitgg/shadcn-modals-manager"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
+import { checkMenuFocus } from "./checkMenuFocus.js"
+import { ExampleMenu } from "./ExampleMenu.js"
 import { ModalExamples, modalStory } from "./ModalExamples.js"
 import type { ExampleInputProps, ModalExampleScenario } from "./ModalExamples.js"
 
@@ -16,7 +18,7 @@ function ShadcnModalsExample({ scenario, adapter }: ShadcnModalsExampleProps) {
   const [manager] = useState(() => createModalManager({ adapter }))
 
   return (
-    <ModalExamples manager={manager} Button={Button} Input={NameInput} scenario={scenario}>
+    <ModalExamples manager={manager} Button={Button} Input={NameInput} Menu={ExampleMenu} scenario={scenario}>
       <ModalRenderer manager={manager} />
     </ModalExamples>
   )
@@ -29,6 +31,13 @@ const meta = { title: "shadcn/shadcn-modals-manager", component: ShadcnModalsExa
 export default meta
 
 export const Confirmation: StoryObj<typeof meta> = modalStory("confirmation")
+
+export const OpenedFromMenu: StoryObj<typeof meta> = {
+  ...modalStory("menu"),
+  name: "Opened from a menu",
+  play: checkMenuFocus
+}
+
 export const Acknowledgment: StoryObj<typeof meta> = modalStory("alert")
 export const TypedForm: StoryObj<typeof meta> = { ...modalStory("form"), name: "Typed form" }
 export const InitialState: StoryObj<typeof meta> = { ...modalStory("state"), name: "Initial state" }

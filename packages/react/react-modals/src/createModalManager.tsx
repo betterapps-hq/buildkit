@@ -76,11 +76,6 @@ export function createModalManager<TSurface = ModalSurfaceOptions>(
     validateName(initial)
     let state: Readonly<TState> = Object.freeze(initial)
 
-    const returnFocus =
-      typeof document !== "undefined" && document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : undefined
-
     let controls: InstanceControls<TResult, TData, TState, TPatch> | undefined
     const { beforeDismiss } = modalOptions
 
@@ -112,12 +107,12 @@ export function createModalManager<TSurface = ModalSurfaceOptions>(
 
               state = Object.freeze(next)
 
-              return { ...createView(state, controls!), returnFocus }
+              return createView(state, controls!)
             })
           }
         }
 
-        return { ...createView(state, controls), returnFocus }
+        return createView(state, controls)
       }
     })
 

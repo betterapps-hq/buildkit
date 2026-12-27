@@ -1,0 +1,7 @@
+{
+  "type": "major",
+  "comment": "Closing a confirmation opened from a menu item returns focus to the menu's button instead of losing it. Focus that the answer has already moved stays where it is. Content outside the app's root, such as notifications, is available to screen readers again after the last dialog closes. Breaking for custom adapters: view.returnFocus is gone, because ModalRenderer returns focus",
+  "packageName": "@buildkitgg/fluentui-modals-manager",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

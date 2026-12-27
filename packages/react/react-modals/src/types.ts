@@ -126,7 +126,6 @@ export type ModalRenderedSlots = { title: ReactNode; body: ReactNode; footer: Re
 export type ModalView<TSurface> = Readonly<
   Omit<ModalOptions<TSurface>, keyof ModalSlots<never>> & {
     renderSlots(activity: ModalActivity): ModalRenderedSlots
-    returnFocus?: HTMLElement
   }
 >
 

@@ -1,0 +1,7 @@
+{
+  "type": "major",
+  "comment": "Closing a confirmation opened from a menu item returns focus to the menu's button instead of losing it, with Base UI and Radix. Focus that the answer has already moved stays where it is. Breaking for custom Base UI dialogs: DialogContent always receives finalFocus={false}, not a function",
+  "packageName": "@buildkitgg/shadcn-modals-manager",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

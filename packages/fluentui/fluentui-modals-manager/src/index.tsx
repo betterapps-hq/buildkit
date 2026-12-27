@@ -19,7 +19,8 @@ import {
   DialogBody,
   DialogContent,
   DialogSurface,
-  DialogTitle
+  DialogTitle,
+  useModalAttributes
 } from "@fluentui/react-components"
 import { useId } from "react"
 
@@ -45,10 +46,6 @@ function ModalSurface({ entry, title, body, footer, children }: ModalSurfaceProp
       surfaceMotion={{
         onMotionFinish: (_, data) => {
           if (data.direction === "exit") {
-            if (view.returnFocus?.isConnected) {
-              view.returnFocus.focus()
-            }
-
             entry.finishExit()
           }
         }
@@ -98,6 +95,10 @@ export type ModalRendererProps = { manager: ModalManager }
 
 /** Renders the manager's adapter. The default surface needs a FluentProvider. */
 export function ModalRenderer({ manager }: ModalRendererProps) {
+  // While a dialog is open, Fluent hides the rest of the page from screen readers. It shows the page again shortly after
+  // the dialog closes, but not if that dialog was the last user of Fluent's focus management. This keeps it in use.
+  useModalAttributes()
+
   return <ReactModalRenderer manager={manager} />
 }
 
