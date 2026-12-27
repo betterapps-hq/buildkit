@@ -1,7 +1,0 @@
-{
-  "type": "minor",
-  "comment": "Add Form and FormError, for submitting a form and showing a save that failed. A field now waits until it was used or saved before it shows an error from a schema for the whole form",
-  "packageName": "@buildkitgg/fluentui-tanstack-form",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}

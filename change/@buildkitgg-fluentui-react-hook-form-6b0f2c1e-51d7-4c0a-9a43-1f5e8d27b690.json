@@ -1,7 +1,0 @@
-{
-  "type": "minor",
-  "comment": "Add Form and FormError, for submitting a form and showing a save that failed",
-  "packageName": "@buildkitgg/fluentui-react-hook-form",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}
