@@ -1,8 +1,20 @@
 # Change Log - @buildkitgg/fluentui-modals-manager
 
-<!-- This log was last generated on Tue, 03 Nov 2026 11:33:33 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 27 Dec 2026 08:40:17 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 2.0.0
+
+Sun, 27 Dec 2026 08:40:17 GMT
+
+### Major changes
+
+- Closing a confirmation opened from a menu item returns focus to the menu's button instead of losing it. Focus that the
+  answer has already moved stays where it is. Content outside the app's root, such as notifications, is available to
+  screen readers again after the last dialog closes. Breaking for custom adapters: view.returnFocus is gone, because
+  ModalRenderer returns focus (ajcraswell@gmail.com)
+- Bump @buildkitgg/react-modals to v2.0.0
 
 ## 1.0.3
 

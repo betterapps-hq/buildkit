@@ -2,6 +2,27 @@
   "name": "@buildkitgg/fluentui-modals-manager",
   "entries": [
     {
+      "date": "Sun, 27 Dec 2026 08:40:17 GMT",
+      "version": "2.0.0",
+      "tag": "@buildkitgg/fluentui-modals-manager_v2.0.0",
+      "comments": {
+        "major": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/fluentui-modals-manager",
+            "commit": "36bfbe69b3a6a9943da0b52d3f1036b3332a2639",
+            "comment": "Closing a confirmation opened from a menu item returns focus to the menu's button instead of losing it. Focus that the answer has already moved stays where it is. Content outside the app's root, such as notifications, is available to screen readers again after the last dialog closes. Breaking for custom adapters: view.returnFocus is gone, because ModalRenderer returns focus"
+          },
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/fluentui-modals-manager",
+            "comment": "Bump @buildkitgg/react-modals to v2.0.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 03 Nov 2026 11:33:33 GMT",
       "version": "1.0.3",
       "tag": "@buildkitgg/fluentui-modals-manager_v1.0.3",
