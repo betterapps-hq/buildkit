@@ -1,14 +1,15 @@
 import { useState } from "react"
 import { useForm } from "react-hook-form"
+import { initialSettings, refusedMessage, type FormSettings } from "../formSettings.js"
 import { describeValue, fieldHints, filledValues, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
-import { FormExample, getAppMessage, initialSettings, refusedMessage, type FormExampleSettings } from "./FormExample.js"
+import { FormExample, getAppMessage } from "./FormExample.js"
 import { ReactHookFormField } from "./ReactHookFormField.js"
 
 type ReactHookFormExampleProps = { name: ExampleFieldName }
 
 type ExampleFormProps = ReactHookFormExampleProps & {
-  settings: FormExampleSettings
-  onSettingsChange: (settings: FormExampleSettings) => void
+  settings: FormSettings
+  onSettingsChange: (settings: FormSettings) => void
 }
 
 function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {

@@ -1,0 +1,69 @@
+.bk-form-example {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 32px;
+  padding: 16px;
+}
+.bk-form {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-width: 0;
+}
+.bk-form-actions {
+  display: flex;
+  gap: 8px;
+}
+.bk-form-settings {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.bk-form-playground {
+  display: grid;
+  gap: 32px;
+  padding: 16px;
+}
+.bk-form-playground h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  line-height: 1.2;
+}
+.bk-form-playground h2 {
+  margin: 0;
+  font-size: 1rem;
+}
+.bk-form-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 24px;
+}
+.bk-form-options > * {
+  width: auto;
+}
+.bk-form-states {
+  display: grid;
+  gap: 48px 32px;
+}
+.bk-form-saved {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 640px) {
+  .bk-form-states {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1100px) {
+  .bk-form-states {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}

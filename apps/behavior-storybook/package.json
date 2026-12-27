@@ -24,6 +24,7 @@
     "@buildkitgg/react-routing": "workspace:*",
     "@buildkitgg/shadcn": "link:node_modules/.buildkit/shadcn",
     "@buildkitgg/shadcn-alerts-manager": "workspace:*",
+    "@buildkitgg/shadcn-form-controls": "workspace:*",
     "@buildkitgg/shadcn-modals-manager": "workspace:*",
     "@buildkitgg/shadcn-theme": "workspace:*",
     "@buildkitgg/tanstack-router": "workspace:*",

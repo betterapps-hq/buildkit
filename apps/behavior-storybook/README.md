@@ -19,10 +19,10 @@ native-dialog adapter. The shadcn modals manager, including its Radix adapter, a
 one set of scenarios from `ModalExamples.tsx`, from a simple confirmation to a typed form with a failed save, retry and
 guarded cancellation. None of them needs a form library.
 
-The form controls playground shows each control empty, filled, disabled, and with each kind of message, and switches
+Each form controls playground shows each control empty, filled, disabled, and with each kind of message, and switches
 between React Hook Form and TanStack Form. Each control also has a story per form library, with switches for the
 situations a form puts it in. Those stories run as browser tests with accessibility checks. See
-[forms with Fluent UI](../../docs/forms.md).
+[forms](../../docs/forms.md).
 
 ## Writing guides and examples
 

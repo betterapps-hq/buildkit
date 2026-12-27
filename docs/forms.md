@@ -1,17 +1,34 @@
-# Forms with Fluent UI
+# Forms
 
-Connect Fluent's controls to React Hook Form or TanStack Form directly, with the form library's own `Controller` or
-`form.Field` around Fluent's `Field`. There's no Buildkit layer in between: the form library owns the values,
-validation, resets, and submission, and `Field` owns the label, required mark, hint, and messages.
+Connect a UI library's controls to React Hook Form or TanStack Form directly, with the form library's own `Controller`
+or `form.Field` around the UI library's field. There's no Buildkit layer in between: the form library owns the values,
+validation, resets, and submission, and the field owns the label, required mark, hint, and messages.
 
-## Controls to use
+Most controls work in a form as they are. Two packages hold the ones that don't, and each README shows a complete form
+in both form libraries:
 
-Most of Fluent's controls work in a form as they are. Four don't, so use their versions from
-[`fluentui-form-controls`](../packages/fluentui/fluentui-form-controls/README.md): `ControlledCombobox`,
-`ControlledRadioGroup`, `ControlledRating`, and `ControlledTimePicker`. That README shows a complete form in each
-library.
+| UI library | Package                                                                           | Field                         | Controls                                                                                      |
+| ---------- | --------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------- |
+| shadcn     | [`shadcn-form-controls`](../packages/shadcn/shadcn-form-controls/README.md)       | `FormField`, from the package | `ControlledCombobox`, `ControlledRadioGroup`, `ControlledToggleGroup`, and `ControlledSlider` |
+| Fluent UI  | [`fluentui-form-controls`](../packages/fluentui/fluentui-form-controls/README.md) | `Field`, from Fluent          | `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and `ControlledTimePicker`  |
 
-For the rest, pass the value from Fluent's `data` argument:
+## shadcn
+
+Use `FormField` for every field. shadcn's own `Field` doesn't link a control to its label, hint, and error, so screen
+readers can't announce them. Spread `control` onto the element that takes focus:
+
+```tsx
+<FormField label="Email" required error={fieldState.error?.message}>
+  {(control) => <Input {...field} {...control} />}
+</FormField>
+```
+
+`Select`, `InputOTP`, and date pickers need a little more. See
+[using shadcn's other controls](../packages/shadcn/shadcn-form-controls/README.md#using-shadcns-other-controls).
+
+## Fluent UI
+
+For a control that isn't in the package, pass the value from Fluent's `data` argument:
 
 ```tsx
 <Dropdown
@@ -23,8 +40,6 @@ For the rest, pass the value from Fluent's `data` argument:
   onOptionSelect={(_, data) => field.onChange(data.optionValue ?? null)}
 >
 ```
-
-## Labels and messages
 
 - Set `label`, `required`, and `hint` on `Field`, not on the control. `Field` marks the label and tells screen readers
   the control is required. `Checkbox` is the exception: it has its own `label` and `required`.
@@ -41,9 +56,9 @@ For the rest, pass the value from Fluent's `data` argument:
 
 ## Adding a control
 
-Add one to `fluentui-form-controls` only when Fluent's own can't do something a form needs. Check it by hand first, with
-the scenarios in `apps/behavior-storybook/src/forms/checkField.ts`. They cover saving, validating, server errors,
-resetting, and disabling, along with labels, messages, and focus.
+Add one to a package only when the UI library's own can't do something a form needs. Check it by hand first, with the
+scenarios in `apps/behavior-storybook/src/forms/checkField.ts`. They cover saving, validating, server errors, resetting,
+and disabling, along with labels, messages, and focus.
 
 Each control also has a story per form library that runs those scenarios in Chromium with accessibility checks. Run them
 from `apps/behavior-storybook`:

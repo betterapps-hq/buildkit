@@ -5,6 +5,7 @@ import {
   ControlledTimePicker
 } from "@buildkitgg/fluentui-form-controls"
 import { Field, Radio } from "@fluentui/react-components"
+import type { TanstackExampleForm } from "../useTanstackExampleForm.js"
 import {
   cities,
   exampleDay,
@@ -16,11 +17,10 @@ import {
   type ExampleFieldName,
   type StartingValues
 } from "./exampleFields.js"
-import type { TanstackExampleForm } from "./useTanstackExampleForm.js"
 
 type TanstackFormFieldProps = {
   name: ExampleFieldName
-  form: TanstackExampleForm
+  form: TanstackExampleForm<StartingValues>
   isRequired: boolean
   disabled?: boolean
   hint?: string

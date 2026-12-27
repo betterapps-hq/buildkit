@@ -1,23 +1,29 @@
 import { useState } from "react"
-import { describeValue, fieldHints, filledValues, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
-import { FormExample, getAppMessage, initialSettings, refusedMessage, type FormExampleSettings } from "./FormExample.js"
+import { initialSettings, refusedMessage, type FormSettings } from "../formSettings.js"
+import { useTanstackExampleForm } from "../useTanstackExampleForm.js"
+import {
+  describeValue,
+  emptyValues,
+  fieldText,
+  filledValues,
+  type ExampleFieldName,
+  type StartingValues
+} from "./exampleFields.js"
+import { FormExample } from "./FormExample.js"
 import { TanstackFormField } from "./TanstackFormField.js"
-import { useTanstackExampleForm } from "./useTanstackExampleForm.js"
 
 type TanstackFormExampleProps = { name: ExampleFieldName }
 
 type ExampleFormProps = TanstackFormExampleProps & {
-  settings: FormExampleSettings
-  onSettingsChange: (settings: FormExampleSettings) => void
+  settings: FormSettings
+  onSettingsChange: (settings: FormSettings) => void
 }
-
-const noValues: StartingValues = {}
 
 function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {
   const [savedValue, setSavedValue] = useState<string>()
 
-  const form = useTanstackExampleForm({
-    startingValues: settings.hasStartingValue ? filledValues : noValues,
+  const form = useTanstackExampleForm<StartingValues>({
+    startingValues: settings.hasStartingValue ? filledValues : emptyValues,
     getServerErrors: () => (settings.isSaveRefused ? { [name]: refusedMessage } : undefined),
     onSave: (values) => setSavedValue(describeValue(values[name]))
   })
@@ -26,7 +32,7 @@ function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {
     <FormExample
       id={form.formId}
       settings={settings}
-      settingNames={["hasStartingValue", "isRequired", "hasHint", "hasAppMessage", "isFieldDisabled", "isSaveRefused"]}
+      settingNames={["hasStartingValue", "isRequired", "hasHint", "isFieldDisabled", "isSaveRefused"]}
       savedValue={savedValue}
       onSettingsChange={onSettingsChange}
       onSave={() => void form.handleSubmit()}
@@ -40,8 +46,7 @@ function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {
         form={form}
         isRequired={settings.isRequired}
         disabled={settings.isFieldDisabled}
-        hint={settings.hasHint ? fieldHints[name] : undefined}
-        appMessage={getAppMessage(settings)}
+        hint={settings.hasHint ? fieldText[name].hint : undefined}
       />
     </FormExample>
   )

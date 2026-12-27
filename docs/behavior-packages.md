@@ -42,7 +42,7 @@ framework-independent core, and what stays in adapters.
 
 ## Status
 
-Modals, alerts, routing, and Fluent UI form controls are built:
+Modals, alerts, routing, and form controls are built:
 
 - Modal lifecycles live in `modal-core`, `react-modals`, `shadcn-modals-manager`, and `fluentui-modals-manager`. See
   [modal architecture and lifecycle](modals.md) for the adapter contract.
@@ -53,10 +53,9 @@ Modals, alerts, routing, and Fluent UI form controls are built:
   exclusions, modified-click behavior, and direct-link dismissal destinations. React Router's matching stays in its
   adapter rather than in a reimplemented route parser, and prefetching is left to each router's native preloading. See
   [routing](routing.md).
-- Form controls live in `fluentui-form-controls`, which holds only the controls that don't work in a form as they are.
-  See [forms with Fluent UI](forms.md).
-
-shadcn's controls still need the same check. Any that need changes go in a `shadcn-form-controls` package.
+- Form controls live in `shadcn-form-controls` and `fluentui-form-controls`, which hold only the controls that don't
+  work in a form as they are. The shadcn package also has a `FormField`, because shadcn's own `Field` leaves linking the
+  control to its label and messages to the app. See [forms](forms.md).
 
 The existing Fluent packages can delegate to the extracted contracts once compatibility and publishing decisions are
 made. Reuse their behavioral tests to protect extraction semantics, but don't duplicate upstream UI-library suites.
