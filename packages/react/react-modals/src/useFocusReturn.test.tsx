@@ -1,6 +1,6 @@
 import { act, cleanup, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { afterEach, expect, it } from "vite-plus/test"
 import { createModalManager, ModalRenderer } from "./index.js"
 import type { ModalSurfaceProps } from "./index.js"
@@ -96,30 +96,62 @@ it("never returns focus behind a modal that's still open", async () => {
   await waitFor(() => expect(document.activeElement).toBe(launcher))
 })
 
+type LazyAppProps = { manager: ReturnType<typeof createManager>; onOpen(): void }
+
+/** Mounts its renderer once a modal is open, as an app that loads its dialogs on demand does. */
+function LazyApp({ manager, onOpen }: LazyAppProps) {
+  const [isReady, setIsReady] = useState(false)
+
+  function onClick() {
+    onOpen()
+    setIsReady(true)
+  }
+
+  return (
+    <>
+      <button onClick={onClick}>Delete draft</button>
+      {isReady && <ModalRenderer manager={manager} />}
+    </>
+  )
+}
+
+/** Takes focus as it mounts, before the renderer's effects run. */
+function Reason() {
+  const input = useRef<HTMLInputElement>(null)
+
+  useLayoutEffect(() => input.current?.focus(), [])
+
+  return <input ref={input} aria-label="Reason" />
+}
+
 it("returns focus to where it was when the renderer mounts after the modal opens", async () => {
   const user = userEvent.setup()
   const manager = createManager()
 
-  function LazyApp() {
-    const [isReady, setIsReady] = useState(false)
-
-    return (
-      <>
-        <button
-          onClick={() => {
-            void manager.confirm({ title: "Delete draft?" })
-            setIsReady(true)
-          }}
-        >
-          Delete draft
-        </button>
-        {isReady && <ModalRenderer manager={manager} />}
-      </>
-    )
-  }
-
-  render(<LazyApp />)
+  render(
+    <LazyApp manager={manager} onOpen={() => void manager.confirm({ title: "Delete draft?", body: <Reason /> })} />
+  )
   await user.click(screen.getByRole("button", { name: "Delete draft" }))
+  expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Reason" }))
   await user.click(screen.getByRole("button", { name: "Cancel" }))
   await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Delete draft" })))
+})
+
+it("never returns focus behind a modal that opened before the renderer mounted", async () => {
+  const user = userEvent.setup()
+  const manager = createManager()
+
+  function onOpen() {
+    void manager.open({ title: "Draft", body: null, footer: null })
+    void manager.confirm({ title: "Delete draft?" })
+  }
+
+  render(<LazyApp manager={manager} onOpen={onOpen} />)
+  const launcher = screen.getByRole("button", { name: "Delete draft" })
+  await user.click(launcher)
+  await user.click(screen.getByRole("button", { name: "Cancel" }))
+  await waitFor(() => expect(manager.getSnapshot()).toHaveLength(1))
+  expect(document.activeElement).not.toBe(launcher)
+  act(() => manager.closeAll())
+  await waitFor(() => expect(document.activeElement).toBe(launcher))
 })

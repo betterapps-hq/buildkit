@@ -1,7 +1,7 @@
 "use client"
 
 import type { ModalEntry, ModalStore } from "@buildkitgg/modal-core"
-import { useEffect, useLayoutEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 
 /** The newest open modal's key, or 0 for the page. Keys count up from 1. */
 function getTopKey(entries: readonly ModalEntry<unknown>[]): number {
@@ -10,6 +10,22 @@ function getTopKey(entries: readonly ModalEntry<unknown>[]): number {
 
 function isFocusLost(): boolean {
   return document.activeElement === null || document.activeElement === document.body
+}
+
+/** Whether focus can come back here. UI libraries trap focus with elements they hide from screen readers. */
+function isPlace(target: EventTarget | null): target is HTMLElement {
+  return target instanceof HTMLElement && target !== document.body && target.getAttribute("aria-hidden") !== "true"
+}
+
+/** Starts from the place that has focus before any modal renders, so it's on the page. */
+function createPlaces(): Map<HTMLElement, number> {
+  const places = new Map<HTMLElement, number>()
+
+  if (typeof document !== "undefined" && isPlace(document.activeElement)) {
+    places.set(document.activeElement, 0)
+  }
+
+  return places
 }
 
 /**
@@ -22,24 +38,20 @@ export function useFocusReturn(
   entries: readonly ModalEntry<unknown>[]
 ): void {
   /** Each place focus has been, latest last, with the newest modal open at the time. */
-  const places = useRef(new Map<HTMLElement, number>())
+  const [places] = useState(createPlaces)
   const rendered = useRef(entries)
 
-  // A layout effect records the current place before a modal that's already open takes focus.
   useLayoutEffect(() => {
-    const visited = places.current
-
     function remember(target: EventTarget | null) {
-      for (const place of visited.keys()) {
+      for (const place of places.keys()) {
         if (!place.isConnected) {
-          visited.delete(place)
+          places.delete(place)
         }
       }
 
-      // UI libraries trap focus with elements they hide from screen readers.
-      if (target instanceof HTMLElement && target !== document.body && target.getAttribute("aria-hidden") !== "true") {
-        visited.delete(target)
-        visited.set(target, getTopKey(store.getSnapshot()))
+      if (isPlace(target)) {
+        places.delete(target)
+        places.set(target, getTopKey(store.getSnapshot()))
       }
     }
 
@@ -47,11 +59,15 @@ export function useFocusReturn(
       remember(event.target)
     }
 
-    remember(document.activeElement)
+    // A modal that was already open can take focus as it mounts, before this listens.
+    if (isPlace(document.activeElement) && !places.has(document.activeElement)) {
+      remember(document.activeElement)
+    }
+
     document.addEventListener("focusin", onFocusIn, true)
 
     return () => document.removeEventListener("focusin", onFocusIn, true)
-  }, [store])
+  }, [places, store])
 
   useEffect(() => {
     const hasRemovedEntry = rendered.current.some(({ key }) => entries.every((entry) => entry.key !== key))
@@ -63,7 +79,7 @@ export function useFocusReturn(
 
     const topKey = getTopKey(entries)
 
-    for (const [place, key] of Array.from(places.current).reverse()) {
+    for (const [place, key] of Array.from(places).reverse()) {
       if (!isFocusLost()) {
         return
       }
@@ -74,5 +90,5 @@ export function useFocusReturn(
         place.focus({ preventScroll: true })
       }
     }
-  }, [entries])
+  }, [entries, places])
 }
