@@ -1,20 +1,35 @@
 import { Field, FluentProvider, Radio, webLightTheme, type FieldProps } from "@fluentui/react-components"
 import { useForm as useTanstackForm } from "@tanstack/react-form"
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState, type ReactElement } from "react"
 import { Controller, useForm } from "react-hook-form"
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import {
   ControlledCombobox,
+  ControlledDatePicker,
   ControlledRadioGroup,
   ControlledRating,
   ControlledTimePicker,
+  type ControlledDatePickerProps,
   type ControlledTimePickerProps,
   type ControlledValue
 } from "./index.js"
 
-afterEach(cleanup)
+beforeEach(() => {
+  const cancel = Animation.prototype.cancel
+
+  // Fluent cancels its popup's animation when the popup closes. A browser counts that as handled, but Happy DOM doesn't.
+  vi.spyOn(Animation.prototype, "cancel").mockImplementation(function (this: Animation) {
+    void this.finished.catch(() => undefined)
+    cancel.call(this)
+  })
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 const cities = [
   { value: "berlin", text: "Berlin" },
@@ -22,6 +37,7 @@ const cities = [
   { value: "london", text: "London", disabled: true }
 ]
 
+const day = new Date(2026, 0, 15)
 const nine = new Date(2026, 0, 15, 9, 0)
 const ten = new Date(2026, 0, 15, 10, 0)
 const times = { dateAnchor: nine, startHour: 8, endHour: 12, hourCycle: "h23" } as const
@@ -70,6 +86,16 @@ const everyControl = [
     show: ({ field, onElement, ...props }: ShowProps) => (
       <Harness<string> field={field}>
         {(control) => <ControlledCombobox {...props} {...control} ref={onElement} options={cities} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledDatePicker",
+    role: "combobox",
+    focus: "combobox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<Date> field={field}>
+        {(control) => <ControlledDatePicker {...props} {...control} ref={onElement} />}
       </Harness>
     )
   },
@@ -260,6 +286,117 @@ describe("ControlledCombobox", () => {
   })
 })
 
+describe("ControlledDatePicker", () => {
+  const getInput = () => screen.getByRole<HTMLInputElement>("combobox")
+  const formatDate = (date?: Date) => (date ? date.toLocaleDateString("en-GB") : "")
+  const parseDateFromString = (text: string) => (text === "20/01/2026" ? new Date(2026, 0, 20) : null)
+
+  /** A form that validates on blur, and so shows its error at the wrong time if a blur comes too early. */
+  function Example(props: Partial<ControlledDatePickerProps> & { start: Date | null }) {
+    const { start, ...pickerProps } = props
+    const form = useForm<{ startsOn: Date | null }>({ defaultValues: { startsOn: start }, mode: "onTouched" })
+
+    return (
+      <FluentProvider theme={webLightTheme}>
+        <Controller
+          name="startsOn"
+          control={form.control}
+          rules={{ required: "Choose a start date" }}
+          render={({ field, fieldState }) => (
+            <Field label="Example" required validationMessage={fieldState.error?.message}>
+              <ControlledDatePicker
+                initialPickerDate={day}
+                formatDate={formatDate}
+                parseDateFromString={parseDateFromString}
+                {...pickerProps}
+                {...field}
+              />
+            </Field>
+          )}
+        />
+        <button onClick={() => form.reset()}>Reset</button>
+        <button onClick={() => form.setValue("startsOn", null)}>Empty</button>
+      </FluentProvider>
+    )
+  }
+
+  const queryError = () => screen.queryByText("Choose a start date")
+  const chooseDay = (name: RegExp) => userEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name }))
+
+  it("shows the date it starts with, and follows the value when a form resets", async () => {
+    render(<Example start={day} />)
+    expect(getInput().value).toBe("15/01/2026")
+
+    await press("Empty")
+    expect(getInput().value).toBe("")
+
+    await press("Reset")
+    expect(getInput().value).toBe("15/01/2026")
+  })
+
+  it("doesn't show a form's error while someone is choosing, or once they have", async () => {
+    render(<Example start={null} />)
+
+    await userEvent.click(getInput())
+    await waitFor(() => expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true))
+    expect(queryError()).toBeNull()
+
+    await chooseDay(/^20,/)
+    expect(getInput().value).toBe("20/01/2026")
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+    expect(queryError()).toBeNull()
+  })
+
+  it("shows a form's error when the calendar closes without a choice", async () => {
+    render(<Example start={null} />)
+
+    await userEvent.click(getInput())
+    await waitFor(() => expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(true))
+    await userEvent.keyboard("{Escape}")
+
+    await waitFor(() => expect(queryError()).toBeTruthy())
+  })
+
+  it("reports one blur for a close, after the chosen date", async () => {
+    const calls: string[] = []
+    const onOpenChange = vi.fn<(isOpen: boolean) => void>()
+
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <Field label="Example">
+          <ControlledDatePicker
+            value={day}
+            onChange={(date) => void calls.push(`changed to ${formatDate(date ?? undefined)}`)}
+            onBlur={() => void calls.push("blurred")}
+            onOpenChange={onOpenChange}
+          />
+        </Field>
+      </FluentProvider>
+    )
+
+    await userEvent.click(getInput())
+    await chooseDay(/^20,/)
+
+    await waitFor(() => expect(calls).toEqual(["changed to 20/01/2026", "blurred"]))
+    expect(onOpenChange).toHaveBeenCalledWith(true)
+    expect(onOpenChange).toHaveBeenLastCalledWith(false)
+  })
+
+  it("checks a typed date after reading it, and shows the error once it's cleared", async () => {
+    render(<Example start={null} allowTextInput />)
+
+    getInput().focus()
+    await userEvent.keyboard("20/01/2026")
+    await userEvent.tab()
+    expect(getInput().value).toBe("20/01/2026")
+    expect(queryError()).toBeNull()
+
+    await userEvent.clear(getInput())
+    await userEvent.tab()
+    await waitFor(() => expect(queryError()).toBeTruthy())
+  })
+})
+
 describe("ControlledRadioGroup", () => {
   const getRadio = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name })
 
@@ -391,10 +528,16 @@ describe("ControlledTimePicker", () => {
   })
 })
 
-type Values = { city: string | null; plan: string | null; stars: number | null; startsAt: Date | null }
+type Values = {
+  city: string | null
+  plan: string | null
+  stars: number | null
+  startsAt: Date | null
+  startsOn: Date | null
+}
 
-const empty: Values = { city: null, plan: null, stars: null, startsAt: null }
-const filled: Values = { city: "lisbon", plan: "team", stars: 3, startsAt: ten }
+const empty: Values = { city: null, plan: null, stars: null, startsAt: null, startsOn: null }
+const filled: Values = { city: "lisbon", plan: "team", stars: 3, startsAt: ten, startsOn: day }
 
 type ExampleFormProps = { start: Values; onSave: (values: Values) => void }
 
@@ -427,6 +570,7 @@ function ReactHookFormExample({ start, onSave }: ExampleFormProps) {
         control={form.control}
         render={({ field }) => <ControlledTimePicker {...field} {...times} />}
       />
+      <Controller name="startsOn" control={form.control} render={({ field }) => <ControlledDatePicker {...field} />} />
       <button type="submit">Save</button>
     </form>
   )
@@ -473,6 +617,9 @@ function TanstackFormExample({ start, onSave }: ExampleFormProps) {
       </form.Field>
       <form.Field name="startsAt">
         {(field) => <ControlledTimePicker {...times} value={field.state.value} onChange={field.handleChange} />}
+      </form.Field>
+      <form.Field name="startsOn">
+        {(field) => <ControlledDatePicker value={field.state.value} onChange={field.handleChange} />}
       </form.Field>
       <button type="submit">Save</button>
     </form>

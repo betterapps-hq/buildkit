@@ -1,22 +1,23 @@
 # @buildkitgg/fluentui-form-controls
 
-Fluent UI v9's Combobox, RadioGroup, Rating, and TimePicker, ready for React Hook Form and TanStack Form. Fluent's other
-controls already work in a form, so use those directly.
+Fluent UI v9's Combobox, DatePicker, RadioGroup, Rating, and TimePicker, ready for React Hook Form and TanStack Form.
+Fluent's other controls already work in a form, so use those directly.
 
 ```sh
-pnpm add @buildkitgg/fluentui-form-controls @fluentui/react-components @fluentui/react-timepicker-compat
+pnpm add @buildkitgg/fluentui-form-controls @fluentui/react-components @fluentui/react-datepicker-compat @fluentui/react-timepicker-compat
 ```
 
 React 19.2 or later and the Fluent UI packages are peer dependencies. It doesn't depend on a form library.
 
 ## Controls
 
-| Control                | Value                         | What it adds to Fluent's                                                                                                        |
-| ---------------------- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `ControlledCombobox`   | An option's `value`           | Its text follows the value, so it's right after a form resets. Typing filters `options`, and clearing the text clears the value |
-| `ControlledRadioGroup` | A radio button's `value`      | A form can focus it after a failed submit. `onBlur` runs when focus leaves the group, not between its radio buttons             |
-| `ControlledRating`     | A number                      | Its label, hint, and error come from `Field`, it can be `disabled`, and a form can focus it                                     |
-| `ControlledTimePicker` | A `Date` with the chosen time | It shows the time it starts with, and clearing the text clears the value                                                        |
+| Control                | Value                         | What it adds to Fluent's                                                                                                                            |
+| ---------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ControlledCombobox`   | An option's `value`           | Its text follows the value, so it's right after a form resets. Typing filters `options`, and clearing the text clears the value                     |
+| `ControlledDatePicker` | A `Date`                      | Its error waits until someone has had a chance to choose. `onBlur` runs when the calendar closes, not when it opens, and after a typed date is read |
+| `ControlledRadioGroup` | A radio button's `value`      | A form can focus it after a failed submit. `onBlur` runs when focus leaves the group, not between its radio buttons                                 |
+| `ControlledRating`     | A number                      | Its label, hint, and error come from `Field`, it can be `disabled`, and a form can focus it                                                         |
+| `ControlledTimePicker` | A `Date` with the chosen time | It shows the time it starts with, and clearing the text clears the value                                                                            |
 
 Each takes `value` and `onChange`, where `onChange` receives the value itself. The value is `null` while nothing is
 chosen. Everything else is as on the Fluent control, including `ref`, `name`, `onBlur`, and `disabled`. Put each one

@@ -227,10 +227,11 @@ export const packages = [
   {
     name: "fluentui-form-controls",
     group: "Fluent UI",
-    summary: "Four Fluent UI controls, ready for React Hook Form and TanStack Form.",
+    summary: "The Fluent UI controls that need changes to work in React Hook Form and TanStack Form.",
     code: 'import { ControlledTimePicker } from "@buildkitgg/fluentui-form-controls"\n\n// Inside React Hook Form\'s Controller:\n<Field label="Start time" required validationMessage={fieldState.error?.message}>\n  <ControlledTimePicker {...field} />\n</Field>',
     api: [
       "ControlledCombobox: text that follows the value, with filtering from options.",
+      "ControlledDatePicker: shows an error once someone has had a chance to choose, not on opening.",
       "ControlledRadioGroup: takes focus after a failed submit, and blurs as one control.",
       "ControlledRating: label, hint, and error from Field, plus disabled.",
       "ControlledTimePicker: shows its starting time and can be cleared.",

@@ -10,7 +10,7 @@ in both form libraries:
 | UI library | Package                                                                           | Field                         | Controls                                                                                                                                                        |
 | ---------- | --------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | shadcn     | [`shadcn-form-controls`](../packages/shadcn/shadcn-form-controls/README.md)       | `FormField`, from the package | `ControlledCombobox`, `ControlledDatePicker`, `ControlledInputOTP`, `ControlledRadioGroup`, `ControlledSelect`, `ControlledSlider`, and `ControlledToggleGroup` |
-| Fluent UI  | [`fluentui-form-controls`](../packages/fluentui/fluentui-form-controls/README.md) | `Field`, from Fluent          | `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and `ControlledTimePicker`                                                                    |
+| Fluent UI  | [`fluentui-form-controls`](../packages/fluentui/fluentui-form-controls/README.md) | `Field`, from Fluent          | `ControlledCombobox`, `ControlledDatePicker`, `ControlledRadioGroup`, `ControlledRating`, and `ControlledTimePicker`                                            |
 
 ## shadcn
 
