@@ -5,6 +5,7 @@
 ```ts
 
 import type { AnyFormApi } from '@tanstack/react-form';
+import type { ComponentProps } from 'react';
 import { ControlledCheckboxProps } from '@buildkitgg/shadcn-form-controls';
 import { ControlledComboboxProps } from '@buildkitgg/shadcn-form-controls';
 import { ControlledDatePickerProps } from '@buildkitgg/shadcn-form-controls';
@@ -24,10 +25,12 @@ import type { DeepValue } from '@tanstack/react-form';
 import type { FieldAsyncValidateOrFn } from '@tanstack/react-form';
 import type { FieldControl } from '@buildkitgg/shadcn-form-controls';
 import type { FieldControlProps } from '@buildkitgg/shadcn-form-controls';
+import { FieldError } from '@buildkitgg/shadcn/field';
 import type { FieldListeners } from '@tanstack/react-form';
 import type { FieldOptions } from '@buildkitgg/shadcn-form-controls';
 import type { FieldValidateOrFn } from '@tanstack/react-form';
 import type { FieldValidators } from '@tanstack/react-form';
+import { JSX } from 'react';
 import type { ReactNode } from 'react';
 
 // @public
@@ -42,6 +45,22 @@ export const ComboboxField: TanstackFormField<Extract<ControlledComboboxProps, {
 
 // @public
 export const DatePickerField: TanstackFormField<ControlledDatePickerProps>;
+
+// @public
+export function Form(input: FormProps): JSX.Element;
+
+// @public
+export function FormError(input: FormErrorProps): JSX.Element;
+
+// @public (undocumented)
+export type FormErrorProps = Omit<ComponentProps<typeof FieldError>, "children" | "errors"> & {
+    form: FormWithValues<unknown>;
+};
+
+// @public (undocumented)
+export type FormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
+    form: FormWithValues<unknown>;
+};
 
 // @public
 export type FormWithValues<TValues> = Pick<AnyFormApi, "formId" | "handleSubmit"> & {

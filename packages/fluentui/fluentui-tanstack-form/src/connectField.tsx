@@ -47,16 +47,19 @@ export function connectField<TControlProps extends FieldControl>(
 
     const { value, meta } = field.state
 
+    // A schema for the whole form also reports fields that nobody has reached yet. Saving marks every field as touched.
+    const errors = meta.isTouched ? meta.errors : []
+
     useEffect(() => registerControl(form, name, controlRef), [form, name])
 
     const checkCorrectedValue = useEffectEvent(() => {
-      if (field.getMeta().errorMap.onBlur !== undefined) {
+      if (field.getMeta().errorMap.onBlur !== undefined || form.state.errorMap.onBlur !== undefined) {
         void field.validate("blur")
       }
     })
 
-    // An error from leaving the field would otherwise stay until focus leaves it again. This also covers a value the
-    // app sets itself.
+    // An error from leaving a field would otherwise stay until focus leaves one again, including an error about the
+    // whole form. This also covers a value the app sets itself.
     useEffect(() => checkCorrectedValue(), [value])
 
     // SAFETY: what's left is the control's own props, which TypeScript can't tell apart here.
@@ -78,8 +81,8 @@ export function connectField<TControlProps extends FieldControl>(
           onBlur: field.handleBlur,
           ref: controlRef,
           disabled,
-          isInvalid: meta.errors.length > 0,
-          error: getErrorMessage(meta.errors)
+          isInvalid: errors.length > 0,
+          error: getErrorMessage(errors)
         }}
       />
     )

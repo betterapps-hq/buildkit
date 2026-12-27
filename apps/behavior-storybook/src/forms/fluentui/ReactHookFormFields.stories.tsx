@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { checkField } from "../checkField.js"
+import { checkMemberForm } from "../checkMemberForm.js"
 import { accessibilityCheck } from "./accessibilityCheck.js"
 import type { ExampleFieldName } from "./exampleFields.js"
 import { fieldChecks } from "./fieldChecks.js"
 import { appMessage } from "./FormExample.js"
+import { MemberFormExample } from "./MemberFormExample.js"
 import { PackagedReactHookFormField } from "./PackagedReactHookFormField.js"
 import { ReactHookFormExample } from "./ReactHookFormExample.js"
+import { ReactHookFormMemberForm } from "./ReactHookFormMemberForm.js"
 
 const meta = {
   title: "Fluent UI/fluentui-react-hook-form",
@@ -21,6 +24,12 @@ function fieldStory(name: ExampleFieldName): Story {
     render: () => <ReactHookFormExample name={name} Field={PackagedReactHookFormField} />,
     play: checkField(fieldChecks[name], { canDisableForm: true, appMessage })
   }
+}
+
+export const WholeForm: Story = {
+  name: "Whole form",
+  render: () => <MemberFormExample MemberForm={ReactHookFormMemberForm} />,
+  play: checkMemberForm
 }
 
 export const Checkbox: Story = { ...fieldStory("checkbox"), name: "Checkbox" }

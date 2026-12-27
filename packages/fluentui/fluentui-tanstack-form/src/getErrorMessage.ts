@@ -1,5 +1,5 @@
 /** What a validator can return: text, or an object with a message, as from a schema. */
-type FieldError = string | { message?: string } | null | undefined
+export type FieldError = string | { message?: string } | null | undefined
 
 /** The first error's text, if any of them has some. */
 export function getErrorMessage(errors: readonly FieldError[]): string | undefined {

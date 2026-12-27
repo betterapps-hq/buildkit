@@ -27,6 +27,8 @@ Fluent app.
   - [A checkbox for each entry](#a-checkbox-for-each-entry)
   - [Radio buttons](#radio-buttons)
   - [Dates and times](#dates-and-times)
+  - [Schemas](#schemas)
+  - [Saves that fail](#saves-that-fail)
 - [Fields in your own components](#fields-in-your-own-components)
 - [Fields](#fields)
 - [Common props](#common-props)
@@ -57,7 +59,7 @@ React 19.2 or later, React Hook Form, and the Fluent UI packages are peer depend
 Create a form inside your `FluentProvider`, then give it to each field along with a name:
 
 ```tsx
-import { DropdownField, InputField } from "@buildkitgg/fluentui-react-hook-form"
+import { DropdownField, Form, InputField } from "@buildkitgg/fluentui-react-hook-form"
 import { Button } from "@fluentui/react-components"
 import { useForm } from "react-hook-form"
 
@@ -72,17 +74,20 @@ export function MemberForm({ onSave }: { onSave: (member: Member) => void }) {
   const form = useForm<Member>({ defaultValues: { name: "", role: null }, mode: "onTouched" })
 
   return (
-    <form noValidate onSubmit={form.handleSubmit((member) => onSave(member))}>
+    <Form form={form} onSubmit={onSave}>
       <InputField form={form} name="name" label="Name" required="Enter a name" />
       <DropdownField form={form} name="role" label="Role" required="Choose a role" options={roles} />
       <Button type="submit">Save</Button>
-    </form>
+    </Form>
   )
 }
 ```
 
-`mode: "onTouched"` shows an error when focus leaves a field, then clears it as soon as it's corrected. `noValidate`
-stops the browser's own messages from appearing over the fields' errors.
+`mode: "onTouched"` shows an error when focus leaves a field, then clears it as soon as it's corrected.
+
+`Form` is a `form` element that checks the values, then gives them to `onSubmit`. It also turns off the browser's own
+messages, which would cover the fields' errors. When the values aren't valid, it calls `onInvalid` instead, if you pass
+one.
 
 ---
 
@@ -133,7 +138,7 @@ on React Hook Form's `Controller`:
 ```
 
 - When a schema or your own rule checks for an empty value, use `required` without a message. It then only marks the
-  field. Resolvers, such as the one for Zod, need no extra setup.
+  field. See [schemas](#schemas).
 - An empty value is `null`, `undefined`, an empty string, or an empty list. A checkbox or switch counts as empty while
   it's off. Zero is a value.
 - Before the first submit, an error clears as soon as the field is corrected, whichever `mode` you use. After that, your
@@ -223,6 +228,76 @@ These hold a `Date`. Pass `strings` and `formatDate` to translate the date picke
 <DatePickerField form={form} name="startsOn" label="Start date" required="Choose a start date" formatDate={formatDate} />
 <TimePickerField form={form} name="startsAt" label="Start time" startHour={8} endHour={18} />
 ```
+
+### Schemas
+
+A schema can check the whole form, such as one from Zod with its resolver:
+
+```sh
+pnpm add zod @hookform/resolvers
+```
+
+Leave the messages to the schema, and use `required` on its own to mark a field:
+
+```tsx
+import { DropdownField, Form, InputField } from "@buildkitgg/fluentui-react-hook-form"
+import { Button } from "@fluentui/react-components"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+const memberSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name"),
+  role: z.string("Choose a role")
+})
+
+type Member = z.infer<typeof memberSchema>
+
+const roles = [
+  { value: "editor", text: "Editor" },
+  { value: "viewer", text: "Viewer" }
+]
+
+export function MemberForm({ onSave }: { onSave: (member: Member) => void }) {
+  const form = useForm({ resolver: zodResolver(memberSchema), defaultValues: { name: "" }, mode: "onTouched" })
+
+  return (
+    <Form form={form} onSubmit={onSave}>
+      <InputField form={form} name="name" label="Name" required />
+      <DropdownField form={form} name="role" label="Role" required options={roles} />
+      <Button type="submit">Save</Button>
+    </Form>
+  )
+}
+```
+
+`role` has no starting value, so nothing is chosen at first. `onSubmit` gets what the schema gives back: here, a trimmed
+name and a `role` that's always a `string`.
+
+### Saves that fail
+
+`FormError` shows an error about the whole form in Fluent's `MessageBar`, and screen readers announce it. Set one on
+`root` when a save fails:
+
+```tsx
+<Form
+  form={form}
+  onSubmit={async (member) => {
+    const isSaved = await onSave(member)
+
+    if (!isSaved) {
+      form.setError("root", { message: "We couldn't save this member. Try again." })
+    }
+  }}
+>
+  <InputField form={form} name="name" label="Name" required="Enter a name" />
+  <FormError form={form} />
+  <Button type="submit">Save</Button>
+</Form>
+```
+
+The error stays until the next save. A schema's error shows there too when it has no `path`, as from Zod's `refine` on
+the whole object.
 
 ---
 

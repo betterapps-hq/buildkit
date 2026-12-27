@@ -27,6 +27,8 @@ shadcn app.
   - [A checkbox for each entry](#a-checkbox-for-each-entry)
   - [Radio and toggle groups](#radio-and-toggle-groups)
   - [Dates](#dates)
+  - [Schemas](#schemas)
+  - [Saves that fail](#saves-that-fail)
 - [Fields in your own components](#fields-in-your-own-components)
 - [Fields](#fields)
 - [Common props](#common-props)
@@ -61,7 +63,7 @@ React 19.2 or later and TanStack Form are peer dependencies.
 Create a form, then give it to each field along with a name:
 
 ```tsx
-import { InputField, SelectField } from "@buildkitgg/shadcn-tanstack-form"
+import { Form, InputField, SelectField } from "@buildkitgg/shadcn-tanstack-form"
 import { Button } from "@buildkitgg/shadcn/button"
 import { useForm } from "@tanstack/react-form"
 
@@ -78,22 +80,17 @@ export function MemberForm({ onSave }: { onSave: (member: Member) => void }) {
   const form = useForm({ defaultValues: newMember, onSubmit: ({ value }) => onSave(value) })
 
   return (
-    <form
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault()
-        void form.handleSubmit()
-      }}
-    >
+    <Form form={form}>
       <InputField form={form} name="name" label="Name" required="Enter a name" />
       <SelectField form={form} name="role" label="Role" required="Choose a role" items={roles} />
       <Button type="submit">Save</Button>
-    </form>
+    </Form>
   )
 }
 ```
 
-`noValidate` stops the browser's own messages from appearing over the fields' errors.
+`Form` is a `form` element that checks the values, then runs your form's `onSubmit`. It also stops the page from
+reloading, and turns off the browser's own messages, which would cover the fields' errors.
 
 `ComboboxField`, `DatePickerField`, `SelectField`, and `ToggleGroupField` give `null` once they're empty, so they only
 accept a name whose value can be `null`. Give `defaultValues` a type that says so, as `newMember` does here. With
@@ -158,9 +155,10 @@ Give `required` a message to mark the field and show that message when it's empt
 ```
 
 - When a schema or your own rule checks for an empty value, use `required` without a message. It then only marks the
-  field. Validators can be schemas, such as Zod's.
+  field. See [schemas](#schemas).
 - An empty value is `null`, `undefined`, an empty string, or an empty list. A checkbox or switch counts as empty while
   it's off. Zero is a value.
+- An error shows once someone has used the field or tried to save.
 - A `required` message is checked when focus leaves the field and on submit, before your own `onBlur` validator.
 - An error from an `onBlur` validator clears as soon as the field is corrected, so you don't need a listener for it.
 - After a failed submit, the first invalid field on the page takes focus, passing over disabled ones. You don't need
@@ -258,6 +256,86 @@ For your own layout, pass shadcn's `RadioGroupItem` or `ToggleGroupItem` as chil
   calendarProps={{ disabled: { before: new Date() } }}
 />
 ```
+
+### Schemas
+
+A schema can check the whole form, such as one from Zod. Leave the messages to the schema, and use `required` on its own
+to mark a field:
+
+```tsx
+import { Form, InputField, SelectField } from "@buildkitgg/shadcn-tanstack-form"
+import { Button } from "@buildkitgg/shadcn/button"
+import { useForm } from "@tanstack/react-form"
+import { z } from "zod"
+
+const memberSchema = z.object({
+  name: z.string().trim().min(1, "Enter a name"),
+  role: z.string("Choose a role")
+})
+
+type Member = z.infer<typeof memberSchema>
+
+const roles = [
+  { value: "editor", label: "Editor" },
+  { value: "viewer", label: "Viewer" }
+]
+
+const newMember: { name: string; role: string | null } = { name: "", role: null }
+
+export function MemberForm({ onSave }: { onSave: (member: Member) => void }) {
+  const form = useForm({
+    defaultValues: newMember,
+    validators: { onBlur: memberSchema },
+    onSubmit: ({ value }) => onSave(memberSchema.parse(value))
+  })
+
+  return (
+    <Form form={form}>
+      <InputField form={form} name="name" label="Name" required />
+      <SelectField form={form} name="role" label="Role" required items={roles} />
+      <Button type="submit">Save</Button>
+    </Form>
+  )
+}
+```
+
+`onBlur` checks the form when focus leaves a field, and again on submit. A field shows its error once someone has used
+it or tried to save.
+
+TanStack Form submits the values as they were entered. `parse` turns them into what the schema gives back: here, a
+trimmed name and a `role` that's always a `string`.
+
+### Saves that fail
+
+`FormError` shows an error about the whole form in shadcn's error style, and screen readers announce it. Save in
+`onSubmitAsync`, and return a message when that fails:
+
+```tsx
+const form = useForm({
+  defaultValues: newMember,
+  validators: {
+    onSubmitAsync: async ({ value }) => {
+      const isSaved = await onSave(value)
+
+      return isSaved ? undefined : "We couldn't save this member. Try again."
+    }
+  }
+})
+
+return (
+  <Form form={form}>
+    <InputField form={form} name="name" label="Name" required="Enter a name" />
+    <FormError form={form} />
+    <Button type="submit">Save</Button>
+  </Form>
+)
+```
+
+`onSubmitAsync` runs once every field is valid. To show the error on a field instead, return
+`{ fields: { name: "That name is taken" } }`. Add `form` beside `fields` to show one in both places.
+
+The error stays until someone edits a field or saves again. A schema's error shows there too when it has no `path`, as
+from Zod's `refine` on the whole object.
 
 ---
 
