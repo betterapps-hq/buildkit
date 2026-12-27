@@ -28,6 +28,12 @@ checked-in CNAME file does not configure it.
 The workflow reads the configured Pages base path, so assets and Storybook links also work at the default `/buildkit/`
 project URL. Canonical and social URLs target buildkit.gg. A local build never deploys or changes DNS.
 
+## Security policies
+
+GitHub Pages can't send custom response headers, so the landing page carries its content security policy and referrer
+policy as meta tags. See the [site README](../apps/site/README.md#security) for what the policy allows. It covers only
+the landing page. The reference docs and Storybook use inline scripts and have no policy of their own.
+
 ## Documentation boundaries
 
 Public API signatures and doc comments are extracted from compiled declarations. These models can feed a reference

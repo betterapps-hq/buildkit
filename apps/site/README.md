@@ -21,6 +21,15 @@ The hero, layer, and worktree artwork in `public` is exported from the page's [P
 `src/components/FlowingLines` draws the lines behind the closing section with a WebGL shader. The animation pauses off
 screen. A still shows instead when WebGL is unavailable or the visitor prefers reduced motion.
 
+## Security
+
+`securityTags.ts` adds a content security policy and a referrer policy to the built page as meta tags. The page can load
+only its own scripts, styles, fonts, and images. Inline scripts, inline `style` attributes in the prerendered HTML, and
+`data:` URLs are blocked, so update the policy in the same change as anything that needs them.
+
+The dev server leaves both tags out because it relies on inline scripts and styles. Check policy changes with
+`pnpm --filter @buildkitgg/site build`, then `pnpm --filter @buildkitgg/site preview`.
+
 ## Deployment
 
 The production build first bundles the browser app, then renders the same `Page` component through a temporary server

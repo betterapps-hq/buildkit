@@ -1,5 +1,5 @@
 {
   "extends": "@buildkitgg/typescript-config/vite.json",
   "compilerOptions": { "types": ["vite/client", "node"], "jsx": "react-jsx" },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src", "securityTags.ts", "vite.config.ts"]
 }
