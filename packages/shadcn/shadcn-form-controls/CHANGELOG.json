@@ -1,0 +1,20 @@
+{
+  "name": "@buildkitgg/shadcn-form-controls",
+  "entries": [
+    {
+      "date": "Sun, 27 Dec 2026 06:57:53 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/shadcn-form-controls_v0.1.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/shadcn-form-controls",
+            "commit": "7cd7e7fa69b6f12d345f39c91ae611491305767f",
+            "comment": "Publish from CI with provenance"
+          }
+        ]
+      }
+    }
+  ]
+}
