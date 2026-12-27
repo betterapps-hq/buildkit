@@ -6,7 +6,7 @@
     }
   },
   "name": "@buildkitgg/shadcn-form-controls",
-  "description": "An accessible form field for shadcn, and the shadcn controls that need changes to work in a form.",
+  "description": "shadcn's form controls, each with a plain value and onChange, and the field around them, for any form library.",
   "license": "MIT",
   "peerDependencies": {
     "@buildkitgg/shadcn": "*",

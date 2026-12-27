@@ -1,17 +1,15 @@
 import { Controller, type UseFormReturn } from "react-hook-form"
 import { ExampleControl, type AnyFieldBinding } from "./ExampleControl.js"
-import { getRequiredError, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
+import { getRequiredError, type ExampleFieldProps, type StartingValues } from "./exampleFields.js"
 
-type ReactHookFormFieldProps = {
-  name: ExampleFieldName
-  form: UseFormReturn<StartingValues>
-  isRequired: boolean
-  disabled?: boolean
-  hint?: string
-}
-
-/** Any one of the controls, in a React Hook Form form. */
-export function ReactHookFormField({ name, form, isRequired, disabled, hint }: ReactHookFormFieldProps) {
+/** Any one of the controls, connected by hand to a React Hook Form form. */
+export function ReactHookFormField({
+  name,
+  form,
+  isRequired,
+  disabled,
+  hint
+}: ExampleFieldProps<UseFormReturn<StartingValues>>) {
   return (
     <Controller
       name={name}

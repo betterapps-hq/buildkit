@@ -33,12 +33,12 @@ its compiled exports.
 The existing Fluent UI packages below, in local repositories under `D:/msft`, set these boundaries: what moves into a
 framework-independent core, and what stays in adapters.
 
-| Existing implementation                                                                                     | Extractable behavior                                                                                         | Keep in adapters                                                                                                                               |
-| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `fluentui-modal-manager/src/ModalManager.tsx` and `ModalManager.types.ts`                                   | `modal-core`: stack snapshots, handles, duplicate-ID policy, updates, settlement, and open/closing lifecycle | React render callbacks and ReactNode content; Fluent DialogModalType and surface props; built-in confirm/alert bodies and animation completion |
-| `fluentui-message-bar-manager/src/MessageBarManager.ts`                                                     | `alert-core`: region queues, IDs, replacement, handles, update/dismiss/flush semantics and notifications     | ReactNode title/body/action labels and Fluent surfaces; shadcn Alert composition and dismissal controls                                        |
-| `fluentui-rhf-inputs/src/utils/getControlledComponentProps.ts` and controlled inputs                        | None: React Hook Form and TanStack Form already own values, validation, and submission                       | `fluentui-form-controls`: the Fluent controls and the field around them. `fluentui-react-hook-form` and `fluentui-tanstack-form` connect them  |
-| `fluentui-react-router/src/hooks/useRoutePanel.ts`, `useTabRoutes.ts`, and `prefetch/routePrefetchStore.ts` | Route destination/default policy and reusable prefetch caching where independent of router APIs              | React Router matching/navigation and route objects; Fluent event types and link shims; shadcn rendering and event signatures                   |
+| Existing implementation                                                                                     | Extractable behavior                                                                                         | Keep in adapters                                                                                                                                                                             |
+| ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fluentui-modal-manager/src/ModalManager.tsx` and `ModalManager.types.ts`                                   | `modal-core`: stack snapshots, handles, duplicate-ID policy, updates, settlement, and open/closing lifecycle | React render callbacks and ReactNode content; Fluent DialogModalType and surface props; built-in confirm/alert bodies and animation completion                                               |
+| `fluentui-message-bar-manager/src/MessageBarManager.ts`                                                     | `alert-core`: region queues, IDs, replacement, handles, update/dismiss/flush semantics and notifications     | ReactNode title/body/action labels and Fluent surfaces; shadcn Alert composition and dismissal controls                                                                                      |
+| `fluentui-rhf-inputs/src/utils/getControlledComponentProps.ts` and controlled inputs                        | None: React Hook Form and TanStack Form already own values, validation, and submission                       | `fluentui-form-controls`: the Fluent controls and the field around them. `fluentui-react-hook-form` and `fluentui-tanstack-form` connect them. The shadcn packages have the same three parts |
+| `fluentui-react-router/src/hooks/useRoutePanel.ts`, `useTabRoutes.ts`, and `prefetch/routePrefetchStore.ts` | Route destination/default policy and reusable prefetch caching where independent of router APIs              | React Router matching/navigation and route objects; Fluent event types and link shims; shadcn rendering and event signatures                                                                 |
 
 ## Status
 
@@ -53,9 +53,9 @@ Modals, alerts, routing, and form controls are built:
   exclusions, modified-click behavior, and direct-link dismissal destinations. React Router's matching stays in its
   adapter rather than in a reimplemented route parser, and prefetching is left to each router's native preloading. See
   [routing](routing.md).
-- Form controls live in `shadcn-form-controls` and `fluentui-form-controls`, which don't depend on a form library.
-  `fluentui-react-hook-form` and `fluentui-tanstack-form` connect the Fluent ones to each form library. shadcn's package
-  has a `FormField`, because shadcn's own `Field` leaves linking the control to its label and messages to the app. See
+- Form controls live in `shadcn-form-controls` and `fluentui-form-controls`, which don't depend on a form library. A
+  `-react-hook-form` and a `-tanstack-form` package for each UI library connect them to a form. shadcn's controls come
+  with a `FormField`, because shadcn's own `Field` leaves linking the control to its label and messages to the app. See
   [forms](forms.md).
 
 The existing Fluent packages can delegate to the extracted contracts once compatibility and publishing decisions are

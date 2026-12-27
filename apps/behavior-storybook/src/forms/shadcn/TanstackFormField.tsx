@@ -1,17 +1,15 @@
 import type { TanstackExampleForm } from "../useTanstackExampleForm.js"
 import { ExampleControl, type AnyFieldBinding } from "./ExampleControl.js"
-import { getRequiredError, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
+import { getRequiredError, type ExampleFieldProps, type StartingValues } from "./exampleFields.js"
 
-type TanstackFormFieldProps = {
-  name: ExampleFieldName
-  form: TanstackExampleForm<StartingValues>
-  isRequired: boolean
-  disabled?: boolean
-  hint?: string
-}
-
-/** Any one of the controls, in a TanStack Form form. */
-export function TanstackFormField({ name, form, isRequired, disabled = false, hint }: TanstackFormFieldProps) {
+/** Any one of the controls, connected by hand to a TanStack Form form. */
+export function TanstackFormField({
+  name,
+  form,
+  isRequired,
+  disabled = false,
+  hint
+}: ExampleFieldProps<TanstackExampleForm<StartingValues>>) {
   return (
     <form.Field
       name={name}

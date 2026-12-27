@@ -8,12 +8,17 @@ import { useState, type ReactElement } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import {
+  ControlledCheckbox,
   ControlledCombobox,
   ControlledDatePicker,
+  ControlledInput,
   ControlledInputOTP,
+  ControlledNativeSelect,
   ControlledRadioGroup,
   ControlledSelect,
   ControlledSlider,
+  ControlledSwitch,
+  ControlledTextarea,
   ControlledToggleGroup,
   FormField,
   type ControlledDatePickerProps,
@@ -104,7 +109,7 @@ type ShowProps = {
 type ControlCase = {
   name: string
   /** What a screen reader announces. */
-  role: "button" | "combobox" | "group" | "radiogroup" | "slider" | "textbox"
+  role: "button" | "checkbox" | "combobox" | "group" | "radiogroup" | "slider" | "switch" | "textbox"
   /** The items that take focus, for a group. Any other control takes it itself. */
   itemRole?: "button" | "radio"
   /** What the control reads out after its label. */
@@ -113,6 +118,51 @@ type ControlCase = {
 }
 
 const everyControl: ControlCase[] = [
+  {
+    name: "ControlledInput",
+    role: "textbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field} empty={""}>
+        {(binding) => <ControlledInput {...props} {...binding} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledTextarea",
+    role: "textbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field} empty={""}>
+        {(binding) => <ControlledTextarea {...props} {...binding} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledNativeSelect",
+    role: "combobox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field} empty={""}>
+        {(binding) => <ControlledNativeSelect {...props} {...binding} ref={onElement} items={cities} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledCheckbox",
+    role: "checkbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<boolean> field={field} empty={false}>
+        {(binding) => <ControlledCheckbox {...props} {...binding} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledSwitch",
+    role: "switch",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<boolean> field={field} empty={false}>
+        {(binding) => <ControlledSwitch {...props} {...binding} ref={onElement} />}
+      </Harness>
+    )
+  },
   {
     name: "ControlledCombobox",
     role: "combobox",
@@ -229,7 +279,7 @@ describe.each(everyControl)("$name", ({ role, itemRole, valueText, show }) => {
   it("announces that it's required only if its role can be", () => {
     render(show({ field: { required: true } }))
 
-    const canBeRequired = ["combobox", "radiogroup", "textbox"].includes(role)
+    const canBeRequired = ["checkbox", "combobox", "radiogroup", "switch", "textbox"].includes(role)
     expect(document.querySelectorAll("[aria-required]")).toHaveLength(canBeRequired ? 1 : 0)
     expect(getControl().matches("[aria-required='true']")).toBe(canBeRequired)
   })
@@ -262,6 +312,89 @@ describe.each(everyControl)("$name", ({ role, itemRole, valueText, show }) => {
     render(show({ disabled: true }))
 
     expect(getParts().every(isDisabled)).toBe(true)
+  })
+})
+
+describe("ControlledInput and ControlledTextarea", () => {
+  const controls = [
+    ["ControlledInput", ControlledInput],
+    ["ControlledTextarea", ControlledTextarea]
+  ] as const
+
+  it.each(controls)("%s gives its text, and follows the value when a form resets", async (_, Control) => {
+    render(<Harness<string> empty="">{(binding) => <Control {...binding} />}</Harness>)
+    const input = screen.getByRole<HTMLInputElement>("textbox")
+
+    // A form often starts without a value, which must still leave React in charge of the text.
+    expect(input.value).toBe("")
+
+    await userEvent.type(input, "Ada")
+    expect(saved()).toBe('"Ada"')
+
+    await press("Reset")
+    expect(input.value).toBe("")
+  })
+})
+
+describe("ControlledCheckbox and ControlledSwitch", () => {
+  const controls = [
+    ["ControlledCheckbox", ControlledCheckbox, "checkbox"],
+    ["ControlledSwitch", ControlledSwitch, "switch"]
+  ] as const
+
+  it.each(controls)("%s gives true or false, and follows the value when a form resets", async (_, Control, role) => {
+    render(<Harness<boolean> empty={false}>{(binding) => <Control {...binding} />}</Harness>)
+    const box = screen.getByRole(role, { name: "Example" })
+    expect(box.getAttribute("aria-checked")).toBe("false")
+
+    await userEvent.click(box)
+    expect(saved()).toBe("true")
+    expect(box.getAttribute("aria-checked")).toBe("true")
+
+    await press("Reset")
+    expect(box.getAttribute("aria-checked")).toBe("false")
+  })
+})
+
+describe("ControlledNativeSelect", () => {
+  const getSelect = () => screen.getByRole<HTMLSelectElement>("combobox")
+
+  const getLabels = () =>
+    within(getSelect())
+      .getAllByRole("option")
+      .map((option) => option.textContent)
+
+  it("starts on its placeholder, and is empty again when that's chosen", async () => {
+    render(
+      <Harness<string> empty="">
+        {(binding) => <ControlledNativeSelect {...binding} items={cities} placeholder="Choose a city" />}
+      </Harness>
+    )
+
+    expect(getLabels()).toEqual(["Choose a city", "Berlin", "Lisbon", "London"])
+    expect(getSelect().value).toBe("")
+    expect(within(getSelect()).getByRole<HTMLOptionElement>("option", { name: "London" }).disabled).toBe(true)
+
+    await userEvent.selectOptions(getSelect(), "lisbon")
+    expect(saved()).toBe('"lisbon"')
+
+    await userEvent.selectOptions(getSelect(), "")
+    expect(saved()).toBe('""')
+  })
+
+  it("shows its children in place of items", () => {
+    render(
+      <Harness<string> start="porto" empty="">
+        {(binding) => (
+          <ControlledNativeSelect {...binding}>
+            <option value="porto">Porto</option>
+          </ControlledNativeSelect>
+        )}
+      </Harness>
+    )
+
+    expect(getLabels()).toEqual(["", "Porto"])
+    expect(getSelect().value).toBe("porto")
   })
 })
 
@@ -670,6 +803,17 @@ describe("ControlledRadioGroup", () => {
     elements.at(-1)?.focus()
     expect(document.activeElement).toBe(getRadio("Team"))
   })
+
+  it("builds radio buttons from items, each named by its label", async () => {
+    render(<Harness<string> empty="">{(binding) => <ControlledRadioGroup {...binding} items={cities} />}</Harness>)
+
+    await userEvent.click(screen.getByText("Lisbon"))
+    expect(saved()).toBe('"lisbon"')
+    expect(screen.getByRole("radio", { name: "Lisbon" }).getAttribute("aria-checked")).toBe("true")
+
+    await userEvent.click(screen.getByText("London"))
+    expect(saved()).toBe('"lisbon"')
+  })
 })
 
 describe("ControlledToggleGroup", () => {
@@ -708,6 +852,18 @@ describe("ControlledToggleGroup", () => {
 
     await press("Left")
     expect(saved()).toBe('["right"]')
+  })
+
+  it("builds buttons from items", async () => {
+    render(
+      <Harness<string | null> empty={null}>
+        {(binding) => <ControlledToggleGroup {...binding} items={cities} />}
+      </Harness>
+    )
+
+    await press("Lisbon")
+    expect(saved()).toBe('"lisbon"')
+    expect(isDisabled(screen.getByRole("button", { name: "London" }))).toBe(true)
   })
 })
 

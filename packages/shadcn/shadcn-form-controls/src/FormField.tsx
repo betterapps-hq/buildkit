@@ -18,6 +18,8 @@ export type FormFieldProps = Omit<ComponentProps<typeof Field>, "children" | "da
   hint?: ReactNode
   /** The form's error for this field, if it has one. */
   error?: ReactNode
+  /** Turns the field red. Having an `error` does too, so this is for an error with no text. */
+  isInvalid?: boolean
   /** Which side of the label the control sits on, when `orientation` puts them side by side. */
   controlPosition?: "start" | "end"
   children: (control: FormFieldControlProps) => ReactNode
@@ -31,6 +33,7 @@ export function FormField({
   required = false,
   hint,
   error,
+  isInvalid = Boolean(error),
   orientation = "vertical",
   controlPosition = "end",
   children,
@@ -47,7 +50,7 @@ export function FormField({
     id,
     "aria-labelledby": labelId,
     "aria-describedby": [hasError && errorId, hasHint && hintId].filter(Boolean).join(" ") || undefined,
-    "aria-invalid": hasError || undefined,
+    "aria-invalid": isInvalid || undefined,
     "aria-required": required || undefined
   })
 
@@ -69,7 +72,7 @@ export function FormField({
 
   if (orientation === "vertical") {
     return (
-      <Field {...props} data-invalid={hasError}>
+      <Field {...props} data-invalid={isInvalid}>
         {fieldLabel}
         {control}
         {messages}
@@ -78,7 +81,7 @@ export function FormField({
   }
 
   return (
-    <Field {...props} orientation={orientation} data-invalid={hasError}>
+    <Field {...props} orientation={orientation} data-invalid={isInvalid}>
       {controlPosition === "start" && control}
       <FieldContent>
         {fieldLabel}

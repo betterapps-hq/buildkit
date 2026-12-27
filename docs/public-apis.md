@@ -71,21 +71,23 @@ reasons. See [slots and updates](modal-updates.md) for clearing, naming and adap
 The two `-form-controls` packages don't depend on a form library. Each control takes `value` and `onChange(value)`, then
 the UI library's own props. See [forms](forms.md).
 
-`shadcn-form-controls` exports `FormField`, `ControlledCombobox`, `ControlledDatePicker`, `ControlledInputOTP`,
-`ControlledRadioGroup`, `ControlledSelect`, `ControlledSlider`, and `ControlledToggleGroup`, with their props types,
-`FormFieldControlProps`, `ComboboxOption`, `SelectOption`, `ControlledValue`, and `ControlledValues`. `FormField` passes
-the props that link a control to its label and messages to a render function.
+`shadcn-form-controls` exports `ControlledCheckbox`, `ControlledCombobox`, `ControlledDatePicker`, `ControlledInput`,
+`ControlledInputOTP`, `ControlledNativeSelect`, `ControlledRadioGroup`, `ControlledSelect`, `ControlledSlider`,
+`ControlledSwitch`, `ControlledTextarea`, and `ControlledToggleGroup`, with their props types, `ComboboxOption`,
+`NativeSelectItem`, `RadioItem`, `SelectOption`, `ToggleItem`, `ControlledValue`, and `ControlledValues`. `FormField`
+passes the props that link a control to its label and messages to a render function, as `FormFieldControlProps`.
 
 `fluentui-form-controls` exports `ControlledCheckbox`, `ControlledCombobox`, `ControlledDatePicker`,
 `ControlledDropdown`, `ControlledInput`, `ControlledRadioGroup`, `ControlledRating`, `ControlledSlider`,
 `ControlledSpinButton`, `ControlledSwitch`, `ControlledTagPicker`, `ControlledTextarea`, and `ControlledTimePicker`,
-with their props types, `ComboboxOption`, `DropdownOption`, `RadioOption`, `TagOption`, and `ControlledValue`. It also
-exports `ControlledField`, which puts any of them in Fluent's `Field`. `FieldBinding`, `FieldOptions`, `FieldControl`,
-`FieldControlProps`, and `ControlValue` describe its parts to a package that connects a form library.
+with their props types, `ComboboxOption`, `DropdownOption`, `RadioOption`, `TagOption`, and `ControlledValue`.
 
-`fluentui-react-hook-form` and `fluentui-tanstack-form` export the same fields, one for each control, such as
-`ComboboxField` for `ControlledCombobox`. Each takes `form`, `name`, `label`, `hint`, `required`, `disabled`, and
+Both also export `ControlledField`, which puts any of their controls in a field. `FieldBinding`, `FieldOptions`,
+`FieldControl`, `FieldControlProps`, and `ControlValue` describe its parts to a package that connects a form library.
+
+The `-react-hook-form` and `-tanstack-form` packages for a UI library export the same fields, one for each control, such
+as `ComboboxField` for `ControlledCombobox`. Each takes `form`, `name`, `label`, `hint`, `required`, `disabled`, and
 `fieldProps`, then the control's own props. The React Hook Form fields also take `rules`, `defaultValue`, and
-`shouldUnregister`, and that package exports `ReactHookFormField` and `ReactHookFormOptions`. The TanStack Form fields
-take `validators`, `listeners`, `asyncDebounceMs`, and `defaultValue`, and that package exports `TanstackFormField`,
+`shouldUnregister`, and their packages export `ReactHookFormField` and `ReactHookFormOptions`. The TanStack Form fields
+take `validators`, `listeners`, `asyncDebounceMs`, and `defaultValue`, and their packages export `TanstackFormField`,
 `TanstackFormOptions`, and `FormWithValues`.
