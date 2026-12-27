@@ -310,10 +310,44 @@ export const packages = [
     example: "react-react-alerts--custom-renderer"
   },
   {
+    name: "shadcn-react-hook-form",
+    group: "shadcn",
+    summary: "shadcn form fields for React Hook Form, with labels, errors, and focus handled.",
+    code: 'import { ComboboxField } from "@buildkitgg/shadcn-react-hook-form"\n\n<ComboboxField\n  form={form}\n  name="city"\n  label="City"\n  required="Choose a city"\n  items={cities}\n/>',
+    api: [
+      "form and name: what useForm returned, and a field in it that holds the control’s kind of value.",
+      "label, hint, and required: give required a message to show when the field is empty.",
+      "rules, defaultValue, and shouldUnregister: as on React Hook Form’s Controller.",
+      "disabled: locks the field but keeps its value in the submitted data.",
+      "fieldProps: anything else for shadcn’s Field, plus orientation and controlPosition.",
+      "Other props are the shadcn control’s own. onChange runs with the new value."
+    ],
+    notes:
+      "There’s a field for each shadcn form control, named after it: CheckboxField, ComboboxField, DatePickerField, InputField, InputOTPField, NativeSelectField, RadioGroupField, SelectField, SliderField, SwitchField, TextareaField, and ToggleGroupField. React Hook Form is a peer dependency. The fields use your app’s generated @buildkitgg/shadcn. ToggleGroupField needs the Base UI base.",
+    example: "shadcn-shadcn-react-hook-form--playground"
+  },
+  {
+    name: "shadcn-tanstack-form",
+    group: "shadcn",
+    summary: "shadcn form fields for TanStack Form, with labels, errors, and focus handled.",
+    code: 'import { ComboboxField } from "@buildkitgg/shadcn-tanstack-form"\n\n<ComboboxField\n  form={form}\n  name="city"\n  label="City"\n  required="Choose a city"\n  items={cities}\n/>',
+    api: [
+      "form and name: what useForm returned, and a field in it that holds the control’s kind of value.",
+      "label, hint, and required: give required a message to show when the field is empty.",
+      "validators, listeners, asyncDebounceMs, and defaultValue: as on TanStack Form’s form.Field.",
+      "disabled: locks the field but keeps its value in the submitted data.",
+      "fieldProps: anything else for shadcn’s Field, plus orientation and controlPosition.",
+      "Other props are the shadcn control’s own. onChange runs with the new value."
+    ],
+    notes:
+      "The fields are the same as in shadcn-react-hook-form. They also do what TanStack Form leaves to you: focus the first invalid field after a failed submit, and clear an error as soon as the field is corrected. TanStack Form is a peer dependency. The fields use your app’s generated @buildkitgg/shadcn.",
+    example: "shadcn-shadcn-tanstack-form--playground"
+  },
+  {
     name: "shadcn-form-controls",
     group: "shadcn",
-    summary: "A shadcn form field, plus the controls that need changes to work in React Hook Form and TanStack Form.",
-    code: 'import { FormField } from "@buildkitgg/shadcn-form-controls"\n\n// Inside React Hook Form\'s Controller:\n<FormField label="Email" required error={fieldState.error?.message}>\n  {(control) => <Input {...field} {...control} />}\n</FormField>',
+    summary: "shadcn’s form controls, each with a plain value and onChange, and the field around them.",
+    code: 'import { ControlledInput, FormField } from "@buildkitgg/shadcn-form-controls"\n\n// Inside React Hook Form\'s Controller:\n<FormField label="Email" required error={fieldState.error?.message}>\n  {(control) => <ControlledInput {...field} {...control} />}\n</FormField>',
     api: [
       "FormField: shadcn’s Field with its label, required mark, hint, and error linked to the control.",
       "ControlledCombobox: a searchable list from items, with named buttons. Set multiple for chips.",
@@ -321,10 +355,11 @@ export const packages = [
       "ControlledInputOTP: draws its slots, which turn red with the field.",
       "ControlledRadioGroup and ControlledToggleGroup: take focus after a failed submit, and blur as one control.",
       "ControlledSlider: one number, with its label, hint, and error announced.",
-      "value and onChange(value): null while nothing is chosen. Other props are the shadcn control’s own."
+      "ControlledCheckbox, ControlledInput, ControlledNativeSelect, ControlledSwitch, and ControlledTextarea: the value itself, not an event.",
+      "ControlledField: any of these in a FormField, for building fields for another form library."
     ],
     notes:
-      "shadcn’s other controls work inside FormField as they are. There’s no form library dependency. The controls use your app’s generated @buildkitgg/shadcn. ControlledToggleGroup needs the Base UI base. On Radix, use shadcn’s own ToggleGroup.",
+      "For React Hook Form or TanStack Form, start with shadcn-react-hook-form or shadcn-tanstack-form, which build on these. There’s no form library dependency. The controls use your app’s generated @buildkitgg/shadcn. ControlledToggleGroup needs the Base UI base. On Radix, use shadcn’s own ToggleGroup.",
     example: "shadcn-shadcn-form-controls--playground"
   },
   {

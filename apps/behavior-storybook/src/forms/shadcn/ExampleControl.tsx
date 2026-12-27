@@ -1,35 +1,24 @@
 import {
+  ControlledCheckbox,
   ControlledCombobox,
   ControlledDatePicker,
+  ControlledInput,
   ControlledInputOTP,
+  ControlledNativeSelect,
   ControlledRadioGroup,
   ControlledSelect,
   ControlledSlider,
+  ControlledSwitch,
+  ControlledTextarea,
   ControlledToggleGroup,
   FormField,
   type FormFieldProps
 } from "@buildkitgg/shadcn-form-controls"
-import { Checkbox } from "@buildkitgg/shadcn/checkbox"
 import { Field, FieldLabel } from "@buildkitgg/shadcn/field"
-import { Input } from "@buildkitgg/shadcn/input"
-import { NativeSelect, NativeSelectOption } from "@buildkitgg/shadcn/native-select"
 import { RadioGroupItem } from "@buildkitgg/shadcn/radio-group"
-import { Switch } from "@buildkitgg/shadcn/switch"
-import { Textarea } from "@buildkitgg/shadcn/textarea"
 import { ToggleGroupItem } from "@buildkitgg/shadcn/toggle-group"
-import { CalendarIcon } from "lucide-react"
-import {
-  alignments,
-  cities,
-  countries,
-  dateFormat,
-  fieldText,
-  plans,
-  roles,
-  topics,
-  type ExampleFieldName,
-  type StartingValues
-} from "./exampleFields.js"
+import { controlProps } from "./controlProps.js"
+import { alignments, fieldText, plans, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
 
 /** What either form library passes to a control. */
 type FieldBinding<TName extends ExampleFieldName> = {
@@ -47,140 +36,74 @@ export type AnyFieldBinding = { [TName in ExampleFieldName]: FieldBinding<TName>
 
 type ExampleControlProps = Pick<FormFieldProps, "error" | "hint" | "required"> & { field: AnyFieldBinding }
 
-/** Any one of shadcn's controls in a `FormField`, wired as an app would. */
+/** Any one of the controls in a `FormField`, wired as an app would. */
 export function ExampleControl({ field, ...options }: ExampleControlProps) {
-  const { name, onBlur, disabled, ref } = field
-  const fieldProps = { ...options, label: fieldText[name].label, "data-disabled": disabled }
-  const focusProps = { ref, onBlur, disabled }
+  const fieldProps = { ...options, label: fieldText[field.name].label, "data-disabled": field.disabled }
 
   switch (field.name) {
     case "input":
-      return (
-        <FormField {...fieldProps}>
-          {(control) => (
-            <Input
-              {...control}
-              {...focusProps}
-              name={name}
-              value={field.value ?? ""}
-              onChange={(event) => field.onChange(event.target.value)}
-            />
-          )}
-        </FormField>
-      )
+      return <FormField {...fieldProps}>{(control) => <ControlledInput {...field} {...control} />}</FormField>
 
     case "textarea":
-      return (
-        <FormField {...fieldProps}>
-          {(control) => (
-            <Textarea
-              {...control}
-              {...focusProps}
-              name={name}
-              value={field.value ?? ""}
-              onChange={(event) => field.onChange(event.target.value)}
-            />
-          )}
-        </FormField>
-      )
+      return <FormField {...fieldProps}>{(control) => <ControlledTextarea {...field} {...control} />}</FormField>
 
     case "inputOtp":
       return (
         <FormField {...fieldProps}>
-          {(control) => <ControlledInputOTP {...field} {...control} maxLength={4} />}
+          {(control) => <ControlledInputOTP {...field} {...control} {...controlProps.inputOtp} />}
         </FormField>
       )
 
     case "nativeSelect":
       return (
         <FormField {...fieldProps}>
-          {(control) => (
-            <NativeSelect
-              {...control}
-              {...focusProps}
-              name={name}
-              value={field.value ?? ""}
-              onChange={(event) => field.onChange(event.target.value)}
-            >
-              <NativeSelectOption value="">None</NativeSelectOption>
-              {countries.map((country) => (
-                <NativeSelectOption key={country.value} value={country.value}>
-                  {country.label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          )}
+          {(control) => <ControlledNativeSelect {...field} {...control} {...controlProps.nativeSelect} />}
         </FormField>
       )
 
     case "select":
       return (
         <FormField {...fieldProps}>
-          {(control) => <ControlledSelect {...field} {...control} items={[{ value: null, label: "None" }, ...roles]} />}
+          {(control) => <ControlledSelect {...field} {...control} {...controlProps.select} />}
         </FormField>
       )
 
     case "combobox":
       return (
         <FormField {...fieldProps}>
-          {(control) => <ControlledCombobox {...field} {...control} items={cities} placeholder="Search cities" />}
+          {(control) => <ControlledCombobox {...field} {...control} {...controlProps.combobox} />}
         </FormField>
       )
 
     case "comboboxChips":
       return (
         <FormField {...fieldProps}>
-          {(control) => (
-            <ControlledCombobox {...field} {...control} multiple items={topics} placeholder="Search topics" />
-          )}
+          {(control) => <ControlledCombobox {...field} {...control} {...controlProps.comboboxChips} />}
         </FormField>
       )
 
     case "datePicker":
       return (
         <FormField {...fieldProps}>
-          {(control) => (
-            <ControlledDatePicker
-              {...field}
-              {...control}
-              formatDate={dateFormat.format}
-              icon={<CalendarIcon />}
-              calendarProps={{ defaultMonth: new Date(2026, 0, 1) }}
-            />
-          )}
+          {(control) => <ControlledDatePicker {...field} {...control} {...controlProps.datePicker} />}
         </FormField>
       )
 
     case "checkbox":
       return (
         <FormField {...fieldProps} orientation="horizontal" controlPosition="start">
-          {(control) => (
-            <Checkbox
-              {...control}
-              {...focusProps}
-              name={name}
-              checked={field.value ?? false}
-              onCheckedChange={field.onChange}
-            />
-          )}
+          {(control) => <ControlledCheckbox {...field} {...control} />}
         </FormField>
       )
 
     case "switch":
       return (
         <FormField {...fieldProps} orientation="horizontal">
-          {(control) => (
-            <Switch
-              {...control}
-              {...focusProps}
-              name={name}
-              checked={field.value ?? false}
-              onCheckedChange={field.onChange}
-            />
-          )}
+          {(control) => <ControlledSwitch {...field} {...control} />}
         </FormField>
       )
 
+    // These two lay out their own items, as an app can. The packaged fields build theirs from `items`.
     case "radioGroup":
       return (
         <FormField {...fieldProps}>
@@ -214,7 +137,9 @@ export function ExampleControl({ field, ...options }: ExampleControlProps) {
 
     case "slider":
       return (
-        <FormField {...fieldProps}>{(control) => <ControlledSlider {...field} {...control} max={100} />}</FormField>
+        <FormField {...fieldProps}>
+          {(control) => <ControlledSlider {...field} {...control} {...controlProps.slider} />}
+        </FormField>
       )
   }
 }

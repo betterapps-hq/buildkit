@@ -118,6 +118,12 @@
     "packages/shadcn/shadcn-form-controls": {
       "entry": ["src/index.ts"]
     },
+    "packages/shadcn/shadcn-react-hook-form": {
+      "entry": ["src/index.ts"]
+    },
+    "packages/shadcn/shadcn-tanstack-form": {
+      "entry": ["src/index.ts"]
+    },
     "packages/core/router-core": {
       "entry": ["src/index.ts"]
     },

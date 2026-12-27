@@ -1,0 +1,77 @@
+{
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "name": "@buildkitgg/shadcn-tanstack-form",
+  "private": true,
+  "description": "shadcn form fields for TanStack Form, with labels, errors, and focus handled.",
+  "license": "MIT",
+  "peerDependencies": {
+    "@buildkitgg/shadcn": "*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@tanstack/react-form": "^1.18.0"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@buildkitgg/shadcn-form-controls": "workspace:*"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "docs/*.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test:coverage": "vp test run --coverage",
+    "prepack": "pnpm build",
+    "test": "vp test run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@buildkitgg/shadcn": "link:../../../apps/behavior-storybook/node_modules/.buildkit/shadcn",
+    "@buildkitgg/typescript-config": "workspace:*",
+    "@tanstack/react-form": "^1.33.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "happy-dom": "^21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  },
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betterapps-hq/buildkit.git",
+    "directory": "packages/shadcn/shadcn-tanstack-form"
+  },
+  "homepage": "https://github.com/betterapps-hq/buildkit/tree/main/packages/shadcn/shadcn-tanstack-form#readme",
+  "bugs": {
+    "url": "https://github.com/betterapps-hq/buildkit/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "react",
+    "shadcn",
+    "forms",
+    "tanstack-form",
+    "typescript",
+    "buildkit"
+  ]
+}

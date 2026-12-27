@@ -5,16 +5,23 @@
 ```ts
 
 import { Calendar } from '@buildkitgg/shadcn/calendar';
+import { Checkbox } from '@buildkitgg/shadcn/checkbox';
 import type { ComboboxInput } from '@buildkitgg/shadcn/combobox';
 import { ComponentProps } from 'react';
+import { ComponentType } from 'react';
 import { Field } from '@buildkitgg/shadcn/field';
+import { Input } from '@buildkitgg/shadcn/input';
 import { InputOTP } from '@buildkitgg/shadcn/input-otp';
 import { JSX } from 'react';
+import { NativeSelect } from '@buildkitgg/shadcn/native-select';
 import { PopoverTrigger } from '@buildkitgg/shadcn/popover';
 import { RadioGroup } from '@buildkitgg/shadcn/radio-group';
 import { ReactNode } from 'react';
+import type { Ref } from 'react';
 import { SelectTrigger } from '@buildkitgg/shadcn/select';
 import { Slider } from '@buildkitgg/shadcn/slider';
+import { Switch } from '@buildkitgg/shadcn/switch';
+import { Textarea } from '@buildkitgg/shadcn/textarea';
 import { ToggleGroup } from '@buildkitgg/shadcn/toggle-group';
 
 // @public
@@ -23,6 +30,12 @@ export type ComboboxOption = {
     label: string;
     disabled?: boolean;
 };
+
+// @public
+export function ControlledCheckbox(input: ControlledCheckboxProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledCheckboxProps = Omit<ComponentProps<typeof Checkbox>, "checked" | "defaultChecked" | "onChange" | "onCheckedChange" | "value"> & ControlledValue<boolean, never>;
 
 // @public
 export function ControlledCombobox(props: ControlledComboboxProps): JSX.Element;
@@ -45,6 +58,23 @@ export type ControlledDatePickerProps = Omit<ComponentProps<typeof PopoverTrigge
     onBlur?: () => void;
 };
 
+// Warning: (ae-forgotten-export) The symbol "PropsForEachValue" needs to be exported by the entry point index.d.ts
+//
+// @public
+export function ControlledField<TControlProps extends FieldControl>(props: Pick<ControlledFieldProps<TControlProps>, "control"> & PropsForEachValue<TControlProps>): ReactNode;
+
+// @public (undocumented)
+export function ControlledField<TControlProps extends FieldControl>(props: ControlledFieldProps<TControlProps>): ReactNode;
+
+// @public (undocumented)
+export type ControlledFieldProps<TControlProps extends FieldControl> = Omit<FieldOptions, "disabled"> & FieldControlProps<TControlProps> & {
+    control: ComponentType<TControlProps>;
+    field: FieldBinding<ControlValue<TControlProps>>;
+};
+
+// @public
+export function ControlledInput(input: ControlledInputProps): JSX.Element;
+
 // @public
 export function ControlledInputOTP(input: ControlledInputOTPProps): JSX.Element;
 
@@ -56,11 +86,25 @@ export type ControlledInputOTPProps = Omit<ComponentProps<typeof InputOTP>, "chi
     groupSize?: number;
 };
 
+// @public (undocumented)
+export type ControlledInputProps = Omit<ComponentProps<typeof Input>, "defaultValue" | "onChange" | "value"> & ControlledValue<string, never>;
+
+// @public
+export function ControlledNativeSelect(input: ControlledNativeSelectProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledNativeSelectProps = Omit<ComponentProps<typeof NativeSelect>, "defaultValue" | "multiple" | "onChange" | "value"> & ControlledValue<string, never> & {
+    items?: readonly NativeSelectItem[];
+    placeholder?: string;
+};
+
 // @public
 export function ControlledRadioGroup(input: ControlledRadioGroupProps): JSX.Element;
 
 // @public (undocumented)
-export type ControlledRadioGroupProps = Omit<ComponentProps<typeof RadioGroup>, "defaultValue" | "onChange" | "onValueChange" | "value"> & ControlledValue<string>;
+export type ControlledRadioGroupProps = Omit<ComponentProps<typeof RadioGroup>, "defaultValue" | "onChange" | "onValueChange" | "value"> & ControlledValue<string, never> & {
+    items?: readonly RadioItem[];
+};
 
 // @public
 export function ControlledSelect(input: ControlledSelectProps): JSX.Element;
@@ -82,23 +126,76 @@ export type ControlledSliderProps = Omit<ComponentProps<typeof Slider>, "aria-re
 };
 
 // @public
+export function ControlledSwitch(input: ControlledSwitchProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledSwitchProps = Omit<ComponentProps<typeof Switch>, "checked" | "defaultChecked" | "onChange" | "onCheckedChange" | "value"> & ControlledValue<boolean, never>;
+
+// @public
+export function ControlledTextarea(input: ControlledTextareaProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledTextareaProps = Omit<ComponentProps<typeof Textarea>, "defaultValue" | "onChange" | "value"> & ControlledValue<string, never>;
+
+// @public
 export function ControlledToggleGroup(input: ControlledToggleGroupProps): JSX.Element;
 
 // Warning: (ae-forgotten-export) The symbol "ControlledToggleGroupValue" needs to be exported by the entry point index.d.ts
 //
 // @public (undocumented)
-export type ControlledToggleGroupProps = Omit<ComponentProps<typeof ToggleGroup>, "aria-required" | "defaultValue" | "multiple" | "onChange" | "onValueChange" | "value"> & Partial<Pick<FormFieldControlProps, "aria-required">> & ControlledToggleGroupValue;
+export type ControlledToggleGroupProps = Omit<ComponentProps<typeof ToggleGroup>, "aria-required" | "defaultValue" | "multiple" | "onChange" | "onValueChange" | "value"> & Partial<Pick<FormFieldControlProps, "aria-required">> & {
+    items?: readonly ToggleItem[];
+} & ControlledToggleGroupValue;
 
 // @public
-export type ControlledValue<TValue> = {
+export type ControlledValue<TValue, TEmpty = null> = {
     value: TValue | null | undefined;
-    onChange: (value: TValue | null) => void;
+    onChange: (value: TValue | TEmpty) => void;
 };
 
 // @public
 export type ControlledValues = {
     value: string[] | null | undefined;
     onChange: (value: string[]) => void;
+};
+
+// @public
+export type ControlValue<TControlProps> = TControlProps extends {
+    onChange: (value: infer TValue) => void;
+} ? TValue : never;
+
+// @public
+export type FieldBinding<TValue> = {
+    name: string;
+    value: TValue | null | undefined;
+    onChange: (value: TValue) => void;
+    onBlur: () => void;
+    ref: Ref<HTMLElement>;
+    disabled: boolean;
+    isInvalid: boolean;
+    error?: string;
+};
+
+// @public
+export type FieldControl = {
+    name?: string;
+    disabled?: boolean;
+    onChange: (value: any) => void;
+    onBlur?: (event: any) => void;
+};
+
+// @public
+export type FieldControlProps<TControlProps extends {
+    onChange: unknown;
+}> = Omit<TControlProps, keyof FieldOptions | keyof FormFieldControlProps | "name" | "onChange" | "value"> & {
+    onChange?: TControlProps["onChange"];
+};
+
+// @public
+export type FieldOptions = Pick<FormFieldProps, "hint" | "label"> & {
+    required?: boolean | string;
+    disabled?: boolean;
+    fieldProps?: Omit<FormFieldProps, "children" | "error" | "hint" | "isInvalid" | "label" | "required">;
 };
 
 // @public
@@ -119,14 +216,36 @@ export type FormFieldProps = Omit<ComponentProps<typeof Field>, "children" | "da
     required?: boolean;
     hint?: ReactNode;
     error?: ReactNode;
+    isInvalid?: boolean;
     controlPosition?: "start" | "end";
     children: (control: FormFieldControlProps) => ReactNode;
+};
+
+// @public
+export type NativeSelectItem = {
+    value: string;
+    label: string;
+    disabled?: boolean;
+};
+
+// @public
+export type RadioItem = {
+    value: string;
+    label: ReactNode;
+    disabled?: boolean;
 };
 
 // @public
 export type SelectOption = {
     value: string | null;
     label: string;
+    disabled?: boolean;
+};
+
+// @public
+export type ToggleItem = {
+    value: string;
+    label: ReactNode;
     disabled?: boolean;
 };
 

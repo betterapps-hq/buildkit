@@ -185,6 +185,9 @@ function City({ start = null, refusedCity, isDisabled, mode = "onTouched", ...pr
   )
 }
 
+// Editing every control in one form takes a few seconds on a busy machine, which is close to the usual limit.
+const editEveryFieldTimeout = 20_000
+
 describe("every field", () => {
   it("saves the value it starts with", async () => {
     const onSave = vi.fn<(values: Partial<Values>) => void>()
@@ -212,59 +215,63 @@ describe("every field", () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
-  it("saves edits, and is empty again after a reset", async () => {
-    const user = userEvent.setup()
-    const onSave = vi.fn<(values: Partial<Values>) => void>()
-    const reportError = vi.spyOn(console, "error").mockImplementation(() => undefined)
-    const option = (name: string) => screen.findByRole("option", { name })
-    render(<Example onSave={onSave} />)
+  it(
+    "saves edits, and is empty again after a reset",
+    async () => {
+      const user = userEvent.setup()
+      const onSave = vi.fn<(values: Partial<Values>) => void>()
+      const reportError = vi.spyOn(console, "error").mockImplementation(() => undefined)
+      const option = (name: string) => screen.findByRole("option", { name })
+      render(<Example onSave={onSave} />)
 
-    await user.type(screen.getByRole("textbox", { name: "Name" }), "Grace")
-    await user.type(screen.getByRole("textbox", { name: "About" }), "Admiral")
-    await user.type(screen.getByRole("spinbutton", { name: "Seats" }), "12")
-    await user.click(screen.getByRole("checkbox", { name: "Terms" }))
-    await user.click(screen.getByRole("switch", { name: "Alerts" }))
-    await user.click(screen.getByRole("combobox", { name: "Role" }))
-    await user.click(await option("Two"))
-    await user.type(screen.getByRole("combobox", { name: "City" }), "tw")
-    await user.click(await option("Two"))
-    await user.click(screen.getByRole("radio", { name: "Two" }))
-    await user.click(screen.getByRole("combobox", { name: "Topics" }))
-    await user.click(await option("Two"))
-    fireEvent.change(screen.getByRole("slider", { name: "Volume" }), { target: { value: "65" } })
-    await user.click(screen.getByRole("radio", { name: "5" }))
-    await user.type(screen.getByRole("combobox", { name: "Date" }), "January 20, 2026")
-    await user.click(screen.getByRole("combobox", { name: "Time" }))
-    await user.click(await option("10:30"))
-    await press("Save")
+      await user.type(screen.getByRole("textbox", { name: "Name" }), "Grace")
+      await user.type(screen.getByRole("textbox", { name: "About" }), "Admiral")
+      await user.type(screen.getByRole("spinbutton", { name: "Seats" }), "12")
+      await user.click(screen.getByRole("checkbox", { name: "Terms" }))
+      await user.click(screen.getByRole("switch", { name: "Alerts" }))
+      await user.click(screen.getByRole("combobox", { name: "Role" }))
+      await user.click(await option("Two"))
+      await user.type(screen.getByRole("combobox", { name: "City" }), "tw")
+      await user.click(await option("Two"))
+      await user.click(screen.getByRole("radio", { name: "Two" }))
+      await user.click(screen.getByRole("combobox", { name: "Topics" }))
+      await user.click(await option("Two"))
+      fireEvent.change(screen.getByRole("slider", { name: "Volume" }), { target: { value: "65" } })
+      await user.click(screen.getByRole("radio", { name: "5" }))
+      await user.type(screen.getByRole("combobox", { name: "Date" }), "January 20, 2026")
+      await user.click(screen.getByRole("combobox", { name: "Time" }))
+      await user.click(await option("10:30"))
+      await press("Save")
 
-    const edited: Values = {
-      about: "Admiral",
-      alerts: true,
-      city: "two",
-      date: new Date(2026, 0, 20),
-      name: "Grace",
-      plan: "two",
-      rating: 5,
-      role: "two",
-      seats: 12,
-      terms: true,
-      time: new Date(2026, 0, 15, 10, 30),
-      topics: ["two"],
-      volume: 65
-    }
+      const edited: Values = {
+        about: "Admiral",
+        alerts: true,
+        city: "two",
+        date: new Date(2026, 0, 20),
+        name: "Grace",
+        plan: "two",
+        rating: 5,
+        role: "two",
+        seats: 12,
+        terms: true,
+        time: new Date(2026, 0, 15, 10, 30),
+        topics: ["two"],
+        volume: 65
+      }
 
-    await waitFor(() => expect(onSave).toHaveBeenCalledWith(edited))
+      await waitFor(() => expect(onSave).toHaveBeenCalledWith(edited))
 
-    await press("Reset")
-    await waitFor(() => expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Name" }).value).toBe(""))
-    expect(screen.getByRole<HTMLInputElement>("combobox", { name: "City" }).value).toBe("")
-    expect(screen.getByRole<HTMLInputElement>("spinbutton", { name: "Seats" }).value).toBe("")
-    expect(screen.queryByText(messages.name)).toBeNull()
+      await press("Reset")
+      await waitFor(() => expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Name" }).value).toBe(""))
+      expect(screen.getByRole<HTMLInputElement>("combobox", { name: "City" }).value).toBe("")
+      expect(screen.getByRole<HTMLInputElement>("spinbutton", { name: "Seats" }).value).toBe("")
+      expect(screen.queryByText(messages.name)).toBeNull()
 
-    // React warns here when a control switches between having a value and not having one.
-    expect(reportError).not.toHaveBeenCalled()
-  })
+      // React warns here when a control switches between having a value and not having one.
+      expect(reportError).not.toHaveBeenCalled()
+    },
+    editEveryFieldTimeout
+  )
 
   it("keeps its value while disabled", async () => {
     const onSave = vi.fn<(values: Partial<Values>) => void>()

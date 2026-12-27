@@ -39,6 +39,15 @@ export const filledValues: ExampleValues = {
 /** An untouched form. The text controls need a string from the start. */
 export const emptyValues: StartingValues = { input: "", textarea: "", inputOtp: "", nativeSelect: "" }
 
+/** What a story gives a field, whether the field is packaged or connected by hand. */
+export type ExampleFieldProps<TForm> = {
+  name: ExampleFieldName
+  form: TForm
+  isRequired: boolean
+  disabled?: boolean
+  hint?: string
+}
+
 type FieldText = { label: string; hint: string; requiredMessage: string }
 
 export const fieldText = {

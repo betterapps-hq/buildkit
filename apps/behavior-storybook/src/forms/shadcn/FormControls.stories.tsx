@@ -3,7 +3,9 @@ import { checkField } from "../checkField.js"
 import type { ExampleFieldName } from "./exampleFields.js"
 import { fieldChecks } from "./fieldChecks.js"
 import { ReactHookFormExample } from "./ReactHookFormExample.js"
+import { ReactHookFormField } from "./ReactHookFormField.js"
 import { TanstackFormExample } from "./TanstackFormExample.js"
+import { TanstackFormField } from "./TanstackFormField.js"
 
 const meta = {
   title: "shadcn/shadcn-form-controls",
@@ -17,14 +19,14 @@ type Story = StoryObj<typeof meta>
 
 function reactHookFormStory(name: ExampleFieldName): Story {
   return {
-    render: () => <ReactHookFormExample name={name} />,
+    render: () => <ReactHookFormExample name={name} Field={ReactHookFormField} />,
     play: checkField(fieldChecks[name], { canDisableForm: true })
   }
 }
 
 function tanstackFormStory(name: ExampleFieldName): Story {
   return {
-    render: () => <TanstackFormExample name={name} />,
+    render: () => <TanstackFormExample name={name} Field={TanstackFormField} />,
     play: checkField(fieldChecks[name], { canDisableForm: false })
   }
 }
