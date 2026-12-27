@@ -6,7 +6,6 @@
     }
   },
   "name": "@buildkitgg/shadcn-react-hook-form",
-  "private": true,
   "description": "shadcn form fields for React Hook Form, with labels, errors, and focus handled.",
   "license": "MIT",
   "peerDependencies": {
@@ -33,7 +32,7 @@
     "test": "vp test run",
     "build": "tsc -p tsconfig.build.json"
   },
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "devDependencies": {
     "@buildkitgg/shadcn": "link:../../../apps/behavior-storybook/node_modules/.buildkit/shadcn",

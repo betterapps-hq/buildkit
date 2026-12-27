@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Publish from CI with provenance",
+  "packageName": "@buildkitgg/shadcn-react-hook-form",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}
