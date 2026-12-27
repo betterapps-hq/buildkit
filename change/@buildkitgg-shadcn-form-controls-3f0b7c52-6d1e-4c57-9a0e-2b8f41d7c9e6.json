@@ -1,7 +1,0 @@
-{
-  "type": "minor",
-  "comment": "Add text, checkbox, switch and native select controls, items for radio and toggle groups, and ControlledField for connecting a form library",
-  "packageName": "@buildkitgg/shadcn-form-controls",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}
