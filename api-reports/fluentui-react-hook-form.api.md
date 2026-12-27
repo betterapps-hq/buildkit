@@ -4,7 +4,8 @@
 
 ```ts
 
-import type { Control } from 'react-hook-form';
+import type { ComponentProps } from 'react';
+import { Control } from 'react-hook-form';
 import { ControlledCheckboxProps } from '@buildkitgg/fluentui-form-controls';
 import { ControlledComboboxProps } from '@buildkitgg/fluentui-form-controls';
 import { ControlledDatePickerProps } from '@buildkitgg/fluentui-form-controls';
@@ -23,9 +24,14 @@ import type { FieldControl } from '@buildkitgg/fluentui-form-controls';
 import type { FieldControlProps } from '@buildkitgg/fluentui-form-controls';
 import type { FieldOptions } from '@buildkitgg/fluentui-form-controls';
 import type { FieldPathByValue } from 'react-hook-form';
-import type { FieldValues } from 'react-hook-form';
+import { FieldValues } from 'react-hook-form';
+import { JSX } from 'react';
+import { MessageBar } from '@fluentui/react-components';
 import type { ReactNode } from 'react';
+import type { SubmitErrorHandler } from 'react-hook-form';
+import type { SubmitHandler } from 'react-hook-form';
 import type { UseControllerProps } from 'react-hook-form';
+import type { UseFormHandleSubmit } from 'react-hook-form';
 import type { UseFormTrigger } from 'react-hook-form';
 
 // @public
@@ -39,6 +45,28 @@ export const DatePickerField: ReactHookFormField<ControlledDatePickerProps>;
 
 // @public
 export const DropdownField: ReactHookFormField<ControlledDropdownProps>;
+
+// @public
+export function Form<TValues extends FieldValues, TTransformedValues>(input: FormProps<TValues, TTransformedValues>): JSX.Element;
+
+// @public
+export function FormError<TValues extends FieldValues, TContext, TTransformedValues>(input: FormErrorProps<TValues, TContext, TTransformedValues>): JSX.Element | null;
+
+// @public (undocumented)
+export type FormErrorProps<TValues extends FieldValues, TContext, TTransformedValues> = Omit<ComponentProps<typeof MessageBar>, "children" | "intent"> & {
+    form: {
+        control: Control<TValues, TContext, TTransformedValues>;
+    };
+};
+
+// @public (undocumented)
+export type FormProps<TValues extends FieldValues, TTransformedValues> = Omit<ComponentProps<"form">, "onSubmit"> & {
+    form: {
+        handleSubmit: UseFormHandleSubmit<TValues, TTransformedValues>;
+    };
+    onSubmit: SubmitHandler<TTransformedValues>;
+    onInvalid?: SubmitErrorHandler<TValues>;
+};
 
 // @public
 export const InputField: ReactHookFormField<ControlledInputProps>;

@@ -72,7 +72,8 @@
   color: var(--bp-muted);
   font-size: 16px;
 }
-.directory-row dd .package-link {
+.directory-row dd .package-link,
+.directory-library {
   display: block;
   line-height: 30px;
 }
@@ -115,7 +116,8 @@
     line-height: 26px;
   }
   .directory-row dd,
-  .directory-row dd .package-link {
+  .directory-row dd .package-link,
+  .directory-library {
     font-size: 15px;
     line-height: 26px;
   }

@@ -1,9 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { checkField } from "../checkField.js"
+import { checkMemberForm } from "../checkMemberForm.js"
 import type { ExampleFieldName } from "./exampleFields.js"
 import { fieldChecks } from "./fieldChecks.js"
+import { MemberFormExample } from "./MemberFormExample.js"
 import { PackagedTanstackFormField } from "./PackagedTanstackFormField.js"
 import { TanstackFormExample } from "./TanstackFormExample.js"
+import { TanstackFormMemberForm } from "./TanstackFormMemberForm.js"
 
 const meta = {
   title: "shadcn/shadcn-tanstack-form",
@@ -20,6 +23,12 @@ function fieldStory(name: ExampleFieldName): Story {
     render: () => <TanstackFormExample name={name} Field={PackagedTanstackFormField} hasErrorHandling={false} />,
     play: checkField(fieldChecks[name], { canDisableForm: false })
   }
+}
+
+export const WholeForm: Story = {
+  name: "Whole form",
+  render: () => <MemberFormExample MemberForm={TanstackFormMemberForm} />,
+  play: checkMemberForm
 }
 
 export const Checkbox: Story = { ...fieldStory("checkbox"), name: "Checkbox" }

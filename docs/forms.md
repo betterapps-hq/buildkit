@@ -11,6 +11,24 @@ messages. Buildkit connects the two, and fixes the controls that don't work in a
 Everything a UI library's form packages share lives in its `-form-controls` package, which doesn't depend on a form
 library. The packages above it hold only what differs: the `form` prop, the names each field accepts, and validation.
 
+## The form
+
+Each form library's package has a `Form` and a `FormError`:
+
+```tsx
+<Form form={form} onSubmit={save}>
+  <InputField form={form} name="name" label="Name" required="Enter a name" />
+  <FormError form={form} />
+  <Button type="submit">Save</Button>
+</Form>
+```
+
+- `Form` is a `form` element that validates before it saves. It turns off the browser's own messages, which would cover
+  the fields' errors. With TanStack Form it takes no `onSubmit`, because `useForm` already has one.
+- `FormError` shows an error about the whole form, such as a save that failed or a schema's check across several fields.
+  It uses Fluent's `MessageBar` or shadcn's `FieldError`.
+- Each README shows how to use a schema and how to report a failed save with its form library.
+
 ## Fields
 
 Use a field from the package for your UI library and form library. It's named after the control it holds:
@@ -21,7 +39,6 @@ Use a field from the package for your UI library and form library. It's named af
 
 - `required` with a message marks the field and shows the message when it's empty. `required` alone only marks it, for a
   form that a schema checks.
-- Put `noValidate` on the `form` element, so the browser doesn't show its own messages over the fields' errors.
 - The names and props follow the UI library. Fluent's choices are `options`, and its list is a dropdown. shadcn's are
   `items`, and its list is a select.
 - Pass anything else for the field through `fieldProps`. With Fluent UI, that can be a message of the app's own, with

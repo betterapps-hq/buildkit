@@ -5,6 +5,7 @@ import {
   Route,
   SlidersHorizontal,
   SunMoon,
+  TextCursorInput,
   ToggleRight,
   type LucideIcon
 } from "lucide-react"
@@ -15,8 +16,10 @@ type DirectoryEntry = {
   name: string
   Icon: LucideIcon
   summary: string
-  core: string
+  core?: string
   react?: string
+  /** Libraries an app already has that do the core's and the React bindings' work. */
+  libraries?: readonly string[]
   adapters?: readonly string[]
 }
 
@@ -36,6 +39,13 @@ const entries: DirectoryEntry[] = [
     core: "alert-core",
     react: "react-alerts",
     adapters: ["shadcn-alerts-manager", "fluentui-alerts-manager"]
+  },
+  {
+    name: "Forms",
+    Icon: TextCursorInput,
+    summary: "Fields with labels, errors, and focus handled",
+    libraries: ["React Hook Form", "TanStack Form"],
+    adapters: ["shadcn-react-hook-form", "shadcn-tanstack-form", "fluentui-react-hook-form", "fluentui-tanstack-form"]
   },
   {
     name: "Themes",
@@ -92,7 +102,7 @@ export function PackageDirectory() {
         <span>Adapters</span>
       </div>
       <ul>
-        {entries.map(({ name, Icon, summary, core, react, adapters }) => (
+        {entries.map(({ name, Icon, summary, core, react, libraries, adapters }) => (
           <li key={name} className="directory-columns directory-row">
             <div className="directory-about">
               <span className="directory-icon">
@@ -104,19 +114,22 @@ export function PackageDirectory() {
             <dl>
               <div>
                 <dt>Core</dt>
-                <dd>
-                  <PackageLink name={core} />
-                </dd>
+                <dd>{core ? <PackageLink name={core} /> : "No core needed"}</dd>
               </div>
-              {react && (
+              {(react || libraries) && (
                 <div>
                   <dt>React</dt>
                   <dd>
-                    <PackageLink name={react} />
+                    {react && <PackageLink name={react} />}
+                    {libraries?.map((library) => (
+                      <span key={library} className="directory-library">
+                        {library}
+                      </span>
+                    ))}
                   </dd>
                 </div>
               )}
-              {react && (
+              {(react || libraries) && (
                 <div>
                   <dt>Adapters</dt>
                   <dd>

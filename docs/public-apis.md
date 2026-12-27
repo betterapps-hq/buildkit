@@ -91,3 +91,7 @@ as `ComboboxField` for `ControlledCombobox`. Each takes `form`, `name`, `label`,
 `shouldUnregister`, and their packages export `ReactHookFormField` and `ReactHookFormOptions`. The TanStack Form fields
 take `validators`, `listeners`, `asyncDebounceMs`, and `defaultValue`, and their packages export `TanstackFormField`,
 `TanstackFormOptions`, and `FormWithValues`.
+
+Each of those packages also exports `Form`, a `form` element that validates and submits, and `FormError`, which shows an
+error about the whole form. Both take `form`, then the props of the element or component they render. The React Hook
+Form `Form` also takes `onSubmit` and `onInvalid`.

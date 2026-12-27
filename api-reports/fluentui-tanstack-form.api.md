@@ -5,6 +5,7 @@
 ```ts
 
 import type { AnyFormApi } from '@tanstack/react-form';
+import type { ComponentProps } from 'react';
 import { ControlledCheckboxProps } from '@buildkitgg/fluentui-form-controls';
 import { ControlledComboboxProps } from '@buildkitgg/fluentui-form-controls';
 import { ControlledDatePickerProps } from '@buildkitgg/fluentui-form-controls';
@@ -29,6 +30,8 @@ import type { FieldListeners } from '@tanstack/react-form';
 import type { FieldOptions } from '@buildkitgg/fluentui-form-controls';
 import type { FieldValidateOrFn } from '@tanstack/react-form';
 import type { FieldValidators } from '@tanstack/react-form';
+import { JSX } from 'react';
+import { MessageBar } from '@fluentui/react-components';
 import type { ReactNode } from 'react';
 
 // @public
@@ -42,6 +45,22 @@ export const DatePickerField: TanstackFormField<ControlledDatePickerProps>;
 
 // @public
 export const DropdownField: TanstackFormField<ControlledDropdownProps>;
+
+// @public
+export function Form(input: FormProps): JSX.Element;
+
+// @public
+export function FormError(input: FormErrorProps): JSX.Element | null;
+
+// @public (undocumented)
+export type FormErrorProps = Omit<ComponentProps<typeof MessageBar>, "children" | "intent"> & {
+    form: FormWithValues<unknown>;
+};
+
+// @public (undocumented)
+export type FormProps = Omit<ComponentProps<"form">, "onSubmit"> & {
+    form: FormWithValues<unknown>;
+};
 
 // @public
 export type FormWithValues<TValues> = Pick<AnyFormApi, "formId" | "handleSubmit"> & {
