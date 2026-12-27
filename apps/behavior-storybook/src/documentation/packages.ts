@@ -275,11 +275,13 @@ export const packages = [
   {
     name: "shadcn-form-controls",
     group: "shadcn",
-    summary: "A form field and four shadcn controls, ready for React Hook Form and TanStack Form.",
+    summary: "A shadcn form field, plus the controls that need changes to work in React Hook Form and TanStack Form.",
     code: 'import { FormField } from "@buildkitgg/shadcn-form-controls"\n\n// Inside React Hook Form\'s Controller:\n<FormField label="Email" required error={fieldState.error?.message}>\n  {(control) => <Input {...field} {...control} />}\n</FormField>',
     api: [
       "FormField: shadcn’s Field with its label, required mark, hint, and error linked to the control.",
       "ControlledCombobox: a searchable list from items, with named buttons. Set multiple for chips.",
+      "ControlledSelect and ControlledDatePicker: show an error once someone has had a chance to choose, not on opening.",
+      "ControlledInputOTP: draws its slots, which turn red with the field.",
       "ControlledRadioGroup and ControlledToggleGroup: take focus after a failed submit, and blur as one control.",
       "ControlledSlider: one number, with its label, hint, and error announced.",
       "value and onChange(value): null while nothing is chosen. Other props are the shadcn control’s own."

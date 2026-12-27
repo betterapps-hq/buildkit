@@ -156,6 +156,7 @@ export function checkField(check: FieldCheck, { canDisableForm, appMessage }: Ch
         await expect(canvas.queryByText(requiredMessage)).not.toBeInTheDocument()
         await userEvent.keyboard("{Escape}")
         await waitFor(() => expect(inPage({ canvasElement }).queryByRole(popupRole)).not.toBeInTheDocument())
+        await waitFor(() => expect(getControl()).toHaveFocus())
         await press("Reset")
       })
     }
@@ -166,6 +167,10 @@ export function checkField(check: FieldCheck, { canDisableForm, appMessage }: Ch
       await expect(await canvas.findByText(requiredMessage)).toBeVisible()
       await check.edit(actions())
       await waitFor(() => expect(canvas.queryByText(requiredMessage)).not.toBeInTheDocument())
+
+      if (popupRole) {
+        await waitFor(() => expect(getControl()).toHaveFocus())
+      }
     })
 
     await step("Saves an edit", async () => {

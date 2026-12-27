@@ -1,7 +1,8 @@
 import { Slider } from "@buildkitgg/shadcn/slider"
-import { useLayoutEffect, type ComponentProps } from "react"
+import type { ComponentProps } from "react"
 import type { FormFieldControlProps } from "./FormField.js"
 import { useGroupFocus } from "./useGroupFocus.js"
+import { useItemAttributes } from "./useItemAttributes.js"
 
 export type ControlledSliderProps = Omit<
   ComponentProps<typeof Slider>,
@@ -29,28 +30,14 @@ export function ControlledSlider({
   ...props
 }: ControlledSliderProps) {
   const { ref: groupRef, ...groupEvents } = useGroupFocus({ ref, itemSelector: thumbSelector, onBlur, onFocus })
-  const { "aria-labelledby": labelId, "aria-describedby": messageIds, "aria-invalid": isInvalid } = props
   const isDisabled = props.disabled || undefined
 
-  // shadcn's Slider keeps these on the group around the thumb, where screen readers don't look for them.
-  useLayoutEffect(() => {
-    const thumb = groupRef.current?.querySelector(thumbSelector)
-
-    const links = {
-      "aria-labelledby": labelId,
-      "aria-describedby": messageIds,
-      "aria-invalid": isInvalid,
-      "aria-disabled": isDisabled
-    }
-
-    for (const [name, link] of Object.entries(links)) {
-      if (link === undefined) {
-        thumb?.removeAttribute(name)
-      } else {
-        thumb?.setAttribute(name, String(link))
-      }
-    }
-  }, [groupRef, labelId, messageIds, isInvalid, isDisabled])
+  useItemAttributes(groupRef, thumbSelector, {
+    "aria-labelledby": props["aria-labelledby"],
+    "aria-describedby": props["aria-describedby"],
+    "aria-invalid": props["aria-invalid"],
+    "aria-disabled": isDisabled
+  })
 
   return (
     <Slider

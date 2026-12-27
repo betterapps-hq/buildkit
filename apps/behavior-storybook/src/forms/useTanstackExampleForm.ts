@@ -33,9 +33,7 @@ export function useTanstackExampleForm<TValues>({
     onSubmit: ({ value }) => onSave(value),
     onSubmitInvalid: ({ formApi }) => {
       const form = document.getElementById(formApi.formId)
-
-      // The slots of shadcn's one-time code are marked invalid too, but only its input can take focus.
-      form?.querySelector<HTMLElement>("[aria-invalid='true']:not([data-slot='input-otp-slot'])")?.focus()
+      form?.querySelector<HTMLElement>("[aria-invalid='true']")?.focus()
     }
   })
 }

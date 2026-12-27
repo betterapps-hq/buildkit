@@ -71,9 +71,10 @@ reasons. See [slots and updates](modal-updates.md) for clearing, naming and adap
 Neither package depends on a form library, and each control takes `value` and `onChange(value)`, then the UI library's
 own props. See [forms](forms.md).
 
-`shadcn-form-controls` exports `FormField`, `ControlledCombobox`, `ControlledRadioGroup`, `ControlledSlider`, and
-`ControlledToggleGroup`, with their props types, `FormFieldControlProps`, `ComboboxOption`, `ControlledValue`, and
-`ControlledValues`. `FormField` passes the props that link a control to its label and messages to a render function.
+`shadcn-form-controls` exports `FormField`, `ControlledCombobox`, `ControlledDatePicker`, `ControlledInputOTP`,
+`ControlledRadioGroup`, `ControlledSelect`, `ControlledSlider`, and `ControlledToggleGroup`, with their props types,
+`FormFieldControlProps`, `ComboboxOption`, `SelectOption`, `ControlledValue`, and `ControlledValues`. `FormField` passes
+the props that link a control to its label and messages to a render function.
 
 `fluentui-form-controls` exports `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and
 `ControlledTimePicker`, with their props types, `ComboboxOption`, and `ControlledValue`.

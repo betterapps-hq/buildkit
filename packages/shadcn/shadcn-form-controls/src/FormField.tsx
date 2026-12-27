@@ -1,7 +1,7 @@
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from "@buildkitgg/shadcn/field"
 import { useId, type ComponentProps, type ReactNode } from "react"
 
-/** What links a control to its field. Spread it onto the element that takes focus, such as `Input` or `SelectTrigger`. */
+/** What links a control to its field. Spread it onto the element that takes focus, such as `Input`. */
 export type FormFieldControlProps = {
   id: string
   "aria-labelledby": string

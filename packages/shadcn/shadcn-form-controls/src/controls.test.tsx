@@ -1,3 +1,4 @@
+import { Button } from "@buildkitgg/shadcn/button"
 import { RadioGroupItem } from "@buildkitgg/shadcn/radio-group"
 import { ToggleGroupItem } from "@buildkitgg/shadcn/toggle-group"
 import { useForm as useTanstackForm } from "@tanstack/react-form"
@@ -8,10 +9,16 @@ import { Controller, useForm } from "react-hook-form"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import {
   ControlledCombobox,
+  ControlledDatePicker,
+  ControlledInputOTP,
   ControlledRadioGroup,
+  ControlledSelect,
   ControlledSlider,
   ControlledToggleGroup,
   FormField,
+  type ControlledDatePickerProps,
+  type ControlledInputOTPProps,
+  type ControlledSelectProps,
   type FormFieldControlProps,
   type FormFieldProps
 } from "./index.js"
@@ -23,6 +30,15 @@ const cities = [
   { value: "lisbon", label: "Lisbon" },
   { value: "london", label: "London", disabled: true }
 ]
+
+const roles = [
+  { value: null, label: "No role" },
+  { value: "admin", label: "Admin" },
+  { value: "viewer", label: "Viewer" },
+  { value: "owner", label: "Owner", disabled: true }
+]
+
+const day = new Date(2026, 0, 15)
 
 const plans = (
   <>
@@ -85,12 +101,21 @@ type ShowProps = {
   onElement?: (element: HTMLElement | null) => void
 }
 
-// Every control, with the role a screen reader announces and the parts of it that take focus.
-const everyControl = [
+type ControlCase = {
+  name: string
+  /** What a screen reader announces. */
+  role: "button" | "combobox" | "group" | "radiogroup" | "slider" | "textbox"
+  /** The items that take focus, for a group. Any other control takes it itself. */
+  itemRole?: "button" | "radio"
+  /** What the control reads out after its label. */
+  valueText?: string
+  show: (props: ShowProps) => ReactElement
+}
+
+const everyControl: ControlCase[] = [
   {
     name: "ControlledCombobox",
     role: "combobox",
-    focus: "combobox",
     show: ({ field, onElement, ...props }: ShowProps) => (
       <Harness<string | null> field={field} empty={null}>
         {(binding) => <ControlledCombobox {...props} {...binding} ref={onElement} items={cities} />}
@@ -100,7 +125,6 @@ const everyControl = [
   {
     name: "ControlledCombobox with chips",
     role: "combobox",
-    focus: "combobox",
     show: ({ field, onElement, ...props }: ShowProps) => (
       <Harness<string[]> field={field} empty={[]}>
         {(binding) => <ControlledCombobox {...props} {...binding} multiple ref={onElement} items={cities} />}
@@ -108,9 +132,37 @@ const everyControl = [
     )
   },
   {
+    name: "ControlledDatePicker",
+    role: "button",
+    valueText: "Choose a date",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<Date | null> field={field} empty={null}>
+        {(binding) => <ControlledDatePicker {...props} {...binding} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledInputOTP",
+    role: "textbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field} empty="">
+        {(binding) => <ControlledInputOTP {...props} {...binding} ref={onElement} maxLength={4} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledSelect",
+    role: "combobox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string | null> field={field} empty={null}>
+        {(binding) => <ControlledSelect {...props} {...binding} ref={onElement} items={roles} />}
+      </Harness>
+    )
+  },
+  {
     name: "ControlledRadioGroup",
     role: "radiogroup",
-    focus: "radio",
+    itemRole: "radio",
     show: ({ field, onElement, ...props }: ShowProps) => (
       <Harness<string | null> field={field} empty={null}>
         {(binding) => (
@@ -125,7 +177,7 @@ const everyControl = [
   {
     name: "ControlledToggleGroup",
     role: "group",
-    focus: "toggle",
+    itemRole: "button",
     show: ({ field, onElement, ...props }: ShowProps) => (
       <Harness<string | null> field={field} empty={null}>
         {(binding) => (
@@ -139,7 +191,6 @@ const everyControl = [
   {
     name: "ControlledSlider",
     role: "slider",
-    focus: "slider",
     show: ({ field, onElement, ...props }: ShowProps) => (
       <Harness<number> field={field} empty={0}>
         {(binding) => <ControlledSlider {...props} {...binding} ref={onElement} />}
@@ -155,30 +206,30 @@ const getTexts = (control: HTMLElement, attribute: "aria-describedby" | "aria-la
     ?.split(" ")
     .map((id) => document.getElementById(id)?.textContent)
 
-describe.each(everyControl)("$name", ({ role, focus, show }) => {
+describe.each(everyControl)("$name", ({ role, itemRole, valueText, show }) => {
   // A hidden element has no name to find it by.
-  const options = role === "slider" ? sliderOptions : {}
-  const getControl = () => screen.getByRole(role, role === "slider" ? sliderOptions : { name: "Example" })
+  const getControl = () => screen.getByRole(role, role === "slider" ? sliderOptions : { name: /^Example/ })
 
-  const getParts = () =>
-    focus === "toggle" ? within(getControl()).getAllByRole("button") : screen.getAllByRole(focus, options)
+  const getParts = () => (itemRole ? within(getControl()).getAllByRole(itemRole) : [getControl()])
 
   it("takes its name, hint, and error from the field, and drops them again", () => {
     const { rerender } = render(show({ field: { hint: "A hint", error: "An error" } }))
     expect(getTexts(getControl(), "aria-describedby")).toEqual(["An error", "A hint"])
     expect(getControl().getAttribute("aria-invalid")).toBe("true")
 
-    expect(getTexts(getControl(), "aria-labelledby")).toEqual(["Example"])
+    expect(getTexts(getControl(), "aria-labelledby")).toEqual(["Example", valueText].filter(Boolean))
+    expect(getParts().every((part) => part.matches("[aria-invalid='true']"))).toBe(true)
 
     rerender(show({}))
     expect(getTexts(getControl(), "aria-describedby")).toBeUndefined()
     expect(getControl().getAttribute("aria-invalid")).not.toBe("true")
+    expect(getParts().some((part) => part.matches("[aria-invalid='true']"))).toBe(false)
   })
 
   it("announces that it's required only if its role can be", () => {
     render(show({ field: { required: true } }))
 
-    const canBeRequired = role === "combobox" || role === "radiogroup"
+    const canBeRequired = ["combobox", "radiogroup", "textbox"].includes(role)
     expect(document.querySelectorAll("[aria-required]")).toHaveLength(canBeRequired ? 1 : 0)
     expect(getControl().matches("[aria-required='true']")).toBe(canBeRequired)
   })
@@ -345,6 +396,239 @@ describe("ControlledCombobox with chips", () => {
   })
 })
 
+describe("ControlledDatePicker", () => {
+  const getButton = () => screen.getByRole("button", { name: /^Example/ })
+  const clickDay = (name: RegExp) => userEvent.click(screen.getByRole("button", { name }))
+
+  type ShowDatePickerProps = Pick<ControlledDatePickerProps, "calendarProps" | "formatDate" | "onBlur"> & {
+    start?: Date
+    required?: boolean
+  }
+
+  const show = ({ start, required, ...props }: ShowDatePickerProps = {}) =>
+    render(
+      <Harness<Date | null> start={start} empty={null} field={{ required }}>
+        {(binding) => (
+          <ControlledDatePicker {...props} {...binding} calendarProps={{ defaultMonth: day, ...props.calendarProps }} />
+        )}
+      </Harness>
+    )
+
+  const savedDay = (date: Date) => JSON.stringify(date)
+
+  it("writes the chosen date after its label, and follows the value when a form resets", async () => {
+    show({ start: day, formatDate: (date) => `Day ${date.getDate()}` })
+    expect(getButton().textContent).toBe("Day 15")
+    expect(getTexts(getButton(), "aria-labelledby")).toEqual(["Example", "Day 15"])
+
+    await press("Empty")
+    expect(getButton().textContent).toBe("Choose a date")
+
+    await press("Reset")
+    expect(getButton().textContent).toBe("Day 15")
+  })
+
+  it("writes the long date in the browser's language by default", () => {
+    show({ start: day })
+
+    expect(getButton().textContent).toBe(day.toLocaleDateString(undefined, { dateStyle: "long" }))
+  })
+
+  it("saves the chosen day, then closes the calendar", async () => {
+    show()
+
+    await userEvent.click(getButton())
+    expect(screen.getByRole("dialog", { name: "Example" })).toBeTruthy()
+
+    await clickDay(/January 20th/)
+    expect(saved()).toBe(savedDay(new Date(2026, 0, 20)))
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull())
+  })
+
+  it("opens on the chosen day, moves with the arrow keys, and gives focus back to the button", async () => {
+    show({ start: day })
+    getButton().focus()
+
+    await userEvent.keyboard("{Enter}")
+    await waitFor(() => expect(document.activeElement?.getAttribute("aria-label")).toMatch(/January 15th/))
+
+    await userEvent.keyboard("{ArrowRight}{ArrowDown}")
+    expect(document.activeElement?.getAttribute("aria-label")).toMatch(/January 23rd/)
+
+    await userEvent.keyboard("{Enter}")
+    expect(saved()).toBe(savedDay(new Date(2026, 0, 23)))
+    await waitFor(() => expect(document.activeElement).toBe(getButton()))
+  })
+
+  it("empties an optional field when the same day is chosen again, and keeps it in a required one", async () => {
+    const { unmount } = show({ start: day })
+    await userEvent.click(getButton())
+    await clickDay(/January 15th/)
+    expect(saved()).toBe("null")
+    unmount()
+
+    show({ start: day, required: true })
+    await userEvent.click(getButton())
+    await clickDay(/January 15th/)
+    expect(saved()).toBe(savedDay(day))
+  })
+
+  it("reports a blur when the calendar closes, not when it opens", async () => {
+    const onBlur = vi.fn<() => void>()
+    show({ onBlur })
+
+    await userEvent.click(getButton())
+    screen.getByRole("button", { name: /January 20th/ }).focus()
+    expect(onBlur).not.toHaveBeenCalled()
+
+    await userEvent.keyboard("{Escape}")
+    await waitFor(() => expect(onBlur).toHaveBeenCalled())
+  })
+
+  it("shows a form's error as soon as choosing the same day empties the field", async () => {
+    function Example() {
+      const form = useForm<{ startsOn: Date | null }>({ defaultValues: { startsOn: day }, mode: "onTouched" })
+
+      return (
+        <Controller
+          name="startsOn"
+          control={form.control}
+          rules={{ required: "Choose a start date" }}
+          render={({ field, fieldState }) => (
+            <FormField label="Example" error={fieldState.error?.message}>
+              {(control) => <ControlledDatePicker {...field} {...control} />}
+            </FormField>
+          )}
+        />
+      )
+    }
+
+    render(<Example />)
+    await userEvent.click(getButton())
+    expect(screen.queryByText("Choose a start date")).toBeNull()
+
+    await clickDay(/January 15th/)
+    expect(await screen.findByText("Choose a start date")).toBeTruthy()
+  })
+
+  it("looks like shadcn's outline button", () => {
+    show()
+    render(<Button variant="outline">Outline</Button>)
+
+    expect(getButton().className).toBe(screen.getByRole("button", { name: "Outline" }).className)
+  })
+
+  it("passes options to the calendar", async () => {
+    show({ calendarProps: { disabled: { before: day } } })
+
+    await userEvent.click(getButton())
+
+    expect(screen.getByRole("button", { name: /January 14th/ }).matches(":disabled")).toBe(true)
+  })
+})
+
+describe("ControlledInputOTP", () => {
+  const getInput = () => screen.getByRole<HTMLInputElement>("textbox")
+  const getSlots = () => [...document.querySelectorAll<HTMLElement>("[data-slot='input-otp-slot']")]
+
+  const show = (props: Partial<ControlledInputOTPProps> = {}, field?: Partial<FormFieldProps>) =>
+    render(
+      <Harness<string> field={field} empty="">
+        {(binding) => <ControlledInputOTP {...props} {...binding} maxLength={6} />}
+      </Harness>
+    )
+
+  it("saves what's typed, and shows it in the slots", async () => {
+    show()
+
+    await userEvent.type(getInput(), "123")
+    expect(saved()).toBe('"123"')
+    expect(getSlots().map((slot) => slot.textContent)).toEqual(["1", "2", "3", "", "", ""])
+
+    await press("Empty")
+    expect(getSlots().every((slot) => slot.textContent === "")).toBe(true)
+  })
+
+  it("marks its slots invalid with the field, and passes focus from them to the input", () => {
+    show({}, { error: "Enter the code" })
+    expect(getSlots().every((slot) => slot.matches("[aria-invalid='true']"))).toBe(true)
+
+    // What a form does to focus its first invalid control.
+    document.querySelector<HTMLElement>("[aria-invalid='true']")?.focus()
+    expect(document.activeElement).toBe(getInput())
+  })
+
+  it("splits its slots into groups", () => {
+    show({ groupSize: 4 })
+    const groups = [...document.querySelectorAll("[data-slot='input-otp-group']")]
+
+    expect(groups.map((group) => group.childElementCount)).toEqual([4, 2])
+    expect(screen.getAllByRole("separator")).toHaveLength(1)
+  })
+})
+
+describe("ControlledSelect", () => {
+  const getTrigger = () => screen.getByRole("combobox")
+  const getText = () => document.querySelector("[data-slot='select-value']")?.textContent
+  const choose = (name: string) => userEvent.click(screen.getByRole("option", { name }))
+
+  const show = (props: Partial<ControlledSelectProps> = {}, start?: string) =>
+    render(
+      <Harness<string | null> start={start} empty={null}>
+        {(binding) => <ControlledSelect {...props} {...binding} items={props.items ?? roles} />}
+      </Harness>
+    )
+
+  it("shows the chosen item's label, and follows the value when a form resets", async () => {
+    show({}, "admin")
+    expect(getText()).toBe("Admin")
+
+    await press("Empty")
+    expect(getText()).toBe("No role")
+
+    await press("Reset")
+    expect(getText()).toBe("Admin")
+  })
+
+  it("shows its placeholder while nothing is chosen", () => {
+    show({ items: roles.slice(1), placeholder: "Choose a role" })
+
+    expect(getText()).toBe("Choose a role")
+  })
+
+  it("saves the chosen item's value, and null for the item that empties it", async () => {
+    show()
+
+    await userEvent.click(getTrigger())
+    await choose("Viewer")
+    expect(saved()).toBe('"viewer"')
+
+    await userEvent.click(getTrigger())
+    await choose("No role")
+    expect(saved()).toBe("null")
+  })
+
+  it("reports a blur when its list closes, not when it opens", async () => {
+    const onBlur = vi.fn<() => void>()
+    show({ onBlur })
+
+    await userEvent.click(getTrigger())
+    screen.getByRole("option", { name: "Admin" }).focus()
+    expect(onBlur).not.toHaveBeenCalled()
+
+    await choose("Admin")
+    await waitFor(() => expect(onBlur).toHaveBeenCalled())
+  })
+
+  it("doesn't let a disabled item be chosen", async () => {
+    show({}, "admin")
+
+    await userEvent.click(getTrigger())
+
+    expect(screen.getByRole("option", { name: "Owner" }).getAttribute("aria-disabled")).toBe("true")
+  })
+})
+
 describe("ControlledRadioGroup", () => {
   const getRadio = (name: string) => screen.getByRole("radio", { name })
   const isChecked = (name: string) => getRadio(name).getAttribute("aria-checked") === "true"
@@ -457,10 +741,38 @@ describe("ControlledSlider", () => {
   })
 })
 
-type Values = { city: string | null; topics: string[]; plan: string | null; align: string | null; volume: number }
+type Values = {
+  code: string
+  city: string | null
+  topics: string[]
+  role: string | null
+  startsOn: Date | null
+  plan: string | null
+  align: string | null
+  volume: number
+}
 
-const empty: Values = { city: null, topics: [], plan: null, align: null, volume: 0 }
-const filled: Values = { city: "lisbon", topics: ["berlin"], plan: "team", align: "left", volume: 40 }
+const empty: Values = {
+  code: "",
+  city: null,
+  topics: [],
+  role: null,
+  startsOn: null,
+  plan: null,
+  align: null,
+  volume: 0
+}
+
+const filled: Values = {
+  code: "1234",
+  city: "lisbon",
+  topics: ["berlin"],
+  role: "admin",
+  startsOn: day,
+  plan: "team",
+  align: "left",
+  volume: 40
+}
 
 type ExampleFormProps = { start: Values; onSave: (values: Values) => void }
 
@@ -499,6 +811,29 @@ function ReactHookFormExample({ start, onSave }: ExampleFormProps) {
           <FormField label="Topics">
             {(control) => <ControlledCombobox {...field} {...control} multiple items={cities} />}
           </FormField>
+        )}
+      />
+      <Controller
+        name="code"
+        control={form.control}
+        render={({ field }) => (
+          <FormField label="Code">
+            {(control) => <ControlledInputOTP {...field} {...control} maxLength={4} />}
+          </FormField>
+        )}
+      />
+      <Controller
+        name="role"
+        control={form.control}
+        render={({ field }) => (
+          <FormField label="Role">{(control) => <ControlledSelect {...field} {...control} items={roles} />}</FormField>
+        )}
+      />
+      <Controller
+        name="startsOn"
+        control={form.control}
+        render={({ field }) => (
+          <FormField label="Start date">{(control) => <ControlledDatePicker {...field} {...control} />}</FormField>
         )}
       />
       <Controller
@@ -585,6 +920,50 @@ function TanstackFormExample({ start, onSave }: ExampleFormProps) {
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 items={cities}
+              />
+            )}
+          </FormField>
+        )}
+      </form.Field>
+      <form.Field name="code">
+        {(field) => (
+          <FormField label="Code">
+            {(control) => (
+              <ControlledInputOTP
+                {...control}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                maxLength={4}
+              />
+            )}
+          </FormField>
+        )}
+      </form.Field>
+      <form.Field name="role">
+        {(field) => (
+          <FormField label="Role">
+            {(control) => (
+              <ControlledSelect
+                {...control}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                items={roles}
+              />
+            )}
+          </FormField>
+        )}
+      </form.Field>
+      <form.Field name="startsOn">
+        {(field) => (
+          <FormField label="Start date">
+            {(control) => (
+              <ControlledDatePicker
+                {...control}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
               />
             )}
           </FormField>

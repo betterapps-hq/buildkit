@@ -4,12 +4,16 @@
 
 ```ts
 
+import { Calendar } from '@buildkitgg/shadcn/calendar';
 import type { ComboboxInput } from '@buildkitgg/shadcn/combobox';
 import { ComponentProps } from 'react';
 import { Field } from '@buildkitgg/shadcn/field';
+import { InputOTP } from '@buildkitgg/shadcn/input-otp';
 import { JSX } from 'react';
+import { PopoverTrigger } from '@buildkitgg/shadcn/popover';
 import { RadioGroup } from '@buildkitgg/shadcn/radio-group';
 import { ReactNode } from 'react';
+import { SelectTrigger } from '@buildkitgg/shadcn/select';
 import { Slider } from '@buildkitgg/shadcn/slider';
 import { ToggleGroup } from '@buildkitgg/shadcn/toggle-group';
 
@@ -30,10 +34,43 @@ export function ControlledCombobox(props: ControlledComboboxProps): JSX.Element;
 export type ControlledComboboxProps = SingleComboboxProps | ChipsComboboxProps;
 
 // @public
+export function ControlledDatePicker(input: ControlledDatePickerProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledDatePickerProps = Omit<ComponentProps<typeof PopoverTrigger>, "aria-labelledby" | "aria-required" | "children" | "className" | "defaultValue" | "onBlur" | "onChange" | "render" | "style" | "value"> & Partial<Pick<FormFieldControlProps, "aria-labelledby" | "aria-required">> & Pick<ComponentProps<"button">, "className" | "style"> & ControlledValue<Date> & {
+    placeholder?: ReactNode;
+    formatDate?: (date: Date) => string;
+    icon?: ReactNode;
+    calendarProps?: Omit<ComponentProps<typeof Calendar>, "mode" | "onSelect" | "required" | "selected">;
+    onBlur?: () => void;
+};
+
+// @public
+export function ControlledInputOTP(input: ControlledInputOTPProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledInputOTPProps = Omit<ComponentProps<typeof InputOTP>, "children" | "defaultValue" | "maxLength" | "onChange" | "render" | "value"> & {
+    value: string | null | undefined;
+    onChange: (value: string) => void;
+    maxLength: number;
+    groupSize?: number;
+};
+
+// @public
 export function ControlledRadioGroup(input: ControlledRadioGroupProps): JSX.Element;
 
 // @public (undocumented)
 export type ControlledRadioGroupProps = Omit<ComponentProps<typeof RadioGroup>, "defaultValue" | "onChange" | "onValueChange" | "value"> & ControlledValue<string>;
+
+// @public
+export function ControlledSelect(input: ControlledSelectProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledSelectProps = Omit<ComponentProps<typeof SelectTrigger>, "children" | "defaultValue" | "onBlur" | "onChange" | "render" | "value"> & ControlledValue<string> & {
+    items: readonly SelectOption[];
+    placeholder?: ReactNode;
+    onBlur?: () => void;
+};
 
 // @public
 export function ControlledSlider(input: ControlledSliderProps): JSX.Element;
@@ -84,6 +121,13 @@ export type FormFieldProps = Omit<ComponentProps<typeof Field>, "children" | "da
     error?: ReactNode;
     controlPosition?: "start" | "end";
     children: (control: FormFieldControlProps) => ReactNode;
+};
+
+// @public
+export type SelectOption = {
+    value: string | null;
+    label: string;
+    disabled?: boolean;
 };
 
 // (No @packageDocumentation comment for this package)

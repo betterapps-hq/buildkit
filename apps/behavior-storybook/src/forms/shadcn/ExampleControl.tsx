@@ -1,6 +1,9 @@
 import {
   ControlledCombobox,
+  ControlledDatePicker,
+  ControlledInputOTP,
   ControlledRadioGroup,
+  ControlledSelect,
   ControlledSlider,
   ControlledToggleGroup,
   FormField,
@@ -9,18 +12,17 @@ import {
 import { Checkbox } from "@buildkitgg/shadcn/checkbox"
 import { Field, FieldLabel } from "@buildkitgg/shadcn/field"
 import { Input } from "@buildkitgg/shadcn/input"
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@buildkitgg/shadcn/input-otp"
 import { NativeSelect, NativeSelectOption } from "@buildkitgg/shadcn/native-select"
 import { RadioGroupItem } from "@buildkitgg/shadcn/radio-group"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@buildkitgg/shadcn/select"
 import { Switch } from "@buildkitgg/shadcn/switch"
 import { Textarea } from "@buildkitgg/shadcn/textarea"
 import { ToggleGroupItem } from "@buildkitgg/shadcn/toggle-group"
-import { DatePicker } from "./DatePicker.js"
+import { CalendarIcon } from "lucide-react"
 import {
   alignments,
   cities,
   countries,
+  dateFormat,
   fieldText,
   plans,
   roles,
@@ -28,7 +30,6 @@ import {
   type ExampleFieldName,
   type StartingValues
 } from "./exampleFields.js"
-import { onBlurUnlessOpen } from "./onBlurUnlessOpen.js"
 
 /** What either form library passes to a control. */
 type FieldBinding<TName extends ExampleFieldName> = {
@@ -86,23 +87,7 @@ export function ExampleControl({ field, ...options }: ExampleControlProps) {
     case "inputOtp":
       return (
         <FormField {...fieldProps}>
-          {(control) => (
-            <InputOTP
-              {...control}
-              {...focusProps}
-              name={name}
-              maxLength={4}
-              value={field.value ?? ""}
-              onChange={field.onChange}
-            >
-              <InputOTPGroup>
-                <InputOTPSlot index={0} aria-invalid={control["aria-invalid"]} />
-                <InputOTPSlot index={1} aria-invalid={control["aria-invalid"]} />
-                <InputOTPSlot index={2} aria-invalid={control["aria-invalid"]} />
-                <InputOTPSlot index={3} aria-invalid={control["aria-invalid"]} />
-              </InputOTPGroup>
-            </InputOTP>
-          )}
+          {(control) => <ControlledInputOTP {...field} {...control} maxLength={4} />}
         </FormField>
       )
 
@@ -131,31 +116,7 @@ export function ExampleControl({ field, ...options }: ExampleControlProps) {
     case "select":
       return (
         <FormField {...fieldProps}>
-          {(control) => (
-            <Select
-              items={roles}
-              name={name}
-              value={field.value ?? null}
-              onValueChange={field.onChange}
-              onOpenChange={(isOpen) => {
-                if (!isOpen) {
-                  onBlur()
-                }
-              }}
-              disabled={disabled}
-            >
-              <SelectTrigger {...control} {...focusProps} onBlur={onBlurUnlessOpen(onBlur)}>
-                <SelectValue placeholder="None" />
-              </SelectTrigger>
-              <SelectContent>
-                {roles.map((role) => (
-                  <SelectItem key={role.value} value={role.value}>
-                    {role.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          )}
+          {(control) => <ControlledSelect {...field} {...control} items={[{ value: null, label: "None" }, ...roles]} />}
         </FormField>
       )
 
@@ -178,7 +139,15 @@ export function ExampleControl({ field, ...options }: ExampleControlProps) {
     case "datePicker":
       return (
         <FormField {...fieldProps}>
-          {(control) => <DatePicker {...focusProps} control={control} value={field.value} onChange={field.onChange} />}
+          {(control) => (
+            <ControlledDatePicker
+              {...field}
+              {...control}
+              formatDate={dateFormat.format}
+              icon={<CalendarIcon />}
+              calendarProps={{ defaultMonth: new Date(2026, 0, 1) }}
+            />
+          )}
         </FormField>
       )
 
@@ -219,12 +188,7 @@ export function ExampleControl({ field, ...options }: ExampleControlProps) {
             <ControlledRadioGroup {...field} {...control}>
               {plans.map((plan) => (
                 <Field key={plan.value} orientation="horizontal">
-                  <RadioGroupItem
-                    id={`${control.id}-${plan.value}`}
-                    value={plan.value}
-                    disabled={plan.disabled}
-                    aria-invalid={control["aria-invalid"]}
-                  />
+                  <RadioGroupItem id={`${control.id}-${plan.value}`} value={plan.value} disabled={plan.disabled} />
                   <FieldLabel htmlFor={`${control.id}-${plan.value}`}>{plan.label}</FieldLabel>
                 </Field>
               ))}
@@ -239,7 +203,7 @@ export function ExampleControl({ field, ...options }: ExampleControlProps) {
           {(control) => (
             <ControlledToggleGroup {...field} {...control} variant="outline">
               {alignments.map((alignment) => (
-                <ToggleGroupItem key={alignment.value} value={alignment.value} aria-invalid={control["aria-invalid"]}>
+                <ToggleGroupItem key={alignment.value} value={alignment.value}>
                   {alignment.label}
                 </ToggleGroupItem>
               ))}

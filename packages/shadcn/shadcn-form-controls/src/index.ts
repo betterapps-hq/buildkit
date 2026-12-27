@@ -4,7 +4,13 @@ export { ControlledCombobox, type ControlledComboboxProps } from "./ControlledCo
 
 export type { ComboboxOption } from "./ControlledCombobox/types.js"
 
+export { ControlledDatePicker, type ControlledDatePickerProps } from "./ControlledDatePicker.js"
+
+export { ControlledInputOTP, type ControlledInputOTPProps } from "./ControlledInputOTP.js"
+
 export { ControlledRadioGroup, type ControlledRadioGroupProps } from "./ControlledRadioGroup.js"
+
+export { ControlledSelect, type ControlledSelectProps, type SelectOption } from "./ControlledSelect.js"
 
 export { ControlledSlider, type ControlledSliderProps } from "./ControlledSlider.js"
 

@@ -1,4 +1,4 @@
-import { expect } from "storybook/test"
+import { expect, waitFor } from "storybook/test"
 import { clearText, clickInside, inPage, typeText, type FieldActions, type FieldCheck } from "../checkField.js"
 import { describeValue, fieldText, filledValues, type ExampleFieldName, type ExampleValues } from "./exampleFields.js"
 
@@ -38,6 +38,13 @@ const chooseDay = async (actions: FieldActions, day: RegExp) => {
 const pressKeys = async ({ control, userEvent }: FieldActions, keys: string) => {
   control.focus()
   await userEvent.keyboard(keys)
+}
+
+/** Chooses 9 January with the keyboard alone, from an empty field, whose calendar opens on the 1st. */
+const chooseDayWithKeys = async (actions: FieldActions) => {
+  await pressKeys(actions, "{Enter}")
+  await waitFor(() => expect(inPage(actions).getByRole("button", { name: /January 1st/ })).toHaveFocus())
+  await actions.userEvent.keyboard("{ArrowDown}{ArrowRight}{Enter}")
 }
 
 const savedAs = <TName extends ExampleFieldName>(value: ExampleValues[TName]) => describeValue(value)
@@ -88,7 +95,12 @@ export const fieldChecks = {
       await click(actions)
       await chooseOption(actions, "Viewer")
     },
-    edited: savedAs<"select">("viewer")
+    edited: savedAs<"select">("viewer"),
+    clear: async (actions) => {
+      await click(actions)
+      await chooseOption(actions, "None")
+    },
+    cleared: savedAs<"select">(null)
   },
   combobox: {
     ...getFieldCheck("combobox"),
@@ -128,8 +140,8 @@ export const fieldChecks = {
     name: /^Start date/,
     isRequiredAnnounced: false,
     expectFilled: expectText("15 January 2026"),
-    edit: (actions) => chooseDay(actions, /January 20th/),
-    edited: savedAs<"datePicker">(new Date(2026, 0, 20)),
+    edit: chooseDayWithKeys,
+    edited: savedAs<"datePicker">(new Date(2026, 0, 9)),
     clear: (actions) => chooseDay(actions, /January 15th/),
     cleared: savedAs<"datePicker">(null)
   },

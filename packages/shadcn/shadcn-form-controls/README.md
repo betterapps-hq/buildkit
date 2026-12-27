@@ -1,8 +1,8 @@
 # @buildkitgg/shadcn-form-controls
 
-A form field for shadcn that links a control to its label, hint, and error, plus the four shadcn controls that need
-changes to work in a form. Both work with React Hook Form and TanStack Form. shadcn's other controls work inside
-`FormField` as they are.
+A form field for shadcn that links a control to its label, hint, and error, plus the shadcn controls that need changes
+to work in a form. Both work with React Hook Form and TanStack Form. shadcn's other controls work inside `FormField` as
+they are.
 
 ## Setup
 
@@ -42,20 +42,33 @@ Other props go to `Field`. Set `data-disabled` along with the control's own `dis
 
 ## Controls
 
-| Control                 | Value                                        | What it adds to shadcn's                                                                                    |
-| ----------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `ControlledCombobox`    | An item's `value`, or a list with `multiple` | It builds the list from `items`, and its arrow and remove buttons have names for screen readers             |
-| `ControlledRadioGroup`  | An item's `value`                            | A form can focus it after a failed submit. `onBlur` runs when focus leaves the group, not between its items |
-| `ControlledToggleGroup` | An item's `value`, or a list with `multiple` | The same as `ControlledRadioGroup`                                                                          |
-| `ControlledSlider`      | A number                                     | The same, and its label, hint, and error are announced. It has one thumb                                    |
+| Control                 | Value                                        | What it adds to shadcn's                                                                                                                        |
+| ----------------------- | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ControlledCombobox`    | An item's `value`, or a list with `multiple` | Its arrow and remove buttons have names for screen readers                                                                                      |
+| `ControlledDatePicker`  | A `Date`                                     | It's shadcn's date picker recipe as one control. The arrow keys move between days, and its error waits until someone has had a chance to choose |
+| `ControlledInputOTP`    | The code, as a string                        | It draws the slots, and they turn red with the field                                                                                            |
+| `ControlledRadioGroup`  | An item's `value`                            | A form can focus it after a failed submit. `onBlur` runs when focus leaves the group, not between its items                                     |
+| `ControlledSelect`      | An item's `value`                            | It builds the list, and its error waits until someone has had a chance to choose                                                                |
+| `ControlledSlider`      | A number                                     | A form can focus it, and its label, hint, and error are announced. It has one thumb                                                             |
+| `ControlledToggleGroup` | An item's `value`, or a list with `multiple` | The same as `ControlledRadioGroup`                                                                                                              |
 
-Each takes `value` and `onChange`, where `onChange` receives the value itself. An empty value is `null`, or an empty
-list with `multiple`. A slider can't be empty, so it shows `min` until the form has a number. Everything else is as on
-the shadcn control, including `ref`, `name`, `onBlur`, and `disabled`.
+Each takes `value` and `onChange`, where `onChange` receives the value itself. An empty value is `null`, an empty list
+with `multiple`, or an empty string for a code. A slider can't be empty, so it shows `min` until the form has a number.
+Everything else is as on the shadcn control, including `ref`, `name`, `onBlur`, and `disabled`.
 
-`ControlledRadioGroup` and `ControlledToggleGroup` take shadcn's `RadioGroupItem` and `ToggleGroupItem` as children.
-`ControlledCombobox` takes `items`, a list with a `value` and `label` each, and optionally `disabled`. Set
-`triggerLabel`, `getRemoveLabel`, and `emptyMessage` to translate its text.
+These take props of their own:
+
+- **`ControlledCombobox` and `ControlledSelect`:** `items`, a list with a `value` and `label` each, and optionally
+  `disabled`. To let people empty a select, add an item with a `null` value, such as
+  `{ value: null, label: "No role" }`. To let them choose several items, use a combobox with `multiple`.
+- **`ControlledDatePicker`:** `formatDate` to write the date your way, `icon` for a calendar from your icon library, and
+  `calendarProps` for shadcn's `Calendar`, such as `{ disabled: { before: new Date() } }`.
+- **`ControlledInputOTP`:** `maxLength`, and `groupSize` to split the slots with a separator.
+- **`ControlledRadioGroup` and `ControlledToggleGroup`:** shadcn's `RadioGroupItem` and `ToggleGroupItem` as children.
+  They turn red with the field.
+
+`ControlledCombobox` has English text for screen readers and an empty list. Set `triggerLabel`, `getRemoveLabel`, and
+`emptyMessage` to translate it. `ControlledDatePicker` says "Choose a date" until you set `placeholder`.
 
 ## React Hook Form
 
@@ -162,52 +175,28 @@ export function OfficeForm({ onSave }: { onSave: (office: Office) => void }) {
 
 ## Using shadcn's other controls
 
-- **Input, Textarea, and NativeSelect:** spread `control` onto the control.
-- **Checkbox and Switch:** spread `control` onto the control, in a `FormField` with `orientation="horizontal"`.
-- **Select:** spread `control` onto `SelectTrigger`, and wait for the list to close before reporting a blur, as below.
-- **InputOTP:** spread `control` onto `InputOTP`. To turn the slots red with an error, set
-  `aria-invalid={control["aria-invalid"]}` on each `InputOTPSlot`. A slot can't take focus, so in TanStack Form's
-  `onSubmitInvalid`, look for `[aria-invalid='true']:not([data-slot='input-otp-slot'])`.
-- **Date picker:** spread `control` onto the button that opens the calendar, without `aria-required`, which a button
-  can't have. Set ``aria-labelledby={`${control["aria-labelledby"]} ${control.id}`}`` so the chosen date is announced
-  after the label. Report blurs the same way as for `Select`.
-
-Opening a `Select` or a date picker moves focus into its popup. If that counts as a blur, an empty required field shows
-its error before anyone can choose. Report the blur when the popup closes instead:
+Spread `control` onto `Input`, `Textarea`, `NativeSelect`, `Checkbox`, or `Switch`. For a checkbox or switch, set
+`orientation="horizontal"` on `FormField`, and pass the form's value as `checked`:
 
 ```tsx
-<Select
-  items={roles}
-  value={field.value}
-  onValueChange={field.onChange}
-  onOpenChange={(isOpen) => {
-    if (!isOpen) {
-      field.onBlur()
-    }
-  }}
->
-  <SelectTrigger
-    {...control}
-    ref={field.ref}
-    onBlur={(event) => {
-      if (event.currentTarget.getAttribute("aria-expanded") !== "true") {
-        field.onBlur()
-      }
-    }}
-  >
-    <SelectValue placeholder="Choose a role" />
-  </SelectTrigger>
-  <SelectContent>{/* Your SelectItems */}</SelectContent>
-</Select>
+<FormField label="Accept the terms" orientation="horizontal" controlPosition="start" error={fieldState.error?.message}>
+  {(control) => (
+    <Checkbox
+      {...control}
+      ref={field.ref}
+      checked={field.value}
+      onCheckedChange={field.onChange}
+      onBlur={field.onBlur}
+    />
+  )}
+</FormField>
 ```
-
-`ControlledCombobox` already does this.
 
 ## Behavior
 
-- Toggle groups, sliders, and buttons have no required state for screen readers, so only the label's mark shows it.
-- shadcn styles each radio button and toggle by its own `aria-invalid`. Set `aria-invalid={control["aria-invalid"]}` on
-  the items to turn them red with the field.
+- Toggle groups, sliders, and date pickers have no required state for screen readers, so only the label's mark shows it.
+- `ControlledSelect` and `ControlledDatePicker` run `onBlur` when their list or calendar closes, not when it opens.
+- Choosing the chosen date again empties an optional date picker. In a required one, the date stays.
 - `ControlledCombobox` drops text that doesn't match its value when focus leaves. With `multiple`, it keeps a chip for a
   value that isn't in `items`.
 - Everything works on shadcn's Base UI base. On Radix, use shadcn's own `ToggleGroup` in place of

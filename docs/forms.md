@@ -7,10 +7,10 @@ validation, resets, and submission, and the field owns the label, required mark,
 Most controls work in a form as they are. Two packages hold the ones that don't, and each README shows a complete form
 in both form libraries:
 
-| UI library | Package                                                                           | Field                         | Controls                                                                                      |
-| ---------- | --------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------- |
-| shadcn     | [`shadcn-form-controls`](../packages/shadcn/shadcn-form-controls/README.md)       | `FormField`, from the package | `ControlledCombobox`, `ControlledRadioGroup`, `ControlledToggleGroup`, and `ControlledSlider` |
-| Fluent UI  | [`fluentui-form-controls`](../packages/fluentui/fluentui-form-controls/README.md) | `Field`, from Fluent          | `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and `ControlledTimePicker`  |
+| UI library | Package                                                                           | Field                         | Controls                                                                                                                                                        |
+| ---------- | --------------------------------------------------------------------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| shadcn     | [`shadcn-form-controls`](../packages/shadcn/shadcn-form-controls/README.md)       | `FormField`, from the package | `ControlledCombobox`, `ControlledDatePicker`, `ControlledInputOTP`, `ControlledRadioGroup`, `ControlledSelect`, `ControlledSlider`, and `ControlledToggleGroup` |
+| Fluent UI  | [`fluentui-form-controls`](../packages/fluentui/fluentui-form-controls/README.md) | `Field`, from Fluent          | `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and `ControlledTimePicker`                                                                    |
 
 ## shadcn
 
@@ -22,9 +22,6 @@ readers can't announce them. Spread `control` onto the element that takes focus:
   {(control) => <Input {...field} {...control} />}
 </FormField>
 ```
-
-`Select`, `InputOTP`, and date pickers need a little more. See
-[using shadcn's other controls](../packages/shadcn/shadcn-form-controls/README.md#using-shadcns-other-controls).
 
 ## Fluent UI
 
@@ -56,9 +53,9 @@ For a control that isn't in the package, pass the value from Fluent's `data` arg
 
 ## Adding a control
 
-Add one to a package only when the UI library's own can't do something a form needs. Check it by hand first, with the
-scenarios in `apps/behavior-storybook/src/forms/checkField.ts`. They cover saving, validating, server errors, resetting,
-and disabling, along with labels, messages, and focus.
+Add one to a package when the UI library's own can't do something a form needs, or only can if each app copies the same
+wiring. Check it by hand first, with the scenarios in `apps/behavior-storybook/src/forms/checkField.ts`. They cover
+saving, validating, server errors, resetting, and disabling, along with labels, messages, and focus.
 
 Each control also has a story per form library that runs those scenarios in Chromium with accessibility checks. Run them
 from `apps/behavior-storybook`:

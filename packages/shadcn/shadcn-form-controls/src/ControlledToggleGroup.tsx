@@ -3,6 +3,7 @@ import type { ComponentProps } from "react"
 import type { FormFieldControlProps } from "./FormField.js"
 import type { ControlledValue, ControlledValues } from "./types.js"
 import { useGroupFocus } from "./useGroupFocus.js"
+import { useItemAttributes } from "./useItemAttributes.js"
 
 type ControlledToggleGroupValue =
   | ({ multiple?: false } & ControlledValue<string>)
@@ -14,6 +15,8 @@ export type ControlledToggleGroupProps = Omit<
 > &
   Partial<Pick<FormFieldControlProps, "aria-required">> &
   ControlledToggleGroupValue
+
+const itemSelector = "[data-slot='toggle-group-item']"
 
 /**
  * shadcn's `ToggleGroup`, for one item's value, or a list of them with `multiple`. A form can focus it, and `onBlur` runs
@@ -27,10 +30,12 @@ export function ControlledToggleGroup({
   onFocus,
   ...props
 }: ControlledToggleGroupProps) {
-  const focusProps = useGroupFocus({ ref, itemSelector: "[data-slot='toggle-group-item']", onBlur, onFocus })
+  const { ref: groupRef, ...groupEvents } = useGroupFocus({ ref, itemSelector, onBlur, onFocus })
+
+  useItemAttributes(groupRef, itemSelector, { "aria-invalid": props["aria-invalid"] })
 
   // shadcn disables the buttons, but doesn't tell screen readers that the group is disabled.
-  const groupProps = { ...focusProps, "aria-disabled": props.disabled || undefined }
+  const groupProps = { ...groupEvents, "aria-disabled": props.disabled || undefined }
 
   if (props.multiple) {
     const { value, onChange, ...groupOptions } = props
@@ -39,6 +44,7 @@ export function ControlledToggleGroup({
       <ToggleGroup
         {...groupOptions}
         {...groupProps}
+        ref={groupRef}
         value={value ?? []}
         onValueChange={(chosen: string[]) => onChange(chosen)}
       />
@@ -51,6 +57,7 @@ export function ControlledToggleGroup({
     <ToggleGroup
       {...groupOptions}
       {...groupProps}
+      ref={groupRef}
       value={value ? [value] : []}
       onValueChange={([chosen]: string[]) => onChange(chosen ?? null)}
     />
