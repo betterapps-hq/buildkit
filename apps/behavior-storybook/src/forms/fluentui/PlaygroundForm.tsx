@@ -1,25 +1,37 @@
 import { Button, Subtitle2, Text } from "@fluentui/react-components"
-import { useId, type ReactNode } from "react"
-import { describeValue, exampleFieldNames, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
+import { useId, type CSSProperties, type ReactNode } from "react"
+import { describeValue, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
+import { useFieldPlaygroundStyles } from "./FieldPlayground.styles.js"
 import type { FieldState } from "./fieldStates.js"
-import { useFormControlsPlaygroundStyles } from "./FormControlsPlayground.styles.js"
 
 /** One state, with the choices that apply to every form on the page. */
 export type PlaygroundOptions = FieldState & { isRequired: boolean; hasHints: boolean }
 
-type PlaygroundFormProps = {
+type PlaygroundFormProps<TName extends ExampleFieldName> = {
   id?: string
   title: string
+  names: readonly TName[]
   saved: StartingValues | undefined
-  renderField: (name: ExampleFieldName) => ReactNode
+  renderField: (name: TName) => ReactNode
   onSave: () => void
   onReset: () => void
 }
 
-/** Every control in one form, all in the same state. */
-export function PlaygroundForm({ id, title, saved, renderField, onSave, onReset }: PlaygroundFormProps) {
-  const classes = useFormControlsPlaygroundStyles()
+/** Every field in one form, all in the same state. */
+export function PlaygroundForm<TName extends ExampleFieldName>({
+  id,
+  title,
+  names,
+  saved,
+  renderField,
+  onSave,
+  onReset
+}: PlaygroundFormProps<TName>) {
+  const classes = useFieldPlaygroundStyles()
   const titleId = useId()
+
+  // One for each field, then the title, buttons and result.
+  const rows: CSSProperties & { "--state-rows": number } = { "--state-rows": names.length + 3 }
 
   return (
     <form
@@ -27,6 +39,7 @@ export function PlaygroundForm({ id, title, saved, renderField, onSave, onReset 
       noValidate
       aria-labelledby={titleId}
       className={classes.state}
+      style={rows}
       onSubmit={(event) => {
         event.preventDefault()
         onSave()
@@ -35,7 +48,7 @@ export function PlaygroundForm({ id, title, saved, renderField, onSave, onReset 
       <Subtitle2 as="h2" id={titleId}>
         {title}
       </Subtitle2>
-      {exampleFieldNames.map((name) => (
+      {names.map((name) => (
         <div key={name} className={classes.field}>
           {renderField(name)}
         </div>
@@ -48,7 +61,7 @@ export function PlaygroundForm({ id, title, saved, renderField, onSave, onReset 
       </div>
       <output className={classes.saved}>
         {saved ? (
-          exampleFieldNames.map((name) => (
+          names.map((name) => (
             <Text key={name} size={200}>
               {`${name}: ${describeValue(saved[name])}`}
             </Text>

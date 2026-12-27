@@ -1,18 +1,32 @@
-import { useState } from "react"
-import { useForm } from "react-hook-form"
+import { useState, type ComponentType } from "react"
+import { useForm, type UseFormReturn } from "react-hook-form"
 import { initialSettings, refusedMessage, type FormSettings } from "../formSettings.js"
-import { describeValue, fieldHints, filledValues, type ExampleFieldName, type StartingValues } from "./exampleFields.js"
+import {
+  describeValue,
+  fieldHints,
+  filledValues,
+  type ExampleFieldName,
+  type ExampleFieldProps,
+  type StartingValues
+} from "./exampleFields.js"
 import { FormExample, getAppMessage } from "./FormExample.js"
-import { ReactHookFormField } from "./ReactHookFormField.js"
 
-type ReactHookFormExampleProps = { name: ExampleFieldName }
+type ReactHookFormExampleProps<TName extends ExampleFieldName> = {
+  name: TName
+  Field: ComponentType<ExampleFieldProps<UseFormReturn<StartingValues>, TName>>
+}
 
-type ExampleFormProps = ReactHookFormExampleProps & {
+type ExampleFormProps<TName extends ExampleFieldName> = ReactHookFormExampleProps<TName> & {
   settings: FormSettings
   onSettingsChange: (settings: FormSettings) => void
 }
 
-function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {
+function ExampleForm<TName extends ExampleFieldName>({
+  name,
+  Field,
+  settings,
+  onSettingsChange
+}: ExampleFormProps<TName>) {
   const [savedValue, setSavedValue] = useState<string>()
 
   const form = useForm<StartingValues>({
@@ -49,7 +63,7 @@ function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {
         setSavedValue(undefined)
       }}
     >
-      <ReactHookFormField
+      <Field
         name={name}
         form={form}
         isRequired={settings.isRequired}
@@ -61,8 +75,11 @@ function ExampleForm({ name, settings, onSettingsChange }: ExampleFormProps) {
   )
 }
 
-/** One control in a React Hook Form form. */
-export function ReactHookFormExample({ name }: ReactHookFormExampleProps) {
+/** One field in a React Hook Form form. */
+export function ReactHookFormExample<TName extends ExampleFieldName>({
+  name,
+  Field
+}: ReactHookFormExampleProps<TName>) {
   const [settings, setSettings] = useState(initialSettings)
 
   // A form reads its starting values once, so changing them starts a new one.
@@ -70,6 +87,7 @@ export function ReactHookFormExample({ name }: ReactHookFormExampleProps) {
     <ExampleForm
       key={String(settings.hasStartingValue)}
       name={name}
+      Field={Field}
       settings={settings}
       onSettingsChange={setSettings}
     />

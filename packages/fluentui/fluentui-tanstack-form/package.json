@@ -1,0 +1,81 @@
+{
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "name": "@buildkitgg/fluentui-tanstack-form",
+  "private": true,
+  "description": "Fluent UI form fields for TanStack Form, with labels, errors, and focus handled.",
+  "license": "MIT",
+  "peerDependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "@fluentui/react-components": "^9.74.11",
+    "@fluentui/react-datepicker-compat": "^0.6.42",
+    "@fluentui/react-timepicker-compat": "^0.4.44",
+    "@tanstack/react-form": "^1.33.6"
+  },
+  "sideEffects": false,
+  "dependencies": {
+    "@buildkitgg/fluentui-form-controls": "workspace:*"
+  },
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "docs/*.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test:coverage": "vp test run --coverage",
+    "prepack": "pnpm build",
+    "test": "vp test run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@buildkitgg/typescript-config": "workspace:*",
+    "@fluentui/react-components": "^9.75.0",
+    "@fluentui/react-datepicker-compat": "^0.6.42",
+    "@fluentui/react-timepicker-compat": "^0.4.44",
+    "@tanstack/react-form": "^1.33.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "happy-dom": "^21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  },
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betterapps-hq/buildkit.git",
+    "directory": "packages/fluentui/fluentui-tanstack-form"
+  },
+  "homepage": "https://github.com/betterapps-hq/buildkit/tree/main/packages/fluentui/fluentui-tanstack-form#readme",
+  "bugs": {
+    "url": "https://github.com/betterapps-hq/buildkit/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "react",
+    "fluentui",
+    "forms",
+    "tanstack-form",
+    "typescript",
+    "buildkit"
+  ]
+}

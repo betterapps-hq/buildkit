@@ -1,9 +1,8 @@
 import { makeStyles, tokens } from "@fluentui/react-components"
-import { exampleFieldNames } from "./exampleFields.js"
 
 const columns = "@media (min-width: 1100px)"
 
-export const useFormControlsPlaygroundStyles = makeStyles({
+export const useFieldPlaygroundStyles = makeStyles({
   root: {
     display: "grid",
     gap: tokens.spacingVerticalXXL,
@@ -30,7 +29,7 @@ export const useFormControlsPlaygroundStyles = makeStyles({
     minWidth: 0,
     // Side by side, each field lines up with itself in the other states.
     [columns]: {
-      gridRow: `span ${exampleFieldNames.length + 3}`,
+      gridRow: "span var(--state-rows)",
       gridTemplateRows: "subgrid"
     }
   },

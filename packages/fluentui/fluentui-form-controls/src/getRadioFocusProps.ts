@@ -1,4 +1,5 @@
 import type { FocusEvent, FocusEventHandler } from "react"
+import { hasLeft } from "./hasLeft.js"
 
 type FocusHandlers = {
   onBlur?: FocusEventHandler<HTMLDivElement>
@@ -11,10 +12,6 @@ function getFocusableRadio(group: HTMLElement): HTMLElement | null {
     group.querySelector<HTMLElement>("input:checked:not(:disabled)") ??
     group.querySelector<HTMLElement>("input:not(:disabled)")
   )
-}
-
-function hasLeftGroup(event: FocusEvent<HTMLElement>): boolean {
-  return !event.currentTarget.contains(event.relatedTarget)
 }
 
 /**
@@ -33,7 +30,7 @@ export function getRadioFocusProps({ onBlur, onFocus }: FocusHandlers) {
       onFocus?.(event)
     },
     onBlur(event: FocusEvent<HTMLDivElement>) {
-      if (hasLeftGroup(event)) {
+      if (hasLeft(event)) {
         onBlur?.(event)
       }
     }

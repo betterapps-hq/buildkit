@@ -6,7 +6,7 @@
     }
   },
   "name": "@buildkitgg/fluentui-form-controls",
-  "description": "Fluent UI's Combobox, DatePicker, RadioGroup, Rating, and TimePicker, ready for React Hook Form and TanStack Form.",
+  "description": "Fluent UI's form controls, each with a plain value and onChange, for React Hook Form, TanStack Form, or any other form library.",
   "license": "MIT",
   "peerDependencies": {
     "react": "^19.2.0",

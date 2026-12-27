@@ -5,7 +5,7 @@ import type { ControlledValue } from "../types.js"
 import { useControlledRatingStyles } from "./ControlledRating.styles.js"
 
 export type ControlledRatingProps = Omit<ComponentProps<typeof Rating>, "defaultValue" | "onChange" | "value"> &
-  ControlledValue<number> & { disabled?: boolean }
+  ControlledValue<number, never> & { disabled?: boolean }
 
 /**
  * Fluent's `Rating`, for a number. It takes its label, hint and error from `Field` as other controls do, and can be
@@ -21,7 +21,11 @@ export function ControlledRating({ value, onChange, onBlur, onFocus, disabled, .
         {...controlProps}
         {...getRadioFocusProps({ onBlur, onFocus })}
         value={value ?? 0}
-        onChange={(_, data) => onChange(data.value ?? null)}
+        onChange={(_, data) => {
+          if (data.value !== undefined) {
+            onChange(data.value)
+          }
+        }}
       />
     </fieldset>
   )

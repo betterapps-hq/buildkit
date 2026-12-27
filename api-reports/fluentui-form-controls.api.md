@@ -4,12 +4,25 @@
 
 ```ts
 
+import { Checkbox } from '@fluentui/react-components';
 import { Combobox } from '@fluentui/react-components';
 import { ComponentProps } from 'react';
+import type { ComponentType } from 'react';
 import { DatePicker } from '@fluentui/react-datepicker-compat';
+import { Dropdown } from '@fluentui/react-components';
+import type { FieldProps } from '@fluentui/react-components';
+import { FocusEventHandler } from 'react';
+import { Input } from '@fluentui/react-components';
 import { JSX } from 'react';
 import { RadioGroup } from '@fluentui/react-components';
 import { Rating } from '@fluentui/react-components';
+import type { Ref } from 'react';
+import { Slider } from '@fluentui/react-components';
+import { SpinButton } from '@fluentui/react-components';
+import { Switch } from '@fluentui/react-components';
+import { TagPickerInput } from '@fluentui/react-components';
+import { TagPickerProps } from '@fluentui/react-components';
+import { Textarea } from '@fluentui/react-components';
 import { TimePicker } from '@fluentui/react-timepicker-compat';
 
 // @public
@@ -18,6 +31,12 @@ export type ComboboxOption = {
     text: string;
     disabled?: boolean;
 };
+
+// @public
+export function ControlledCheckbox(input: ControlledCheckboxProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledCheckboxProps = Omit<ComponentProps<typeof Checkbox>, "checked" | "defaultChecked" | "defaultValue" | "onChange" | "value"> & ControlledValue<boolean, never>;
 
 // @public
 export function ControlledCombobox(input: ControlledComboboxProps): JSX.Element;
@@ -36,18 +55,79 @@ export type ControlledDatePickerProps = Omit<ComponentProps<typeof DatePicker>, 
 };
 
 // @public
+export function ControlledDropdown(input: ControlledDropdownProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledDropdownProps = Omit<ComponentProps<typeof Dropdown>, "children" | "defaultSelectedOptions" | "defaultValue" | "multiselect" | "onChange" | "onOptionSelect" | "selectedOptions" | "value"> & ControlledValue<string> & {
+    options: readonly DropdownOption[];
+};
+
+// @public
+export function ControlledField<TControlProps extends FieldControl>(input: ControlledFieldProps<TControlProps>): JSX.Element;
+
+// @public (undocumented)
+export type ControlledFieldProps<TControlProps extends FieldControl> = Omit<FieldOptions, "disabled"> & FieldControlProps<TControlProps> & {
+    control: ComponentType<TControlProps>;
+    field: FieldBinding<ControlValue<TControlProps>>;
+    isLabelBeside?: boolean;
+};
+
+// @public
+export function ControlledInput(input: ControlledInputProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledInputProps = Omit<ComponentProps<typeof Input>, "defaultValue" | "onChange" | "value"> & ControlledValue<string, never>;
+
+// @public
 export function ControlledRadioGroup(input: ControlledRadioGroupProps): JSX.Element;
 
 // @public (undocumented)
-export type ControlledRadioGroupProps = Omit<ComponentProps<typeof RadioGroup>, "defaultValue" | "onChange" | "value"> & ControlledValue<string>;
+export type ControlledRadioGroupProps = Omit<ComponentProps<typeof RadioGroup>, "defaultValue" | "onChange" | "value"> & ControlledValue<string, never> & {
+    options?: readonly RadioOption[];
+};
 
 // @public
 export function ControlledRating(input: ControlledRatingProps): JSX.Element;
 
 // @public (undocumented)
-export type ControlledRatingProps = Omit<ComponentProps<typeof Rating>, "defaultValue" | "onChange" | "value"> & ControlledValue<number> & {
+export type ControlledRatingProps = Omit<ComponentProps<typeof Rating>, "defaultValue" | "onChange" | "value"> & ControlledValue<number, never> & {
     disabled?: boolean;
 };
+
+// @public
+export function ControlledSlider(input: ControlledSliderProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledSliderProps = Omit<ComponentProps<typeof Slider>, "defaultValue" | "onChange" | "value"> & ControlledValue<number, never>;
+
+// @public
+export function ControlledSpinButton(input: ControlledSpinButtonProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledSpinButtonProps = Omit<ComponentProps<typeof SpinButton>, "defaultValue" | "displayValue" | "onBlur" | "onChange" | "root" | "value"> & ControlledValue<number> & {
+    onBlur?: FocusEventHandler<HTMLElement>;
+};
+
+// @public
+export function ControlledSwitch(input: ControlledSwitchProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledSwitchProps = Omit<ComponentProps<typeof Switch>, "checked" | "defaultChecked" | "defaultValue" | "onChange" | "value"> & ControlledValue<boolean, never>;
+
+// @public
+export function ControlledTagPicker(input: ControlledTagPickerProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledTagPickerProps = Omit<TagPickerProps, "children" | "defaultSelectedOptions" | "noPopover" | "onOptionSelect" | "selectedOptions"> & Pick<ComponentProps<typeof TagPickerInput>, "aria-label" | "name" | "placeholder" | "ref"> & ControlledValue<string[], never> & {
+    options: readonly TagOption[];
+    onBlur?: FocusEventHandler<HTMLElement>;
+};
+
+// @public
+export function ControlledTextarea(input: ControlledTextareaProps): JSX.Element;
+
+// @public (undocumented)
+export type ControlledTextareaProps = Omit<ComponentProps<typeof Textarea>, "defaultValue" | "onChange" | "value"> & ControlledValue<string, never>;
 
 // @public
 export function ControlledTimePicker(input: ControlledTimePickerProps): JSX.Element;
@@ -56,9 +136,68 @@ export function ControlledTimePicker(input: ControlledTimePickerProps): JSX.Elem
 export type ControlledTimePickerProps = Omit<ComponentProps<typeof TimePicker>, "defaultSelectedTime" | "defaultValue" | "onChange" | "selectedTime" | "value"> & ControlledValue<Date>;
 
 // @public
-export type ControlledValue<TValue> = {
+export type ControlledValue<TValue, TEmpty = null> = {
     value: TValue | null | undefined;
-    onChange: (value: TValue | null) => void;
+    onChange: (value: TValue | TEmpty) => void;
+};
+
+// @public
+export type ControlValue<TControlProps> = TControlProps extends {
+    onChange: (value: infer TValue) => void;
+} ? TValue : never;
+
+// @public
+export type DropdownOption = {
+    value: string;
+    text: string;
+    disabled?: boolean;
+};
+
+// @public
+export type FieldBinding<TValue> = {
+    name: string;
+    value: TValue | null | undefined;
+    onChange: (value: TValue) => void;
+    onBlur: () => void;
+    ref: Ref<HTMLElement>;
+    disabled: boolean;
+    isInvalid: boolean;
+    error?: string;
+};
+
+// @public
+export type FieldControl = {
+    name?: string;
+    disabled?: boolean;
+    onChange: (value: any) => void;
+    onBlur?: (event: any) => void;
+};
+
+// @public
+export type FieldControlProps<TControlProps extends {
+    onChange: unknown;
+}> = Omit<TControlProps, keyof FieldOptions | "name" | "onChange" | "value"> & {
+    onChange?: TControlProps["onChange"];
+};
+
+// @public
+export type FieldOptions = Pick<FieldProps, "hint" | "label"> & {
+    required?: boolean | string;
+    disabled?: boolean;
+    fieldProps?: Omit<FieldProps, "children" | "hint" | "label" | "required">;
+};
+
+// @public
+export type RadioOption = {
+    value: string;
+    label: string;
+    disabled?: boolean;
+};
+
+// @public
+export type TagOption = {
+    value: string;
+    text: string;
 };
 
 // (No @packageDocumentation comment for this package)
