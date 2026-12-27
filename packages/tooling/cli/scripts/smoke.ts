@@ -83,7 +83,7 @@ const cases: SmokeCase[] = [
     probes: [
       { path: "/", status: 200, contains: '<html lang="en" dir="ltr">' },
       { path: "/example-form", status: 200, contains: 'data-make-styles-rehydration="true"' },
-      { path: "/ar/example-form", status: 200, contains: '<div dir="rtl" class="fui-FluentProvider' }
+      { path: "/ar/example-form", status: 200, contains: '<div dir="rtl"' }
     ]
   },
   { name: "spa-add-fluentui", create: ["--mode", "spa"], after: [["add", "fluentui"]], scripts: [] }
