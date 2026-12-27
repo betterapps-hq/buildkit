@@ -13,6 +13,8 @@
     "@buildkitgg/fluentui-alerts-manager": "workspace:*",
     "@buildkitgg/fluentui-form-controls": "workspace:*",
     "@buildkitgg/fluentui-modals-manager": "workspace:*",
+    "@buildkitgg/fluentui-react-hook-form": "workspace:*",
+    "@buildkitgg/fluentui-tanstack-form": "workspace:*",
     "@buildkitgg/fluentui-theme": "workspace:*",
     "@buildkitgg/modal-core": "workspace:*",
     "@buildkitgg/preferences-core": "workspace:*",

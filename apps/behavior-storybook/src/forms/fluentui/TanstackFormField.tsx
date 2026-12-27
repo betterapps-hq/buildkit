@@ -1,38 +1,34 @@
 import {
   ControlledCombobox,
   ControlledDatePicker,
+  ControlledDropdown,
   ControlledRadioGroup,
   ControlledRating,
+  ControlledSpinButton,
+  ControlledTagPicker,
   ControlledTimePicker
 } from "@buildkitgg/fluentui-form-controls"
-import { Field, Radio } from "@fluentui/react-components"
+import { Field } from "@fluentui/react-components"
 import type { TanstackExampleForm } from "../useTanstackExampleForm.js"
 import {
-  cities,
-  exampleDay,
+  controlProps,
   fieldLabels,
-  formatDay,
   getMessageProps,
-  plans,
   requiredMessages,
-  type AppMessage,
-  type ExampleFieldName,
+  type ExampleFieldProps,
+  type HandConnectedFieldName,
   type StartingValues
 } from "./exampleFields.js"
 
-type TanstackFormFieldProps = {
-  name: ExampleFieldName
-  form: TanstackExampleForm<StartingValues>
-  isRequired: boolean
-  disabled?: boolean
-  hint?: string
-  appMessage?: AppMessage
-}
+type TanstackFormFieldProps = ExampleFieldProps<TanstackExampleForm<StartingValues>, HandConnectedFieldName>
 
-/** Any one of the controls, in a TanStack Form form. */
+/** Any one of the controls, connected to TanStack Form by hand. */
 export function TanstackFormField({ name, form, isRequired, disabled, hint, appMessage }: TanstackFormFieldProps) {
-  const getRequiredError = (value: StartingValues[ExampleFieldName]) =>
-    isRequired && !value ? requiredMessages[name] : undefined
+  const getRequiredError = (value: StartingValues[HandConnectedFieldName]) => {
+    const isEmpty = !value || (Array.isArray(value) && value.length === 0)
+
+    return isRequired && isEmpty ? requiredMessages[name] : undefined
+  }
 
   const getFieldProps = (error: string | undefined) => ({
     label: fieldLabels[name],
@@ -53,8 +49,7 @@ export function TanstackFormField({ name, form, isRequired, disabled, hint, appM
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 disabled={disabled}
-                options={cities}
-                placeholder="Search cities"
+                {...controlProps.combobox}
               />
             </Field>
           )}
@@ -72,9 +67,25 @@ export function TanstackFormField({ name, form, isRequired, disabled, hint, appM
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 disabled={disabled}
-                placeholder="Choose a date"
-                initialPickerDate={exampleDay}
-                formatDate={formatDay}
+                {...controlProps.datePicker}
+              />
+            </Field>
+          )}
+        </form.Field>
+      )
+
+    case "dropdown":
+      return (
+        <form.Field name="dropdown" validators={{ onBlur: ({ value }) => getRequiredError(value) }}>
+          {(field) => (
+            <Field {...getFieldProps(field.state.meta.errors[0])}>
+              <ControlledDropdown
+                name={field.name}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                disabled={disabled}
+                {...controlProps.dropdown}
               />
             </Field>
           )}
@@ -92,11 +103,8 @@ export function TanstackFormField({ name, form, isRequired, disabled, hint, appM
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 disabled={disabled}
-              >
-                {plans.map((plan) => (
-                  <Radio key={plan.value} {...plan} disabled={disabled || plan.disabled} />
-                ))}
-              </ControlledRadioGroup>
+                {...controlProps.radioGroup}
+              />
             </Field>
           )}
         </form.Field>
@@ -119,6 +127,41 @@ export function TanstackFormField({ name, form, isRequired, disabled, hint, appM
         </form.Field>
       )
 
+    case "spinButton":
+      return (
+        <form.Field name="spinButton" validators={{ onBlur: ({ value }) => getRequiredError(value) }}>
+          {(field) => (
+            <Field {...getFieldProps(field.state.meta.errors[0])}>
+              <ControlledSpinButton
+                name={field.name}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                disabled={disabled}
+              />
+            </Field>
+          )}
+        </form.Field>
+      )
+
+    case "tagPicker":
+      return (
+        <form.Field name="tagPicker" validators={{ onBlur: ({ value }) => getRequiredError(value) }}>
+          {(field) => (
+            <Field {...getFieldProps(field.state.meta.errors[0])}>
+              <ControlledTagPicker
+                name={field.name}
+                value={field.state.value}
+                onChange={field.handleChange}
+                onBlur={field.handleBlur}
+                disabled={disabled}
+                {...controlProps.tagPicker}
+              />
+            </Field>
+          )}
+        </form.Field>
+      )
+
     case "timePicker":
       return (
         <form.Field name="timePicker" validators={{ onBlur: ({ value }) => getRequiredError(value) }}>
@@ -130,11 +173,7 @@ export function TanstackFormField({ name, form, isRequired, disabled, hint, appM
                 onChange={field.handleChange}
                 onBlur={field.handleBlur}
                 disabled={disabled}
-                placeholder="Choose a time"
-                dateAnchor={exampleDay}
-                startHour={8}
-                endHour={18}
-                hourCycle="h23"
+                {...controlProps.timePicker}
               />
             </Field>
           )}

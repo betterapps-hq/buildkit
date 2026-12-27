@@ -225,20 +225,56 @@ export const packages = [
     example: "fluent-ui-fluentui-modals-manager--confirmation"
   },
   {
+    name: "fluentui-react-hook-form",
+    group: "Fluent UI",
+    summary: "Fluent UI fields for React Hook Form, with labels, errors, and focus handled.",
+    code: 'import { ComboboxField } from "@buildkitgg/fluentui-react-hook-form"\n\n<ComboboxField\n  form={form}\n  name="city"\n  label="City"\n  required="Choose a city"\n  options={cities}\n/>',
+    api: [
+      "form and name: what useForm returned, and a field in it that holds the control’s kind of value.",
+      "label, hint, and required: give required a message to show when the field is empty.",
+      "rules, defaultValue, and shouldUnregister: as on React Hook Form’s Controller.",
+      "disabled: locks the field but keeps its value in the submitted data.",
+      "fieldProps: anything else for Fluent’s Field.",
+      "Other props are the Fluent control’s own. onChange runs with the new value."
+    ],
+    notes:
+      "There’s a field for each Fluent form control, named after it: CheckboxField, ComboboxField, DatePickerField, DropdownField, InputField, RadioGroupField, RatingField, SliderField, SpinButtonField, SwitchField, TagPickerField, TextareaField, and TimePickerField. React Hook Form, Fluent UI v9, and its date and time picker packages are peer dependencies. Render fields inside your FluentProvider.",
+    example: "fluent-ui-fluentui-react-hook-form--playground"
+  },
+  {
+    name: "fluentui-tanstack-form",
+    group: "Fluent UI",
+    summary: "Fluent UI fields for TanStack Form, with labels, errors, and focus handled.",
+    code: 'import { ComboboxField } from "@buildkitgg/fluentui-tanstack-form"\n\n<ComboboxField\n  form={form}\n  name="city"\n  label="City"\n  required="Choose a city"\n  options={cities}\n/>',
+    api: [
+      "form and name: what useForm returned, and a field in it that holds the control’s kind of value.",
+      "label, hint, and required: give required a message to show when the field is empty.",
+      "validators, listeners, asyncDebounceMs, and defaultValue: as on TanStack Form’s form.Field.",
+      "disabled: locks the field but keeps its value in the submitted data.",
+      "fieldProps: anything else for Fluent’s Field.",
+      "Other props are the Fluent control’s own. onChange runs with the new value."
+    ],
+    notes:
+      "The fields are the same as in fluentui-react-hook-form. They also do what TanStack Form leaves to you: focus the first invalid field after a failed submit, and clear an error as soon as the field is corrected. TanStack Form, Fluent UI v9, and its date and time picker packages are peer dependencies. Render fields inside your FluentProvider.",
+    example: "fluent-ui-fluentui-tanstack-form--playground"
+  },
+  {
     name: "fluentui-form-controls",
     group: "Fluent UI",
-    summary: "The Fluent UI controls that need changes to work in React Hook Form and TanStack Form.",
+    summary: "Fluent UI’s form controls, each with a plain value and onChange, for any form library.",
     code: 'import { ControlledTimePicker } from "@buildkitgg/fluentui-form-controls"\n\n// Inside React Hook Form\'s Controller:\n<Field label="Start time" required validationMessage={fieldState.error?.message}>\n  <ControlledTimePicker {...field} />\n</Field>',
     api: [
-      "ControlledCombobox: text that follows the value, with filtering from options.",
+      "ControlledCombobox, ControlledDropdown, and ControlledTagPicker: choices from options, with text that follows the value.",
       "ControlledDatePicker: shows an error once someone has had a chance to choose, not on opening.",
       "ControlledRadioGroup: takes focus after a failed submit, and blurs as one control.",
       "ControlledRating: label, hint, and error from Field, plus disabled.",
+      "ControlledSpinButton: saves a typed number before it reports a blur.",
       "ControlledTimePicker: shows its starting time and can be cleared.",
-      "value and onChange(value): null while nothing is chosen. Other props are the Fluent control’s own."
+      "ControlledCheckbox, ControlledInput, ControlledSlider, ControlledSwitch, and ControlledTextarea: the value itself, not an event.",
+      "ControlledField: any of these in Fluent’s Field, for building fields for another form library."
     ],
     notes:
-      "Fluent’s other controls already work in a form, so use those directly. There’s no form library dependency. Fluent UI v9 and its time picker package are peer dependencies. Render controls inside your FluentProvider.",
+      "For React Hook Form or TanStack Form, start with fluentui-react-hook-form or fluentui-tanstack-form, which build on these. There’s no form library dependency. Fluent UI v9 and its date and time picker packages are peer dependencies. Render controls inside your FluentProvider.",
     example: "fluent-ui-fluentui-form-controls--playground"
   },
   {

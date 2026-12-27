@@ -1,11 +1,17 @@
-import { useEffect, useState } from "react"
-import { useForm } from "react-hook-form"
-import { fieldHints, type StartingValues } from "./exampleFields.js"
+import { useEffect, useState, type ComponentType } from "react"
+import { useForm, type UseFormReturn } from "react-hook-form"
+import { fieldHints, type ExampleFieldName, type ExampleFieldProps, type StartingValues } from "./exampleFields.js"
 import { PlaygroundForm, type PlaygroundOptions } from "./PlaygroundForm.js"
-import { ReactHookFormField } from "./ReactHookFormField.js"
 
-/** Every control in one React Hook Form form. */
-export function ReactHookFormPlayground({
+type ReactHookFormPlaygroundProps<TName extends ExampleFieldName> = PlaygroundOptions & {
+  names: readonly TName[]
+  Field: ComponentType<ExampleFieldProps<UseFormReturn<StartingValues>, TName>>
+}
+
+/** Every field in one React Hook Form form. */
+export function ReactHookFormPlayground<TName extends ExampleFieldName>({
+  names,
+  Field,
   title,
   startingValues,
   isDisabled,
@@ -13,7 +19,7 @@ export function ReactHookFormPlayground({
   appMessage,
   isRequired,
   hasHints
-}: PlaygroundOptions) {
+}: ReactHookFormPlaygroundProps<TName>) {
   const [saved, setSaved] = useState<StartingValues>()
   const form = useForm<StartingValues>({ defaultValues: startingValues, mode: "onTouched" })
   const { trigger } = form
@@ -27,9 +33,10 @@ export function ReactHookFormPlayground({
   return (
     <PlaygroundForm
       title={title}
+      names={names}
       saved={saved}
       renderField={(name) => (
-        <ReactHookFormField
+        <Field
           name={name}
           form={form}
           isRequired={isRequired}

@@ -109,6 +109,12 @@
     "packages/fluentui/fluentui-form-controls": {
       "entry": ["src/index.ts"]
     },
+    "packages/fluentui/fluentui-react-hook-form": {
+      "entry": ["src/index.ts"]
+    },
+    "packages/fluentui/fluentui-tanstack-form": {
+      "entry": ["src/index.ts"]
+    },
     "packages/shadcn/shadcn-form-controls": {
       "entry": ["src/index.ts"]
     },

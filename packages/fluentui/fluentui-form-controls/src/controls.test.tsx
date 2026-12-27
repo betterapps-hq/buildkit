@@ -6,10 +6,18 @@ import { useState, type ReactElement } from "react"
 import { Controller, useForm } from "react-hook-form"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import {
+  ControlledCheckbox,
   ControlledCombobox,
   ControlledDatePicker,
+  ControlledDropdown,
+  ControlledInput,
   ControlledRadioGroup,
   ControlledRating,
+  ControlledSlider,
+  ControlledSpinButton,
+  ControlledSwitch,
+  ControlledTagPicker,
+  ControlledTextarea,
   ControlledTimePicker,
   type ControlledDatePickerProps,
   type ControlledTimePickerProps,
@@ -79,6 +87,86 @@ type ShowProps = {
 
 // Every control, with the role a screen reader announces and the part of it that takes focus.
 const everyControl = [
+  {
+    name: "ControlledCheckbox",
+    role: "checkbox",
+    focus: "checkbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<boolean> field={field}>
+        {(control) => <ControlledCheckbox {...props} {...control} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledDropdown",
+    role: "combobox",
+    focus: "combobox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field}>
+        {(control) => <ControlledDropdown {...props} {...control} ref={onElement} options={cities} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledInput",
+    role: "textbox",
+    focus: "textbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field}>
+        {(control) => <ControlledInput {...props} {...control} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledSlider",
+    role: "slider",
+    focus: "slider",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<number> field={field}>
+        {(control) => <ControlledSlider {...props} {...control} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledSpinButton",
+    role: "spinbutton",
+    focus: "spinbutton",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<number> field={field}>
+        {(control) => <ControlledSpinButton {...props} {...control} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledSwitch",
+    role: "switch",
+    focus: "switch",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<boolean> field={field}>
+        {(control) => <ControlledSwitch {...props} {...control} ref={onElement} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledTagPicker",
+    role: "combobox",
+    focus: "combobox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string[]> field={field}>
+        {(control) => <ControlledTagPicker {...props} {...control} ref={onElement} options={cities} />}
+      </Harness>
+    )
+  },
+  {
+    name: "ControlledTextarea",
+    role: "textbox",
+    focus: "textbox",
+    show: ({ field, onElement, ...props }: ShowProps) => (
+      <Harness<string> field={field}>
+        {(control) => <ControlledTextarea {...props} {...control} ref={onElement} />}
+      </Harness>
+    )
+  },
   {
     name: "ControlledCombobox",
     role: "combobox",
@@ -397,6 +485,207 @@ describe("ControlledDatePicker", () => {
   })
 })
 
+describe("a list that typing filters", () => {
+  const onOpenChange = vi.fn<() => void>()
+
+  const searchable = [
+    {
+      name: "ControlledCombobox",
+      element: (
+        <Harness<string>>
+          {(control) => <ControlledCombobox {...control} options={cities} onOpenChange={onOpenChange} />}
+        </Harness>
+      )
+    },
+    {
+      name: "ControlledTagPicker",
+      element: (
+        <Harness<string[]>>
+          {(control) => <ControlledTagPicker {...control} options={cities} onOpenChange={onOpenChange} />}
+        </Harness>
+      )
+    }
+  ]
+
+  it.each(searchable)("$name stays closed while nothing matches, and after focus leaves", async ({ element }) => {
+    render(element)
+    const input = screen.getByRole("combobox")
+
+    await userEvent.type(input, "l")
+    expect(screen.getByRole("listbox")).toBeTruthy()
+    expect(onOpenChange).toHaveBeenCalled()
+
+    await userEvent.type(input, "zz")
+    expect(screen.queryByRole("listbox")).toBeNull()
+    expect(input.getAttribute("aria-expanded")).toBe("false")
+
+    await userEvent.type(input, "{Backspace}{Backspace}")
+    expect(screen.getByRole("listbox")).toBeTruthy()
+
+    await userEvent.type(input, "zz")
+    await press("Reset")
+    expect(screen.queryByRole("listbox")).toBeNull()
+  })
+})
+
+describe("ControlledDropdown", () => {
+  const getButton = () => screen.getByRole("combobox")
+
+  it("shows the chosen option's text, and follows the value when a form resets", async () => {
+    render(
+      <Harness start="berlin">
+        {(control) => <ControlledDropdown {...control} options={cities} placeholder="Choose one" />}
+      </Harness>
+    )
+
+    await userEvent.click(getButton())
+    await userEvent.click(screen.getByRole("option", { name: "Lisbon" }))
+    expect(saved()).toBe('"lisbon"')
+    expect(getButton().textContent).toBe("Lisbon")
+
+    await press("Empty")
+    expect(getButton().textContent).toBe("Choose one")
+
+    await press("Reset")
+    expect(getButton().textContent).toBe("Berlin")
+  })
+
+  it("empties the value when it's cleared, and doesn't let a disabled option be chosen", async () => {
+    render(
+      <Harness start="berlin">{(control) => <ControlledDropdown {...control} options={cities} clearable />}</Harness>
+    )
+
+    await userEvent.click(getButton())
+    await userEvent.click(screen.getByRole("option", { name: "London" }))
+    expect(saved()).toBe('"berlin"')
+
+    await userEvent.click(screen.getByRole("button", { name: /Clear/ }))
+    expect(saved()).toBe("null")
+  })
+})
+
+describe("ControlledSpinButton", () => {
+  const getInput = () => screen.getByRole<HTMLInputElement>("spinbutton")
+
+  it("saves a typed number before it reports a blur", async () => {
+    const calls: string[] = []
+
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <ControlledSpinButton
+          value={null}
+          onChange={(value) => void calls.push(`changed to ${value}`)}
+          onBlur={() => void calls.push("left")}
+        />
+      </FluentProvider>
+    )
+
+    await userEvent.type(getInput(), "12")
+    await userEvent.tab()
+
+    expect(calls).toEqual(["changed to 12", "left"])
+  })
+
+  it("empties the value for text that isn't a number, and once it's cleared", async () => {
+    render(<Harness start={3}>{(control) => <ControlledSpinButton {...control} />}</Harness>)
+
+    for (const text of ["many", " "]) {
+      await userEvent.clear(getInput())
+      await userEvent.type(getInput(), `${text}{Tab}`)
+      expect(saved()).toBe("null")
+      expect(getInput().value).toBe("")
+
+      await press("Reset")
+      expect(getInput().value).toBe("3")
+    }
+  })
+
+  it("counts from its buttons, without reporting a blur between them", async () => {
+    const onBlur = vi.fn<() => void>()
+    render(<Harness start={3}>{(control) => <ControlledSpinButton {...control} onBlur={onBlur} />}</Harness>)
+
+    await userEvent.click(getInput())
+    await userEvent.click(screen.getByRole("button", { name: "Increment value" }))
+    await userEvent.click(screen.getByRole("button", { name: "Decrement value" }))
+    await userEvent.click(screen.getByRole("button", { name: "Decrement value" }))
+
+    expect(saved()).toBe("2")
+    expect(onBlur).not.toHaveBeenCalled()
+  })
+})
+
+describe("ControlledTagPicker", () => {
+  const getInput = () => screen.getByRole<HTMLInputElement>("combobox")
+  const getOptions = () => screen.queryAllByRole("option").map((option) => option.textContent)
+
+  it("adds the option someone finds by typing, and stops offering it", async () => {
+    render(
+      <Harness<string[]>>{(control) => <ControlledTagPicker {...control} options={cities} name="places" />}</Harness>
+    )
+    expect(getInput().name).toBe("places")
+
+    await userEvent.type(getInput(), "LIS")
+    expect(getOptions()).toEqual(["Lisbon"])
+
+    await userEvent.click(screen.getByRole("option", { name: "Lisbon" }))
+    expect(saved()).toBe('["lisbon"]')
+    expect(getInput().value).toBe("")
+
+    // Its tag is also an option to a screen reader, so one is left.
+    await userEvent.type(getInput(), "l")
+    expect(getOptions()).toEqual(expect.arrayContaining(["Berlin", "London"]))
+    expect(screen.getAllByRole("option", { name: "Lisbon" })).toHaveLength(1)
+  })
+
+  it("removes a tag without reporting a blur, and shows a value that isn't an option", async () => {
+    const onBlur = vi.fn<() => void>()
+
+    render(
+      <Harness start={["berlin", "paris"]}>
+        {(control) => <ControlledTagPicker {...control} options={cities} onBlur={onBlur} />}
+      </Harness>
+    )
+    expect(screen.getByText("paris")).toBeTruthy()
+
+    await userEvent.click(getInput())
+    await userEvent.click(screen.getByText("Berlin"))
+
+    expect(saved()).toBe('["paris"]')
+    expect(onBlur).not.toHaveBeenCalled()
+  })
+
+  it("names its list of tags as it names the text box", () => {
+    render(
+      <>
+        <Harness start={["berlin"]}>
+          {(control) => (
+            <Field label="Cities">
+              <ControlledTagPicker {...control} options={cities} />
+            </Field>
+          )}
+        </Harness>
+        <Harness start={["berlin"]}>
+          {(control) => <ControlledTagPicker {...control} options={cities} aria-label="Offices" />}
+        </Harness>
+      </>
+    )
+
+    for (const name of ["Cities", "Offices"]) {
+      expect(screen.getByRole("combobox", { name })).toBeTruthy()
+      expect(screen.getByRole("listbox", { name })).toBeTruthy()
+    }
+  })
+
+  it("drops what's being typed when focus leaves", async () => {
+    render(<Harness<string[]>>{(control) => <ControlledTagPicker {...control} options={cities} />}</Harness>)
+
+    await userEvent.type(getInput(), "ber")
+    await press("Reset")
+
+    expect(getInput().value).toBe("")
+  })
+})
+
 describe("ControlledRadioGroup", () => {
   const getRadio = (name: string) => screen.getByRole<HTMLInputElement>("radio", { name })
 
@@ -428,6 +717,26 @@ describe("ControlledRadioGroup", () => {
     expect(getRadio("Team").checked).toBe(false)
   })
 
+  it("shows a radio button for each option, and disables them one by one or together", () => {
+    const options = [
+      { value: "personal", label: "Personal" },
+      { value: "team", label: "Team", disabled: true }
+    ]
+
+    const group = (disabled: boolean) => (
+      <Harness<string>>
+        {(control) => <ControlledRadioGroup {...control} options={options} disabled={disabled} />}
+      </Harness>
+    )
+
+    const { rerender } = render(group(false))
+    expect(getRadio("Personal").disabled).toBe(false)
+    expect(getRadio("Team").disabled).toBe(true)
+
+    rerender(group(true))
+    expect(getRadio("Personal").disabled).toBe(true)
+  })
+
   it("focuses the chosen radio button, or the first that isn't disabled", async () => {
     const elements = show()
 
@@ -438,6 +747,35 @@ describe("ControlledRadioGroup", () => {
     getRadio("Team").blur()
     elements.at(-1)?.focus()
     expect(document.activeElement).toBe(getRadio("Team"))
+  })
+})
+
+describe("the simple controls", () => {
+  it("give the value itself, and show nothing chosen while there's no value", async () => {
+    const onChange = vi.fn<(value: boolean | number | string) => void>()
+
+    render(
+      <FluentProvider theme={webLightTheme}>
+        <ControlledInput value={null} onChange={onChange} aria-label="Name" />
+        <ControlledTextarea value={undefined} onChange={onChange} aria-label="About" />
+        <ControlledCheckbox value={null} onChange={onChange} label="Terms" />
+        <ControlledSwitch value={undefined} onChange={onChange} label="Alerts" />
+        <ControlledSlider value={null} onChange={onChange} aria-label="Volume" min={10} />
+      </FluentProvider>
+    )
+
+    expect(screen.getByRole<HTMLInputElement>("textbox", { name: "Name" }).value).toBe("")
+    expect(screen.getByRole<HTMLInputElement>("checkbox").checked).toBe(false)
+    expect(screen.getByRole<HTMLInputElement>("switch").checked).toBe(false)
+    expect(screen.getByRole<HTMLInputElement>("slider").value).toBe("10")
+
+    await userEvent.type(screen.getByRole("textbox", { name: "Name" }), "A")
+    await userEvent.type(screen.getByRole("textbox", { name: "About" }), "B")
+    await userEvent.click(screen.getByRole("checkbox"))
+    await userEvent.click(screen.getByRole("switch"))
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "65" } })
+
+    expect(onChange.mock.calls).toEqual([["A"], ["B"], [true], [true], [65]])
   })
 })
 
