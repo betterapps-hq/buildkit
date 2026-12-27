@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Publish from CI with provenance",
-  "packageName": "@buildkitgg/fluentui-form-controls",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}

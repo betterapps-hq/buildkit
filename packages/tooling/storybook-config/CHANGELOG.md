@@ -1,8 +1,17 @@
 # Change Log - @buildkitgg/storybook-config
 
-<!-- This log was last generated on Mon, 09 Nov 2026 01:42:21 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 27 Dec 2026 03:17:04 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.2.1
+
+Sun, 27 Dec 2026 03:17:04 GMT
+
+### Patches
+
+- Accessibility checks now run on every story, in Storybook and in story tests. Before, the panel appeared but nothing
+  was checked (ajcraswell@gmail.com)
 
 ## 0.2.0
 

@@ -2,6 +2,21 @@
   "name": "@buildkitgg/storybook-config",
   "entries": [
     {
+      "date": "Sun, 27 Dec 2026 03:17:04 GMT",
+      "version": "0.2.1",
+      "tag": "@buildkitgg/storybook-config_v0.2.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/storybook-config",
+            "commit": "18dac5a72cea8d1256a4ee2750056fdddb440a6c",
+            "comment": "Accessibility checks now run on every story, in Storybook and in story tests. Before, the panel appeared but nothing was checked"
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 09 Nov 2026 01:42:21 GMT",
       "version": "0.2.0",
       "tag": "@buildkitgg/storybook-config_v0.2.0",

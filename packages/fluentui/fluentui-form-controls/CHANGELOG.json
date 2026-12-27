@@ -1,0 +1,20 @@
+{
+  "name": "@buildkitgg/fluentui-form-controls",
+  "entries": [
+    {
+      "date": "Sun, 27 Dec 2026 03:17:04 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/fluentui-form-controls_v0.1.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/fluentui-form-controls",
+            "commit": "a3a695ffe31697a3065d157be727accd45995ec6",
+            "comment": "Publish from CI with provenance"
+          }
+        ]
+      }
+    }
+  ]
+}
