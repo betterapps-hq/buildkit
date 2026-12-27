@@ -1,8 +1,12 @@
+import addonA11y from "@storybook/addon-a11y"
 import { definePreview as defineStorybookPreview } from "@storybook/react-vite"
 import { deepMerge } from "./utils/merge.js"
 
-/** Preview annotations accepted by consumers (Storybook injects `addons`). */
-type PreviewOverrides = Partial<Omit<Parameters<typeof defineStorybookPreview<[]>>[0], "addons">>
+// Storybook runs only the addons a preview names. Without this one, `main` still adds its panel but no story is checked.
+const addons = [addonA11y()]
+
+/** Preview annotations accepted by consumers. The base sets `addons`. */
+type PreviewOverrides = Partial<Omit<Parameters<typeof defineStorybookPreview<typeof addons>>[0], "addons">>
 
 /** Shared Storybook base preview annotations for the monorepo. */
 export const basePreview: PreviewOverrides = {
@@ -29,7 +33,7 @@ export const basePreview: PreviewOverrides = {
  * ```
  */
 export function definePreview(overrides: PreviewOverrides = {}) {
-  return defineStorybookPreview({ addons: [], ...deepMerge(basePreview, overrides) })
+  return defineStorybookPreview({ addons, ...deepMerge(basePreview, overrides) })
 }
 
 export default definePreview()

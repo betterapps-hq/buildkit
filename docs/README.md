@@ -13,6 +13,7 @@
 - [Modal architecture and lifecycle](modals.md), [typed modal forms](modal-forms.md) and
   [modal slots and updates](modal-updates.md)
 - [Inline alerts and native toasts](alerts.md)
+- [Forms with Fluent UI](forms.md), using React Hook Form or TanStack Form
 - [Route tabs and panels](routing.md): the shared behavior and the React Router and TanStack Router integrations
 
 Package READMEs: preferences ([core](../packages/core/preferences-core/README.md),
