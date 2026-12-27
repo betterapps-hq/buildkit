@@ -1,6 +1,6 @@
 import { Field, FluentProvider, Radio, webLightTheme, type FieldProps } from "@fluentui/react-components"
 import { useForm as useTanstackForm } from "@tanstack/react-form"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState, type ReactElement } from "react"
 import { Controller, useForm } from "react-hook-form"
@@ -50,6 +50,9 @@ function Harness<TValue>({ start, field, children }: HarnessProps<TValue>) {
 
 const saved = () => screen.getByRole("status").textContent
 const press = (name: string) => userEvent.click(screen.getByRole("button", { name }))
+
+/** Changes the value from outside while focus stays in the control, as a shortcut or a server response would. */
+const pressWithoutFocus = (name: string) => fireEvent.click(screen.getByRole("button", { name }))
 
 type ShowProps = {
   field?: Omit<FieldProps, "children">
@@ -231,6 +234,21 @@ describe("ControlledCombobox", () => {
     expect(getInput().value).toBe("")
   })
 
+  it("drops what's being typed when the form sets a different value", async () => {
+    const user = userEvent.setup()
+    show("lisbon")
+
+    await user.clear(getInput())
+    await user.type(getInput(), "ber")
+    pressWithoutFocus("Reset")
+
+    expect(document.activeElement).toBe(getInput())
+    expect(getInput().value).toBe("Lisbon")
+
+    await user.click(getInput())
+    expect(screen.getAllByRole("option")).toHaveLength(cities.length)
+  })
+
   it("doesn't let a disabled option be chosen", async () => {
     const user = userEvent.setup()
     show("berlin")
@@ -346,6 +364,30 @@ describe("ControlledTimePicker", () => {
     expect(getInput().value).toBe("soon")
     expect(saved()).toBe("null")
     expect(onTimeChange.mock.lastCall?.[1]).toMatchObject({ errorType: "invalid-input" })
+  })
+
+  it("drops what's being typed when the form sets a different time", async () => {
+    const user = userEvent.setup()
+    show()
+
+    await user.clear(getInput())
+    await user.type(getInput(), "10")
+    pressWithoutFocus("Reset")
+
+    expect(document.activeElement).toBe(getInput())
+    expect(getInput().value).toBe("09:00")
+  })
+
+  it("replaces freeform text that isn't a time when the form sets one", async () => {
+    const user = userEvent.setup()
+    render(<Harness start={nine}>{(control) => <ControlledTimePicker {...times} {...control} freeform />}</Harness>)
+
+    await user.clear(getInput())
+    await user.type(getInput(), "soon{Enter}")
+    expect(getInput().value).toBe("soon")
+
+    await press("Reset")
+    expect(getInput().value).toBe("09:00")
   })
 })
 

@@ -117,8 +117,9 @@ export function ShiftForm({ onSave }: { onSave: (shift: Shift) => void }) {
 ## Behavior
 
 - `ControlledCombobox` drops text that isn't an option when focus leaves.
-- With `freeform`, `ControlledTimePicker` keeps text that isn't a time so it can be corrected, even after the form
-  resets. `onTimeChange` tells you why Fluent refused it.
+- Both text controls drop what's being typed when the form sets a different value, so a reset shows straight away.
+- With `freeform`, `ControlledTimePicker` keeps text that isn't a time so it can be corrected, and its value is `null`.
+  `onTimeChange` tells you why Fluent refused it. Resetting to `null` doesn't change that value, so the text stays.
 - Fluent's time picker is a separate package. If its list opens without your theme, your lockfile holds two versions of
   Fluent's shared packages. Update the Fluent packages together to fix it.
 

@@ -1,6 +1,7 @@
 import { Combobox, Option } from "@fluentui/react-components"
-import { useState, type ComponentProps } from "react"
+import type { ComponentProps } from "react"
 import type { ControlledValue } from "./types.js"
+import { useTypedText } from "./useTypedText.js"
 
 /** A choice in the list, named as on Fluent's `Option`. */
 export type ComboboxOption = { value: string; text: string; disabled?: boolean }
@@ -24,8 +25,8 @@ export type ControlledComboboxProps = Omit<
  * after a form resets.
  */
 export function ControlledCombobox({ value, onChange, options, onBlur, ...props }: ControlledComboboxProps) {
-  const [typedText, setTypedText] = useState<string>()
   const selected = options.find((option) => option.value === value)
+  const { typedText, setTypedText, setKnownValue } = useTypedText(selected?.value ?? null)
   const query = typedText?.trim().toLowerCase() ?? ""
   const matches = options.filter((option) => option.text.toLowerCase().includes(query))
 
@@ -40,7 +41,9 @@ export function ControlledCombobox({ value, onChange, options, onBlur, ...props 
       }}
       onChange={(event) => setTypedText(event.target.value)}
       onOptionSelect={(event, data) => {
-        onChange(data.optionValue ?? null)
+        const chosen = data.optionValue ?? null
+        setKnownValue(chosen)
+        onChange(chosen)
 
         // Fluent also reports typing over the chosen option, as a change that clears it. Keep what was typed.
         if (event.type !== "change") {
