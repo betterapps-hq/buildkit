@@ -2,6 +2,33 @@
   "name": "@buildkitgg/shadcn-modals-manager",
   "entries": [
     {
+      "date": "Sun, 27 Dec 2026 08:40:17 GMT",
+      "version": "3.0.0",
+      "tag": "@buildkitgg/shadcn-modals-manager_v3.0.0",
+      "comments": {
+        "major": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/shadcn-modals-manager",
+            "commit": "36bfbe69b3a6a9943da0b52d3f1036b3332a2639",
+            "comment": "Closing a confirmation opened from a menu item returns focus to the menu's button instead of losing it, with Base UI and Radix. Focus that the answer has already moved stays where it is. Breaking for custom Base UI dialogs: DialogContent always receives finalFocus={false}, not a function"
+          },
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/shadcn-modals-manager",
+            "comment": "Bump @buildkitgg/react-modals to v2.0.0",
+            "commit": "not available"
+          },
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/shadcn-modals-manager",
+            "comment": "Bump @buildkitgg/fluentui-modals-manager to v2.0.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 17 Nov 2026 00:45:49 GMT",
       "version": "2.0.0",
       "tag": "@buildkitgg/shadcn-modals-manager_v2.0.0",

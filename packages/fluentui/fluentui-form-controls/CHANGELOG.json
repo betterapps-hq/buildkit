@@ -2,6 +2,21 @@
   "name": "@buildkitgg/fluentui-form-controls",
   "entries": [
     {
+      "date": "Sun, 27 Dec 2026 08:40:17 GMT",
+      "version": "0.3.0",
+      "tag": "@buildkitgg/fluentui-form-controls_v0.3.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/fluentui-form-controls",
+            "commit": "281286b5c7d26d48ebc5b1ca0ef4a3b59bb12622",
+            "comment": "Add ControlledCheckbox, ControlledDropdown, ControlledInput, ControlledSlider, ControlledSpinButton, ControlledSwitch, ControlledTagPicker, and ControlledTextarea, and ControlledField to show any control in Fluent's Field. ControlledRadioGroup also takes options. ControlledCombobox no longer opens an empty box when nothing matches what's typed."
+          }
+        ]
+      }
+    },
+    {
       "date": "Sun, 27 Dec 2026 05:34:08 GMT",
       "version": "0.2.0",
       "tag": "@buildkitgg/fluentui-form-controls_v0.2.0",

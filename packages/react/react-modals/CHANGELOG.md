@@ -1,8 +1,19 @@
 # Change Log - @buildkitgg/react-modals
 
-<!-- This log was last generated on Tue, 03 Nov 2026 11:33:32 GMT and should not be manually modified. -->
+<!-- This log was last generated on Sun, 27 Dec 2026 08:40:17 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 2.0.0
+
+Sun, 27 Dec 2026 08:40:17 GMT
+
+### Major changes
+
+- ModalRenderer now returns focus after a modal closes, for every adapter. Focus goes to the latest place that still
+  takes it, so a confirmation opened from a menu item returns to the menu's button. Focus that has already moved stays
+  where it is. Breaking for custom adapters: view.returnFocus is gone, so remove any code that returned focus with it
+  (ajcraswell@gmail.com)
 
 ## 1.0.1
 
