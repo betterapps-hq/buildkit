@@ -1,157 +1,140 @@
 import type { StoryContext } from "@storybook/react-vite"
 import { expect, waitFor, within } from "storybook/test"
-import {
-  describeValue,
-  fieldHints,
-  fieldLabels,
-  filledValues,
-  requiredMessages,
-  type ExampleFieldName,
-  type ExampleValues
-} from "./exampleFields.js"
-import { appMessage, refusedMessage } from "./FormExample.js"
+import { refusedMessage, settingLabels, type FormSettingName } from "./formSettings.js"
 
-type FieldActions = Pick<StoryContext, "canvas" | "canvasElement" | "userEvent"> & { control: HTMLElement }
+export type FieldActions = Pick<StoryContext, "canvas" | "canvasElement" | "userEvent"> & {
+  /** The part of the control that takes focus. */
+  control: HTMLElement
+}
 
-type FieldCheck = {
+/** What to do with one control, and what its form should hold afterwards, as text. */
+export type FieldCheck = {
   role: string
-  /** What the control shows for its starting value, if that's text. */
-  startingText?: string
+  label: string
+  /** The control's accessible name, if that's more than its label. */
+  name?: RegExp
+  hint: string
+  requiredMessage: string
+  /** False for a role that has no required state, such as a button. */
+  isRequiredAnnounced?: boolean
+  filled: string
+  /** Checks that the control shows its starting value. */
+  expectFilled: (actions: FieldActions) => Promise<void>
+  /** What opens when the control is clicked, if its choices are in a popup. */
+  popupRole?: "dialog" | "listbox"
   /** Makes a change that leaves the field with a value, starting from an empty one. */
   edit: (actions: FieldActions) => Promise<void>
-  edited: ExampleValues[ExampleFieldName]
-  /** Empties a filled field. Radio buttons and ratings can't be emptied. */
+  edited: string
+  /** Empties a filled field. Some controls, such as radio buttons, can't be emptied. */
   clear?: (actions: FieldActions) => Promise<void>
-  cleared?: ExampleValues[ExampleFieldName]
+  cleared?: string
 }
 
-/** Lists open outside the story's own element. */
-const inPage = ({ canvasElement }: FieldActions) => within(canvasElement.ownerDocument.body)
+const requiredSelector = "[required], [aria-required='true']"
 
-function isBeside(popup: HTMLElement, control: HTMLElement): boolean {
-  const popupBox = popup.getBoundingClientRect()
-  const controlBox = control.getBoundingClientRect()
-  const gap = Math.max(popupBox.top - controlBox.bottom, controlBox.top - popupBox.bottom)
+const disabledSelector = ":disabled, [aria-disabled='true']"
 
-  return gap < 20 && popupBox.left < controlBox.right && popupBox.right > controlBox.left
-}
+const chosenSelector = ":checked, [aria-checked='true'], [aria-pressed='true']"
 
-const clearText = async ({ control, userEvent }: FieldActions) => {
+/** Lists and calendars open outside the story's own element. */
+export const inPage = ({ canvasElement }: Pick<FieldActions, "canvasElement">) =>
+  within(canvasElement.ownerDocument.body)
+
+export const clearText = async ({ control, userEvent }: FieldActions) => {
   await userEvent.clear(control)
 }
 
-async function chooseOption(actions: FieldActions, name: string) {
-  const option = await inPage(actions).findByRole("option", { name })
+export const typeText =
+  (text: string) =>
+  async ({ control, userEvent }: FieldActions) => {
+    await userEvent.type(control, text)
+  }
 
-  // The list opens beside its control, in the control's theme.
-  const list = inPage(actions).getByRole("listbox")
-  await waitFor(() => expect(isBeside(list, actions.control)).toBe(true))
-  await expect(getComputedStyle(list).getPropertyValue("--colorBrandBackground")).not.toBe("")
-  await actions.userEvent.click(option)
+export const clickInside =
+  (role: "button" | "radio", name: string) =>
+  async ({ canvas, userEvent }: FieldActions) => {
+    await userEvent.click(canvas.getByRole(role, { name }))
+  }
+
+type CheckFieldOptions = {
+  canDisableForm: boolean
+  /** The app's own message, for a field that can show one in place of an error. */
+  appMessage?: string
 }
 
-const chooseRadio =
-  (name: string) =>
-  async ({ canvas, userEvent }: FieldActions) => {
-    await userEvent.click(canvas.getByRole("radio", { name }))
-  }
-
-const fieldChecks = {
-  combobox: {
-    role: "combobox",
-    startingText: "London",
-    edit: async (actions) => {
-      await actions.userEvent.type(actions.control, "lis")
-      await chooseOption(actions, "Lisbon")
-    },
-    edited: "lisbon",
-    clear: clearText,
-    cleared: null
-  },
-  radioGroup: { role: "radiogroup", edit: chooseRadio("Personal"), edited: "personal" },
-  rating: { role: "radiogroup", edit: chooseRadio("5"), edited: 5 },
-  timePicker: {
-    role: "combobox",
-    startingText: "09:00",
-    edit: async (actions) => {
-      await actions.userEvent.click(actions.control)
-      await chooseOption(actions, "10:30")
-    },
-    edited: new Date(2026, 0, 15, 10, 30),
-    clear: clearText,
-    cleared: null
-  }
-} satisfies { [TName in ExampleFieldName]: FieldCheck }
-
-const isRequired = "[required], [aria-required='true']"
-
-type CheckFieldOptions = { name: ExampleFieldName; canDisableForm: boolean }
-
 /** Takes one field through everything a form can ask of it. */
-export function checkField({ name, canDisableForm }: CheckFieldOptions) {
+export function checkField(check: FieldCheck, { canDisableForm, appMessage }: CheckFieldOptions) {
   return async ({ canvas, canvasElement, step, userEvent }: StoryContext) => {
-    const { role, startingText, edit, edited, clear, cleared }: FieldCheck = fieldChecks[name]
-    const requiredMessage = requiredMessages[name]
+    const { role, label, name = label, hint, requiredMessage, isRequiredAnnounced = true, popupRole } = check
 
-    // The whole control, which Field names and describes. For radio buttons and ratings that's the group.
-    const getLabelled = () => canvas.getByRole(role, { name: fieldLabels[name] })
+    // The whole control, which the field names and describes. For radio buttons that's the group.
+    const getLabelled = () => canvas.getByRole(role, { name })
 
     const getControl = () => {
       const labelled = getLabelled()
-      const radios = within(labelled).queryAllByRole<HTMLInputElement>("radio")
 
-      return radios.find((radio) => radio.checked) ?? radios[0] ?? labelled
+      if (!labelled.matches("[role='radiogroup'], [role='group']")) {
+        return labelled
+      }
+
+      const items = within(labelled).queryAllByRole(role === "group" ? "button" : "radio")
+
+      return items.find((item) => item.matches(chosenSelector)) ?? items[0] ?? labelled
     }
 
     const actions = () => ({ canvas, canvasElement, userEvent, control: getControl() })
     const press = (button: string) => userEvent.click(canvas.getByRole("button", { name: button }))
-    const toggle = (setting: string) => userEvent.click(canvas.getByRole("switch", { name: setting }))
 
-    const expectStartingText = async () => {
-      if (startingText) {
-        await expect(getControl()).toHaveValue(startingText)
+    const toggle = (setting: FormSettingName) =>
+      userEvent.click(canvas.getByRole("switch", { name: settingLabels[setting] }))
+
+    const toggleMessages = async () => {
+      await toggle("hasHint")
+
+      if (appMessage) {
+        await toggle("hasAppMessage")
       }
     }
+
+    const expectDescription = (...messages: (string | undefined)[]) =>
+      waitFor(() => expect(getLabelled()).toHaveAccessibleDescription(messages.filter(Boolean).join(" ")))
 
     const expectSaved = (text: string) => waitFor(() => expect(canvas.getByRole("status")).toHaveTextContent(text))
 
     await step("Shows its label, and marks and announces that it's required", async () => {
-      const label = canvas.getByText(fieldLabels[name], { selector: "label, label *" }).closest("label")
-      await expect(label).toHaveTextContent(`${fieldLabels[name]}*`)
-      await expect(getLabelled().matches(isRequired)).toBe(true)
-      await toggle("Require a value")
-      await expect(label).not.toHaveTextContent("*")
-      await expect(getLabelled().matches(isRequired)).toBe(false)
-      await toggle("Require a value")
+      const labelElement = canvas.getByText(label, { selector: "label, label *" }).closest("label")
+      await expect(labelElement).toHaveTextContent(/\*$/)
+      await expect(getLabelled().matches(requiredSelector)).toBe(isRequiredAnnounced)
+      await toggle("isRequired")
+      await expect(labelElement).not.toHaveTextContent("*")
+      await expect(getLabelled().matches(requiredSelector)).toBe(false)
+      await toggle("isRequired")
     })
 
-    await step("Shows a hint and the app's own message below, until there's an error", async () => {
-      await toggle("Show a hint")
-      await toggle("Show a success message")
-      await expect(canvas.getByText(appMessage)).toBeVisible()
-      await expect(getLabelled()).toHaveAccessibleDescription(`${appMessage} ${fieldHints[name]}`)
+    await step("Shows its messages below, and describes the control with them", async () => {
+      await toggleMessages()
+      await expect(canvas.getByText(hint)).toBeVisible()
+      await expectDescription(appMessage, hint)
 
-      await toggle("Start with a value")
+      await toggle("hasStartingValue")
       await press("Save")
-      await waitFor(() => expect(getLabelled()).toHaveAccessibleDescription(`${requiredMessage} ${fieldHints[name]}`))
+      await expectDescription(requiredMessage, hint)
       await expect(getLabelled()).toBeInvalid()
-      await expect(canvas.queryByText(appMessage)).not.toBeInTheDocument()
 
       await press("Reset")
-      await waitFor(() => expect(getLabelled()).toHaveAccessibleDescription(`${appMessage} ${fieldHints[name]}`))
-      await toggle("Show a hint")
-      await toggle("Show a success message")
-      await toggle("Start with a value")
+      await expectDescription(appMessage, hint)
+      await toggleMessages()
+      await toggle("hasStartingValue")
     })
 
     await step("Shows and saves its starting value", async () => {
-      await expectStartingText()
+      await check.expectFilled(actions())
       await press("Save")
-      await expectSaved(describeValue(filledValues[name]))
+      await expectSaved(check.filled)
     })
 
     await step("Shows an error and takes focus when saved empty", async () => {
-      await toggle("Start with a value")
+      await toggle("hasStartingValue")
       await press("Save")
       await expect(await canvas.findByText(requiredMessage)).toBeVisible()
       await waitFor(() => expect(getControl()).toHaveFocus())
@@ -165,63 +148,82 @@ export function checkField({ name, canDisableForm }: CheckFieldOptions) {
       await waitFor(() => expect(canvas.queryByText(requiredMessage)).not.toBeInTheDocument())
     })
 
+    if (popupRole) {
+      await step("Doesn't show an error while someone is choosing", async () => {
+        await userEvent.click(getControl())
+        await waitFor(() => expect(inPage({ canvasElement }).getByRole(popupRole)).toBeVisible())
+        await userEvent.keyboard("{ArrowDown}")
+        await expect(canvas.queryByText(requiredMessage)).not.toBeInTheDocument()
+        await userEvent.keyboard("{Escape}")
+        await waitFor(() => expect(inPage({ canvasElement }).queryByRole(popupRole)).not.toBeInTheDocument())
+        await waitFor(() => expect(getControl()).toHaveFocus())
+        await press("Reset")
+      })
+    }
+
     await step("Shows the error on leaving, and clears it while editing", async () => {
       getControl().focus()
       await userEvent.click(canvas.getByText("Saved value"))
       await expect(await canvas.findByText(requiredMessage)).toBeVisible()
-      await edit(actions())
+      await check.edit(actions())
       await waitFor(() => expect(canvas.queryByText(requiredMessage)).not.toBeInTheDocument())
+
+      if (popupRole) {
+        await waitFor(() => expect(getControl()).toHaveFocus())
+      }
     })
 
     await step("Saves an edit", async () => {
       await press("Save")
-      await expectSaved(describeValue(edited))
+      await expectSaved(check.edited)
     })
 
-    await toggle("Start with a value")
+    await toggle("hasStartingValue")
 
-    if (clear && cleared !== undefined) {
+    if (check.clear && check.cleared !== undefined) {
+      const { clear, cleared } = check
+
       await step("Saves an empty value when it's optional", async () => {
-        await toggle("Require a value")
+        await toggle("isRequired")
         await clear(actions())
         await press("Save")
-        await expectSaved(describeValue(cleared))
-        await toggle("Require a value")
+        await expectSaved(cleared)
+        await toggle("isRequired")
       })
     }
 
     await step("Goes back to its starting value on reset", async () => {
       await press("Reset")
-      await expectStartingText()
+      await check.expectFilled(actions())
       await press("Save")
-      await expectSaved(describeValue(filledValues[name]))
+      await expectSaved(check.filled)
     })
 
     await step("Shows a server's error and takes focus, until edited", async () => {
-      await toggle("Make the server refuse saves")
+      await toggle("isSaveRefused")
       await press("Save")
       await expect(await canvas.findByText(refusedMessage)).toBeVisible()
       await waitFor(() => expect(getControl()).toHaveFocus())
-      await (clear ?? edit)(actions())
+      await (check.clear ?? check.edit)(actions())
       await waitFor(() => expect(canvas.queryByText(refusedMessage)).not.toBeInTheDocument())
-      await toggle("Make the server refuse saves")
+      await toggle("isSaveRefused")
       await press("Reset")
     })
 
     await step("Keeps its value while disabled", async () => {
-      await toggle("Disable the field")
-      await expect(getControl()).toBeDisabled()
+      await toggle("isFieldDisabled")
+      await expect(getControl().matches(disabledSelector)).toBe(true)
       await press("Save")
-      await expectSaved(describeValue(filledValues[name]))
-      await toggle("Disable the field")
-      await expect(getControl()).toBeEnabled()
+      await expectSaved(check.filled)
+      await toggle("isFieldDisabled")
+      await expect(getControl().matches(disabledSelector)).toBe(false)
     })
 
     if (canDisableForm) {
       await step("Is disabled with the whole form", async () => {
-        await toggle("Disable the whole form")
-        await expect(getControl()).toBeDisabled()
-        await toggle("Disable the whole form")
+        await toggle("isFormDisabled")
+        await expect(getControl().matches(disabledSelector)).toBe(true)
+        await toggle("isFormDisabled")
       })
     }
   }

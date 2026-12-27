@@ -1,0 +1,73 @@
+{
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "name": "@buildkitgg/shadcn-form-controls",
+  "private": true,
+  "description": "An accessible form field for shadcn, and the shadcn controls that need changes to work in a form.",
+  "license": "MIT",
+  "peerDependencies": {
+    "@buildkitgg/shadcn": "*",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist/**/*.js",
+    "dist/**/*.d.ts",
+    "README.md",
+    "docs/*.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test:coverage": "vp test run --coverage",
+    "prepack": "pnpm build",
+    "test": "vp test run",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "version": "0.0.0",
+  "type": "module",
+  "devDependencies": {
+    "@buildkitgg/shadcn": "link:../../../apps/behavior-storybook/node_modules/.buildkit/shadcn",
+    "@buildkitgg/typescript-config": "workspace:*",
+    "@tanstack/react-form": "^1.33.6",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.8",
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitest/coverage-v8": "catalog:",
+    "happy-dom": "^21.0.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:"
+  },
+  "types": "./dist/index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/betterapps-hq/buildkit.git",
+    "directory": "packages/shadcn/shadcn-form-controls"
+  },
+  "homepage": "https://github.com/betterapps-hq/buildkit/tree/main/packages/shadcn/shadcn-form-controls#readme",
+  "bugs": {
+    "url": "https://github.com/betterapps-hq/buildkit/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "keywords": [
+    "react",
+    "shadcn",
+    "forms",
+    "typescript",
+    "buildkit"
+  ]
+}

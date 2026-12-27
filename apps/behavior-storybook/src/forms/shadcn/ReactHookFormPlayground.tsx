@@ -1,44 +1,42 @@
 import { useEffect, useState } from "react"
-import { fieldHints, type StartingValues } from "./exampleFields.js"
+import { useForm } from "react-hook-form"
+import { fieldText, type StartingValues } from "./exampleFields.js"
 import { PlaygroundForm, type PlaygroundOptions } from "./PlaygroundForm.js"
-import { TanstackFormField } from "./TanstackFormField.js"
-import { useTanstackExampleForm } from "./useTanstackExampleForm.js"
+import { ReactHookFormField } from "./ReactHookFormField.js"
 
-/** Every control in one TanStack Form form. */
-export function TanstackFormPlayground({
+/** Every control in one React Hook Form form. */
+export function ReactHookFormPlayground({
   title,
   startingValues,
   isDisabled,
   isChecked,
-  appMessage,
   isRequired,
   hasHints
 }: PlaygroundOptions) {
   const [saved, setSaved] = useState<StartingValues>()
-  const form = useTanstackExampleForm({ startingValues, onSave: setSaved })
+  const form = useForm<StartingValues>({ defaultValues: startingValues, mode: "onTouched" })
+  const { trigger } = form
 
   useEffect(() => {
     if (isChecked) {
-      void form.validateAllFields("blur")
+      void trigger()
     }
-  }, [form, isChecked])
+  }, [isChecked, trigger])
 
   return (
     <PlaygroundForm
-      id={form.formId}
       title={title}
       saved={saved}
       renderField={(name) => (
-        <TanstackFormField
+        <ReactHookFormField
           name={name}
           form={form}
           isRequired={isRequired}
           disabled={isDisabled}
-          hint={hasHints ? fieldHints[name] : undefined}
-          appMessage={appMessage}
+          hint={hasHints ? fieldText[name].hint : undefined}
         />
       )}
-      onSave={() => void form.handleSubmit()}
+      onSave={() => void form.handleSubmit((values) => setSaved(values))()}
       onReset={() => {
         form.reset()
         setSaved(undefined)
