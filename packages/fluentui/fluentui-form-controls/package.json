@@ -6,8 +6,7 @@
     }
   },
   "name": "@buildkitgg/fluentui-form-controls",
-  "private": true,
-  "description": "Fluent UI controls that work with React Hook Form and TanStack Form as they are.",
+  "description": "Fluent UI's Combobox, RadioGroup, Rating, and TimePicker, ready for React Hook Form and TanStack Form.",
   "license": "MIT",
   "peerDependencies": {
     "react": "^19.2.0",
@@ -30,7 +29,7 @@
     "test": "vp test run",
     "build": "tsc -p tsconfig.build.json"
   },
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "devDependencies": {
     "@buildkitgg/typescript-config": "workspace:*",
