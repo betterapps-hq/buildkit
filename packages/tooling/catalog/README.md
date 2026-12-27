@@ -48,9 +48,10 @@ is the exception: it's pinned exactly, because it carries the catalog that made 
 ## The `app` template
 
 The wizard asks for the mode (`ssr` or `spa`), then "Add a UI library?" and "Add localization?". Both default to no, and
-localization also asks for the locales. `ci` is always included. From the command line, `--ui shadcn` and `--i18n i18n`
-answer the questions with yes, and `--no-ui` and `--no-i18n` with no. `catalog --json` describes the template with its
-gallery tags (`react`, `tanstack-start`, `ssr`, `spa`) and links to this README and its source.
+localization also asks for the locales. The UI libraries are shadcn and Fluent UI. `ci` is always included. From the
+command line, `--ui shadcn` or `--ui fluentui`, and `--i18n i18n`, answer the questions with yes, and `--no-ui` and
+`--no-i18n` with no. `catalog --json` describes the template with its gallery tags (`react`, `tanstack-start`, `ssr`,
+`spa`) and links to this README and its source.
 
 Once the app is applied, `buildkit create` offers the setup steps: `pnpm install`, then `pnpm build`, which writes
 `src/routeTree.gen.ts` for the type check, then a git repository with a first commit. Apps pin pnpm in `packageManager`,
@@ -63,6 +64,8 @@ The add-ons:
   pushes to `main` and pull requests into it. Its steps are keyed by `id`, so other add-ons add their own.
 - `@buildkit/shadcn` sets up shadcn's components on Base UI, with Tailwind CSS, Lucide icons and TanStack Form fields.
   See [shadcn](#shadcn).
+- `@buildkit/fluentui` sets up Microsoft's Fluent UI v9, with its light theme and TanStack Form fields. See
+  [Fluent UI](#fluent-ui).
 - `@buildkit/i18n` writes Lingui 6 into `src/i18n/` as app code you own: request middleware on `ssr`, browser detection
   on `spa`, a router wrapper, localized URLs through the router's rewrite, `<html lang dir>`, and catalogs in
   `src/locales`. It adds `i18n:extract` and `i18n:check` scripts, and a translation check to CI.
@@ -91,3 +94,31 @@ pnpm exec shadcn-sync set --style vega
 
 The components use shadcn's light colors until `<html>` has the `dark` class.
 [`shadcn-theme`](../../shadcn/shadcn-theme/README.md) sets it from the device or each user's choice.
+
+### Fluent UI
+
+`@buildkit/fluentui` adds `@fluentui/react-components` and
+[`fluentui-tanstack-form`](../../fluentui/fluentui-tanstack-form/README.md) for forms, with the date and time pickers
+its fields use. It writes:
+
+- `src/fluentui/provider.tsx`, which gives every page Fluent's light theme. To use your own, change `theme` there. With
+  localization, it also follows the active locale's direction
+- `src/fluentui/renderer.tsx` and `src/fluentui/server.ts`, on `ssr` only. Request middleware puts the styles of the
+  components on each page in its `<head>`, so the page is styled before its scripts load
+- `src/styles/fluentui.css`, which keeps the browser's own colors light to match the theme, until `<html>` has the
+  `dark` class
+- `src/routes/example-form.tsx`, a sample form at `/example-form`. It's yours to change or delete
+
+For dark and system themes, use [`fluentui-theme`](../../fluentui/fluentui-theme/README.md) with its `element` binding,
+which sets that class to match.
+
+### Changing the UI library
+
+An app has one UI library. Adding the other asks before it replaces the first, or takes the answer as a flag:
+
+```sh
+pnpm buildkit add fluentui --replace shadcn
+```
+
+That swaps the packages and setup files. Your pages still import the old library, the sample form included, so update
+them before the next build.

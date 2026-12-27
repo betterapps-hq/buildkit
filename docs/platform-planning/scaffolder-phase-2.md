@@ -54,16 +54,16 @@ A Buildkit app inits, adds i18n, and upgrades.
 - No cloud: no Wrangler config, no bindings, and no cloud names in app code or `buildkit.jsonc`. A test checks every
   generated file.
 
-| Point                      | Kind   | Generated file | Wired into                       | Contributed by            |
-| -------------------------- | ------ | -------------- | -------------------------------- | ------------------------- |
-| `vite.plugins`             | list   | `config.ts`    | `vite.config.ts`                 | i18n and shadcn (`pre`)   |
-| `server.requestMiddleware` | chain  | `server.ts`    | `src/start.ts`, after CSRF       | i18n on `ssr`             |
-| `app.providers`            | nest   | `client.ts`    | `src/app/providers.tsx`          | nothing yet               |
-| `app.bootstrap`            | list   | `client.ts`    | `src/client.tsx`, before hydrate | i18n on `spa`             |
-| `router.wrappers`          | wrap   | `client.ts`    | `getRouter()`                    | i18n                      |
-| `router.rewrite`           | single | `client.ts`    | `createRouter({ rewrite })`      | i18n with `localizedUrls` |
-| `html.attributes`          | single | `client.ts`    | the root shell's `<html>`        | i18n                      |
-| `html.stylesheets`         | list   | `client.ts`    | the root shell's `<head>`        | shadcn                    |
+| Point                      | Kind   | Generated file | Wired into                       | Contributed by             |
+| -------------------------- | ------ | -------------- | -------------------------------- | -------------------------- |
+| `vite.plugins`             | list   | `config.ts`    | `vite.config.ts`                 | i18n and shadcn (`pre`)    |
+| `server.requestMiddleware` | chain  | `server.ts`    | `src/start.ts`, after CSRF       | i18n and fluentui on `ssr` |
+| `app.providers`            | nest   | `client.ts`    | `src/app/providers.tsx`          | fluentui                   |
+| `app.bootstrap`            | list   | `client.ts`    | `src/client.tsx`, before hydrate | i18n on `spa`              |
+| `router.wrappers`          | wrap   | `client.ts`    | `getRouter()`                    | i18n                       |
+| `router.rewrite`           | single | `client.ts`    | `createRouter({ rewrite })`      | i18n with `localizedUrls`  |
+| `html.attributes`          | single | `client.ts`    | the root shell's `<html>`        | i18n                       |
+| `html.stylesheets`         | list   | `client.ts`    | the root shell's `<head>`        | shadcn and fluentui        |
 
 Generated files are under `src/generated/buildkit/`. Every point is rendered at `init`, so `add` changes only generated
 files, `package.json`, `tsconfig.json` and new files.
@@ -78,12 +78,12 @@ router's own: `pnpm build` or `pnpm dev` writes it, and the plan lists that comm
 
 One template, `app`. Ids drop cloud names, since they're written into `buildkit.jsonc`.
 
-| Question        | Answers            | Default |
-| --------------- | ------------------ | ------- |
-| Mode            | `ssr`, `spa`       | asked   |
-| UI library      | `@buildkit/shadcn` | no      |
-| Localization    | `@buildkit/i18n`   | no      |
-| Always included | `@buildkit/ci`     |         |
+| Question        | Answers                                  | Default |
+| --------------- | ---------------------------------------- | ------- |
+| Mode            | `ssr`, `spa`                             | asked   |
+| UI library      | `@buildkit/shadcn`, `@buildkit/fluentui` | no      |
+| Localization    | `@buildkit/i18n`                         | no      |
+| Always included | `@buildkit/ci`                           |         |
 
 **`@buildkit/ci`** writes `.github/workflows/ci.yml` as keyed YAML: one `verify` job whose steps are keyed by `id`
 (checkout, pnpm, Node 24, install, `buildkit check`, lint, format check, build, type-check). Add-ons append their own.
@@ -92,6 +92,11 @@ One template, `app`. Ids drop cloud names, since they're written into `buildkit.
 Lucide and the `@buildkitgg/shadcn-tanstack-form` fields. A `postinstall` builds the components, `src/styles/shadcn.css`
 (seed) imports Tailwind and their stylesheet, and `src/routes/example-form.tsx` (sample) is a form to start from. The
 [catalog README](../../packages/tooling/catalog/README.md#shadcn) describes it.
+
+**`@buildkit/fluentui`** adds Fluent UI v9 with its light theme and the `@buildkitgg/fluentui-tanstack-form` fields. A
+provider in `src/fluentui/` (seed) wraps every page, and on `ssr` request middleware sends each page's styles in its
+`<head>`. The [catalog README](../../packages/tooling/catalog/README.md#fluent-ui) describes it. Both UI libraries
+provide `ui` and conflict over it, so adding one to an app with the other plans a replacement.
 
 **`@buildkit/i18n`** writes Lingui into the app as code you own (research §4.7), starting from Lingui's TanStack Start
 example. Options: `sourceLocale`, `locales` (asked), `detection` (`url`, `cookie`, `header`, in order) and
@@ -120,7 +125,8 @@ All pinned exactly, each on npm for at least a day on 2026-10-29: `react` and `r
 `@tanstack/react-router` 1.170.46, `@tanstack/react-start` 1.169.4, `vite` 8.3.5, `@vitejs/plugin-react` 6.1.2,
 `oxc-transform-react` 0.155.0, `typescript` 7.0.2, `@types/react` and `@types/react-dom` 19.3.0, `@types/node` 24.19.2,
 `oxlint` 1.89.0, `oxfmt` 0.74.0. The i18n add-on adds `@lingui/core`, `@lingui/react`, `@lingui/cli` and
-`@lingui/vite-plugin` 6.10.1. The shadcn add-on's packages are pinned in `packages/tooling/catalog/src/versions.ts`.
+`@lingui/vite-plugin` 6.10.1. The shadcn and Fluent UI add-ons' packages are pinned in
+`packages/tooling/catalog/src/versions.ts`.
 
 ## Tests
 
@@ -134,11 +140,11 @@ All pinned exactly, each on npm for at least a day on 2026-10-29: `react` and `r
   `upgrade` from a catalog version built in the test; and an edited seed that a two-way upgrade leaves alone as a
   conflict. CI runs these on Linux, Windows and macOS.
 - **Smoke** (`pnpm --filter @buildkitgg/cli test:smoke`, a `templates` CI job): `ssr`, `spa`, `ssr` with i18n, `spa`
-  with `add i18n`, `ssr` with shadcn, and `spa` with i18n and `add shadcn`. Each installs with the Buildkit packages
-  packed from the checkout, then runs `buildkit check`, lint, format check, build, type-check and, with i18n,
-  `i18n:check`. The SSR cases also request `/`, a missing page, `/fr` and a French visitor at `/` from the built server.
-  The shadcn cases fetch shadcn's registry on the first install, then install again from the snapshot as an app's CI
-  does.
+  with `add i18n`, `ssr` with shadcn, `spa` with i18n and `add shadcn`, `ssr` with Fluent UI and i18n, and `spa` with
+  `add fluentui`. Each installs with the Buildkit packages packed from the checkout, then runs `buildkit check`, lint,
+  format check, build, type-check and, with i18n, `i18n:check`. The SSR cases also request `/`, a missing page, `/fr`
+  and a French visitor at `/` from the built server. The shadcn cases fetch shadcn's registry on the first install, then
+  install again from the snapshot as an app's CI does.
 
 ## Engine follow-ups
 

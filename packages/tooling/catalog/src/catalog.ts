@@ -1,5 +1,6 @@
 import { defineCatalog, defineQuestion, defineTemplate } from "@buildkitgg/scaffolder"
 import { ci } from "./addons/ci.js"
+import { fluentui } from "./addons/fluentui.js"
 import { i18n } from "./addons/i18n.js"
 import { shadcn } from "./addons/shadcn.js"
 import { tanstackStart } from "./target.js"
@@ -20,8 +21,12 @@ export const catalog = defineCatalog({
       id: "ui",
       title: "UI library",
       question: "Add a UI library?",
+      choose: "Which one?",
       pick: "one",
-      choices: [{ addon: "@buildkit/shadcn", hint: "Components on Base UI, Tailwind CSS and TanStack Form fields" }]
+      choices: [
+        { addon: "@buildkit/shadcn", hint: "Components on Base UI, Tailwind CSS and TanStack Form fields" },
+        { addon: "@buildkit/fluentui", hint: "Microsoft's Fluent UI v9 components and TanStack Form fields" }
+      ]
     }),
     defineQuestion({
       id: "i18n",
@@ -48,5 +53,5 @@ export const catalog = defineCatalog({
       }
     })
   ],
-  addons: [ci, i18n, shadcn]
+  addons: [ci, i18n, shadcn, fluentui]
 })

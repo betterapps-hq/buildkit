@@ -20,8 +20,8 @@ own adapter on it.
 [Package guides](/packages/) cover installation and practical usage, rendered from each package’s README. For shadcn
 components, the [shadcn-sync guide](/packages/shadcn-sync/) shows how to build them into a package inside your app.
 
-To start a new app, the [`buildkit` CLI](/packages/cli/) creates one on TanStack Start. It can add shadcn, form fields
-and localization.
+To start a new app, the [`buildkit` CLI](/packages/cli/) creates one on TanStack Start. It can add shadcn or Fluent UI,
+form fields and localization.
 
 [Forms](/forms/) helps you choose a form package for your component library and form library.
 

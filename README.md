@@ -50,8 +50,8 @@ The shadcn adapters above use the same package as a peer, and
   Portless, with typed configuration, guided setup and webhook tunnels.
 - [`scaffolder`](packages/tooling/scaffolder/README.md): a plan-first scaffolding engine that creates projects from a
   catalog and upgrades them without overwriting your edits. The [`buildkit` CLI](packages/tooling/cli/README.md) runs it
-  on [Buildkit's catalog](packages/tooling/catalog/README.md) to create a TanStack Start app, with shadcn, form fields
-  and localization if you want them.
+  on [Buildkit's catalog](packages/tooling/catalog/README.md) to create a TanStack Start app, with shadcn or Fluent UI,
+  form fields and localization if you want them.
 - [`api-mocker`](packages/tooling/api-mocker/README.md): mock HTTP endpoints on MSW for Storybook and tests.
 - [`oxlint-config`](packages/tooling/oxlint-config/README.md),
   [`oxlint-plugin-anti-slop`](packages/tooling/oxlint-plugin-anti-slop/README.md) and

@@ -49,11 +49,14 @@ each error shows under its field and focus moves to the first one to fix.
 
 ## Start a new app with forms
 
-`buildkit create` can set up shadcn, TanStack Form, and the fields for you, with a sample form at `/example-form`:
+`buildkit create` can set up your UI library, TanStack Form, and the fields for you, with a sample form at
+`/example-form`:
 
 ```sh
 npx @buildkitgg/cli create app my-app --ui shadcn
 ```
+
+For Fluent UI, pass `--ui fluentui`.
 
 See the [`buildkit` CLI guide](/packages/cli/) for the other choices.
 

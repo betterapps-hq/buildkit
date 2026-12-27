@@ -74,7 +74,19 @@ const cases: SmokeCase[] = [
     after: [["add", "shadcn"]],
     scripts: ["i18n:check"],
     fetchesRegistry: true
-  }
+  },
+  {
+    name: "ssr-fluentui",
+    create: ["--mode", "ssr", "--ui", "fluentui", "--with", "i18n", "--set", "i18n.locales=en,ar"],
+    after: [],
+    scripts: ["i18n:check"],
+    probes: [
+      { path: "/", status: 200, contains: '<html lang="en" dir="ltr">' },
+      { path: "/example-form", status: 200, contains: 'data-make-styles-rehydration="true"' },
+      { path: "/ar/example-form", status: 200, contains: '<div dir="rtl" class="fui-FluentProvider' }
+    ]
+  },
+  { name: "spa-add-fluentui", create: ["--mode", "spa"], after: [["add", "fluentui"]], scripts: [] }
 ]
 
 const { values: flags } = parseArgs({
@@ -169,7 +181,9 @@ for (const [name, folder] of [
   ["@buildkitgg/cli", "tooling/cli"],
   ["@buildkitgg/shadcn-sync", "shadcn/shadcn-sync"],
   ["@buildkitgg/shadcn-form-controls", "shadcn/shadcn-form-controls"],
-  ["@buildkitgg/shadcn-tanstack-form", "shadcn/shadcn-tanstack-form"]
+  ["@buildkitgg/shadcn-tanstack-form", "shadcn/shadcn-tanstack-form"],
+  ["@buildkitgg/fluentui-form-controls", "fluentui/fluentui-form-controls"],
+  ["@buildkitgg/fluentui-tanstack-form", "fluentui/fluentui-tanstack-form"]
 ] as const) {
   const before = new Set(readdirSync(tarballs))
   await pnpm(["pack", "--pack-destination", tarballs], join(packages, folder), [])

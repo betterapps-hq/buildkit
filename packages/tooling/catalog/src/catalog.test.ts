@@ -55,6 +55,11 @@ describe("the catalog", () => {
         id: "@buildkit/shadcn",
         label: "shadcn",
         hint: "Components on Base UI, Tailwind CSS and TanStack Form fields"
+      },
+      {
+        id: "@buildkit/fluentui",
+        label: "Fluent UI",
+        hint: "Microsoft's Fluent UI v9 components and TanStack Form fields"
       }
     ])
     expect(template?.questionsByMode.ssr?.[1]?.choices).toEqual([
@@ -319,6 +324,90 @@ describe("the shadcn add-on", () => {
 
     expect(planned.status).toBe("planned")
     expect(changed).toEqual([])
+  })
+})
+
+describe("the Fluent UI add-on", () => {
+  const questions = { ui: ["@buildkit/fluentui"] }
+
+  it("installs the components with the form fields and the controls they need", async () => {
+    const { dependencies } = packageJson(await init({ questions }))
+
+    for (const name of [
+      "@buildkitgg/fluentui-tanstack-form",
+      "@fluentui/react-components",
+      "@fluentui/react-datepicker-compat",
+      "@fluentui/react-timepicker-compat",
+      "@tanstack/react-form"
+    ]) {
+      expect(dependencies[name]).toBe(`^${catalog.versions?.[name]}`)
+    }
+  })
+
+  it("gives every page Fluent's theme and a sample form, in both modes", async () => {
+    for (const mode of ["ssr", "spa"]) {
+      const planned = await init({ mode, questions })
+
+      expect(written(planned, generated.client)).toContain('framework: [appProvidersById["@buildkit/fluentui/theme"]]')
+      expect(written(planned, generated.client)).toContain('from "../../styles/fluentui.css?url"')
+      expect(paths(planned)).toEqual(
+        expect.arrayContaining(["src/fluentui/provider.tsx", "src/styles/fluentui.css", "src/routes/example-form.tsx"])
+      )
+    }
+  })
+
+  it("sends each page's styles from the server, which a single-page app has no need for", async () => {
+    const server = await init({ mode: "ssr", questions })
+
+    expect(written(server, generated.server)).toContain('requestMiddlewareById["@buildkit/fluentui/styles"]')
+    expect(written(server, generated.client)).toContain('pre: [appProvidersById["@buildkit/fluentui/renderer"]]')
+
+    const browser = await init({ mode: "spa", questions })
+
+    expect(written(browser, generated.server)).not.toContain("fluentui")
+    expect(paths(browser)).not.toEqual(expect.arrayContaining(["src/fluentui/server.ts"]))
+    expect(paths(browser)).not.toEqual(expect.arrayContaining(["src/fluentui/renderer.tsx"]))
+  })
+
+  it("follows the locale's direction when localization is added later", async () => {
+    const project = applied({}, await init({ questions }))
+    expect(project["src/fluentui/provider.tsx"]).not.toContain("dir=")
+
+    const planned = await planProject(project, addRequest(["i18n"]))
+
+    expect(planned.status).toBe("planned")
+    expect(written(planned, "src/fluentui/provider.tsx")).toContain("dir={dir}")
+  })
+
+  it("adds to an app later without touching its starter files", async () => {
+    const planned = await planProject(applied({}, await init()), addRequest(["fluentui"]))
+
+    const changed = planned.operations.filter(
+      (operation) => operation.class === "seed" && operation.action !== "create"
+    )
+
+    expect(planned.status).toBe("planned")
+    expect(changed).toEqual([])
+  })
+
+  it("replaces shadcn only when asked, and keeps the sample form as yours", async () => {
+    const project = applied({}, await init({ questions: { ui: ["@buildkit/shadcn"] } }))
+    const asked = await planProject(project, addRequest(["fluentui"]))
+
+    expect(asked.status).toBe("needs-decision")
+    expect(asked.decisions.map((decision) => decision.message)).toEqual([
+      "shadcn is your UI library. Replace it with Fluent UI?"
+    ])
+
+    const swapped = await planProject(project, {
+      intent: { command: "add", addons: ["fluentui"], replace: ["shadcn"], options: {} }
+    })
+
+    const next = applied(project, swapped)
+
+    expect(next["src/styles/shadcn.css"]).toBeUndefined()
+    expect(next["src/routes/example-form.tsx"]).toBe(project["src/routes/example-form.tsx"])
+    expect(JSON.parse(next["package.json"] ?? "").scripts.postinstall).toBeUndefined()
   })
 })
 

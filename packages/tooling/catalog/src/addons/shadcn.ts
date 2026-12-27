@@ -14,6 +14,7 @@ export const shadcn = defineAddon({
   title: "shadcn",
   description: "shadcn components on Base UI, with Tailwind CSS, Lucide icons and TanStack Form fields.",
   provides: { ui: { library: "shadcn" } },
+  conflicts: ["provides:ui"],
   // The majors the stylesheet, the sample form and the postinstall's options are written for.
   packages: {
     "@buildkitgg/shadcn-sync": ">=0.2 <1",

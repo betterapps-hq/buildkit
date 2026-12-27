@@ -20,8 +20,8 @@ isn't in a repository yet. The same answers work as flags:
 npx @buildkitgg/cli create app my-app --mode ssr --ui shadcn --with i18n --set i18n.locales=en,fr --yes
 ```
 
-`--ui shadcn` adds shadcn components and TanStack Form fields, with a sample form at `/example-form`. The
-[catalog](../catalog/README.md#the-app-template) describes each add-on.
+`--ui shadcn` adds shadcn components and TanStack Form fields, with a sample form at `/example-form`. For Fluent UI,
+pass `--ui fluentui`. The [catalog](../catalog/README.md#the-app-template) describes each add-on.
 
 `--yes` accepts every default but never makes a decision for you, and `--json` prints one JSON envelope without
 prompting. Without a terminal, a command plans and writes nothing unless you pass `--yes`.

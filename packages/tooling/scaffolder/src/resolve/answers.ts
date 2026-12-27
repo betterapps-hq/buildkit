@@ -3,6 +3,7 @@ import type { Answers, CatalogManifest } from "../manifest/types.js"
 import { PlanError } from "../plan/errors.js"
 import { requireTemplate, walkQuestions } from "./questions.js"
 import { refuseCombination, requireAddonId, type ResolveIssue, type Selection } from "./resolve.js"
+import { titleInSentence } from "./titles.js"
 
 export type AnswersResult = { ok: true; selection: Selection } | { ok: false; issue: ResolveIssue }
 
@@ -67,7 +68,7 @@ export function selectionFromAnswers(catalog: CatalogManifest, answers: Answers,
     if (question.required && step.holds && step.choices.length === 0 && !step.explicit) {
       throw new PlanError(
         "E_UNSUPPORTED",
-        `No choice for ${question.title.toLowerCase()} supports ${target.title} (${mode.title}).`
+        `No choice for ${titleInSentence(question.title)} supports ${target.title} (${mode.title}).`
       )
     }
 
