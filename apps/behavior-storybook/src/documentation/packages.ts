@@ -225,6 +225,22 @@ export const packages = [
     example: "fluent-ui-fluentui-modals-manager--confirmation"
   },
   {
+    name: "fluentui-form-controls",
+    group: "Fluent UI",
+    summary: "Four Fluent UI controls, ready for React Hook Form and TanStack Form.",
+    code: 'import { ControlledTimePicker } from "@buildkitgg/fluentui-form-controls"\n\n// Inside React Hook Form\'s Controller:\n<Field label="Start time" required validationMessage={fieldState.error?.message}>\n  <ControlledTimePicker {...field} />\n</Field>',
+    api: [
+      "ControlledCombobox: text that follows the value, with filtering from options.",
+      "ControlledRadioGroup: takes focus after a failed submit, and blurs as one control.",
+      "ControlledRating: label, hint, and error from Field, plus disabled.",
+      "ControlledTimePicker: shows its starting time and can be cleared.",
+      "value and onChange(value): null while nothing is chosen. Other props are the Fluent control’s own."
+    ],
+    notes:
+      "Fluent’s other controls already work in a form, so use those directly. There’s no form library dependency. Fluent UI v9 and its time picker package are peer dependencies. Render controls inside your FluentProvider.",
+    example: "fluent-ui-fluentui-form-controls--playground"
+  },
+  {
     name: "alert-core",
     group: "Core",
     summary: "Framework-independent, persistent inline alert regions.",

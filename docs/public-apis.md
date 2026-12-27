@@ -65,3 +65,10 @@ or generics. Core owns pending actions, errors and guarded dismissal; components
 
 `title`, `body` and `footer` accept React nodes or live component slots. `onClose` observes typed results and close
 reasons. See [slots and updates](modal-updates.md) for clearing, naming and adapter contracts.
+
+## Form controls
+
+`fluentui-form-controls` exports `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and
+`ControlledTimePicker`, with their props types, `ComboboxOption`, and `ControlledValue`. Each takes `value` and
+`onChange(value)`, then the Fluent control's own props. It has no form library dependency. See
+[forms with Fluent UI](forms.md).

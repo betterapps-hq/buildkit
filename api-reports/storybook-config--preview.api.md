@@ -4,8 +4,9 @@
 
 ```ts
 
-import { AddonTypes } from 'storybook/internal/csf';
+import { A11yTypes } from '@storybook/addon-a11y';
 import { definePreview as definePreview_2 } from '@storybook/react-vite';
+import { PreviewAddon } from 'storybook/internal/csf';
 import { ReactPreview } from '@storybook/react';
 import { ReactTypes } from '@storybook/react';
 
@@ -15,13 +16,13 @@ import { ReactTypes } from '@storybook/react';
 export const basePreview: PreviewOverrides;
 
 // @public (undocumented)
-const _default: ReactPreview<ReactTypes & AddonTypes & {
+const _default: ReactPreview<ReactTypes & A11yTypes & {
 csf4: true;
 }>;
 export default _default;
 
 // @public
-export function definePreview(overrides?: PreviewOverrides): ReactPreview<ReactTypes & AddonTypes & {
+export function definePreview(overrides?: PreviewOverrides): ReactPreview<ReactTypes & A11yTypes & {
 csf4: true;
 }>;
 

@@ -34,8 +34,8 @@ test project your app runs locally.
 
 ## Preview
 
-`definePreview` merges your annotations onto the base preview, which matches `color` and `date` controls by argument
-name. Decorators are concatenated and parameters merged deeply:
+`definePreview` merges your annotations onto the base preview, which runs the accessibility addon's checks and matches
+`color` and `date` controls by argument name. Decorators are concatenated and parameters merged deeply:
 
 ```tsx
 // .storybook/preview.tsx

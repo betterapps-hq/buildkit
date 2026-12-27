@@ -21,11 +21,11 @@
       "entry": ["src/index.ts", "src/reset.ts", "test/consumer/*.ts", "test/consumer-types/*.ts"]
     },
     "apps/behavior-storybook": {
-      "ignoreDependencies": ["@storybook/addon-a11y", "@storybook/addon-vitest", "vitest"]
+      "ignoreDependencies": ["@storybook/addon-a11y"]
     },
     "packages/tooling/storybook-config": {
       "entry": ["src/main.ts", "src/preview.ts", "src/ExampleFrame.tsx"],
-      "ignoreDependencies": ["@storybook/addon-a11y", "@storybook/addon-vitest"]
+      "ignoreDependencies": ["@storybook/addon-vitest"]
     },
     "packages/tooling/scaffolder": {
       "entry": [
@@ -105,6 +105,9 @@
     },
     "packages/fluentui/fluentui-alerts-manager": {
       "entry": ["src/index.tsx"]
+    },
+    "packages/fluentui/fluentui-form-controls": {
+      "entry": ["src/index.ts"]
     },
     "packages/core/router-core": {
       "entry": ["src/index.ts"]

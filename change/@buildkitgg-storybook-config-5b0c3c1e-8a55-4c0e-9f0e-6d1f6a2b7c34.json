@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Accessibility checks now run on every story, in Storybook and in story tests. Before, the panel appeared but nothing was checked",
+  "packageName": "@buildkitgg/storybook-config",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}
