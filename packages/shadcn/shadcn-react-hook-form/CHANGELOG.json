@@ -1,0 +1,20 @@
+{
+  "name": "@buildkitgg/shadcn-react-hook-form",
+  "entries": [
+    {
+      "date": "Sun, 27 Dec 2026 11:37:57 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/shadcn-react-hook-form_v0.1.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/shadcn-react-hook-form",
+            "commit": "2df4894e71b5eb0b832e51cb64fd0be3447e06c4",
+            "comment": "Publish from CI with provenance"
+          }
+        ]
+      }
+    }
+  ]
+}
