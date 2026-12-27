@@ -1,0 +1,7 @@
+{
+  "type": "major",
+  "comment": "ModalRenderer now returns focus after a modal closes, for every adapter. Focus goes to the latest place that still takes it, so a confirmation opened from a menu item returns to the menu's button. Focus that has already moved stays where it is. Breaking for custom adapters: view.returnFocus is gone, so remove any code that returned focus with it",
+  "packageName": "@buildkitgg/react-modals",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

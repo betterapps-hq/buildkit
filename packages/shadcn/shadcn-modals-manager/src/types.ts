@@ -27,7 +27,7 @@ type DialogContentProps = ModalSurfaceOptions & AriaAttributes & { children?: Re
 
 export type BaseUiModalComponents = ModalContentComponents & {
   Dialog: ComponentType<DialogProps & { onOpenChangeComplete?(isOpen: boolean): void }>
-  DialogContent: ComponentType<DialogContentProps & { finalFocus?: () => HTMLElement | undefined }>
+  DialogContent: ComponentType<DialogContentProps & { finalFocus?: false }>
 }
 
 export type RadixModalComponents = ModalContentComponents & {

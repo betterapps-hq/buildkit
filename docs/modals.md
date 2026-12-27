@@ -12,7 +12,8 @@ provider.
 | `fluentui-modals-manager` | Fluent dialogs and motion integration                                                                   |
 
 Both adapters use the same manager and renderer. Core has no framework, DOM, or timer dependencies. UI libraries own
-portals, focus trapping, and accessibility. Form libraries are optional consumer integrations.
+portals, focus trapping, and accessibility. The shared renderer returns focus after a modal closes. Form libraries are
+optional consumer integrations.
 
 ## Results and state
 
@@ -72,6 +73,27 @@ prohibits future opens. The React host clears on actual unmount and tolerates St
 per manager. Managers remain reusable after host unmount; create isolated instances per server request. Server snapshots
 are empty; open dialogs in event handlers after hydration.
 
+## Focus after closing
+
+A modal opens from a call, so a UI library can't tell what asked for it. `ModalRenderer` handles this for every adapter:
+
+- It returns focus to the latest place on the page that had it. After a menu item opens a confirmation, that's the
+  menu's button.
+- If that place is gone, disabled or hidden, it tries the one before it.
+- While a parent modal is open, focus stays inside that modal.
+- If focus has already moved somewhere else, it stays there.
+
+To choose where focus goes after an answer, move it as soon as the modal resolves:
+
+```tsx
+if (await modals.confirm({ title: "Cancel booking?" })) {
+  headingRef.current?.focus()
+}
+```
+
+Also move focus yourself when the button that asked is removed later, such as after a request finishes. The renderer
+returns focus only once, when the modal closes.
+
 ## Adapters
 
 Both UI adapters export `createModalManager`, `ModalRenderer`, `ModalManager`, `ModalRendererProps` and
@@ -81,9 +103,10 @@ definitions, state updates and result handling need only a package import change
 and `style` in both packages. Native dialog props stay inside custom renderers, outside the portable API.
 
 A custom React surface receives `entry`, `title`, `body`, `footer` and nested `children`. It renders the slots, respects
-`dismissible`, routes cancellation to `entry.dismiss()`, and calls `entry.finishExit()` after exit. Keep children inside
-native dialog context for nested focus handling. Both supplied adapters mark pending surfaces with `aria-busy`. Pass it
-as `adapter: { Surface: YourSurface }` when creating a manager. The shared React manager captures the binding once; the
+`dismissible`, routes cancellation to `entry.dismiss()`, and calls `entry.finishExit()` after exit. Remove the dialog
+from the page by then and leave returning focus to the renderer. Keep children inside native dialog context for nested
+focus handling. Both supplied adapters mark pending surfaces with `aria-busy`. Pass it as
+`adapter: { Surface: YourSurface }` when creating a manager. The shared React manager captures the binding once; the
 shared renderer uses it for every entry and descendant. No global adapter registry is used. The headless React manager
 can omit an adapter, but its renderer requires one.
 

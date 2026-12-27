@@ -94,8 +94,9 @@ store's `subscribe`, `getSnapshot`, `getServerSnapshot`, `closeAll`, `clear`, an
 
 The adapter is fixed when you create the manager. A manager without one can still open modals, but `ModalRenderer`
 throws until it has one. A custom surface owns accessibility: it renders the slots, respects `dismissible`, sends
-cancellation to `entry.dismiss()`, and calls `entry.finishExit()` after its exit animation. Every Buildkit modal adapter
-shares this manager and renderer, so modal code moves between component libraries with an import change.
+cancellation to `entry.dismiss()`, and calls `entry.finishExit()` after its exit animation. `ModalRenderer` then returns
+focus to where it was, unless it has already moved. Every Buildkit modal adapter shares this manager and renderer, so
+modal code moves between component libraries with an import change.
 
 ## Update an open modal
 

@@ -1,7 +1,9 @@
 import { Dialog as Primitive } from "@base-ui/react/dialog"
+import { Menu } from "@base-ui/react/menu"
 import * as Radix from "@radix-ui/react-dialog"
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
-import { StrictMode } from "react"
+import userEvent from "@testing-library/user-event"
+import { StrictMode, useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { baseUiComponents, createModalManager, ModalRenderer, radixComponents } from "./index.js"
 import type { BaseUiModalComponents, RadixModalComponents } from "./index.js"
@@ -65,6 +67,54 @@ const adapters = [
   { name: "registry Base UI", adapter: baseUiComponents(components) },
   { name: "registry Radix", adapter: radixAdapter }
 ]
+
+type BookingActionsProps = { onCancel(): void }
+
+function BookingMenu({ onCancel }: BookingActionsProps) {
+  return (
+    <Menu.Root>
+      <Menu.Trigger>More</Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner>
+          <Menu.Popup>
+            <Menu.Item onClick={onCancel}>Cancel booking</Menu.Item>
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
+  )
+}
+
+function BookingButton({ onCancel }: BookingActionsProps) {
+  return <button onClick={onCancel}>Cancel booking</button>
+}
+
+type User = ReturnType<typeof userEvent.setup>
+
+const openers = [
+  {
+    opener: "a menu item",
+    returnsTo: "More",
+    Actions: BookingMenu,
+    async ask(user: User) {
+      await user.click(screen.getByRole("button", { name: "More" }))
+      await user.click(await screen.findByRole("menuitem", { name: "Cancel booking" }))
+    }
+  },
+  {
+    opener: "a button",
+    returnsTo: "Cancel booking",
+    Actions: BookingButton,
+    ask: (user: User) => user.click(screen.getByRole("button", { name: "Cancel booking" }))
+  }
+]
+
+const refusals = [
+  { answer: "no", refuse: (user: User) => user.click(screen.getByRole("button", { name: "Keep booking" })) },
+  { answer: "Escape", refuse: (user: User) => user.keyboard("{Escape}") }
+]
+
+const declined = openers.flatMap((opener) => refusals.map((refusal) => ({ ...opener, ...refusal })))
 
 afterEach(() => {
   cleanup()
@@ -242,6 +292,86 @@ describe.each(adapters)("$name", ({ adapter }) => {
     fireEvent.keyDown(screen.getByRole("dialog", { name: "Parent" }), { key: "Escape" })
     await waitFor(() => expect(manager.getSnapshot()).toHaveLength(0))
     await waitFor(() => expect(document.activeElement).toBe(launcher))
+  })
+
+  it.each(declined)(
+    "returns focus to $returnsTo when $opener asked and the answer is $answer",
+    async ({ returnsTo, Actions, ask, refuse }) => {
+      const user = userEvent.setup()
+      const manager = createModalManager({ adapter })
+      render(
+        <>
+          <Actions onCancel={() => void manager.confirm({ title: "Cancel booking?", cancelLabel: "Keep booking" })} />
+          <ModalRenderer manager={manager} />
+        </>
+      )
+      await ask(user)
+      const dialog = await screen.findByRole("dialog", { name: "Cancel booking?" })
+      await waitFor(() => expect(dialog.contains(document.activeElement)).toBe(true))
+      await refuse(user)
+      await waitFor(() => expect(manager.getSnapshot()).toHaveLength(0))
+      await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: returnsTo })))
+    }
+  )
+
+  it("returns focus to the previous place when the answer removes the button that asked", async () => {
+    const user = userEvent.setup()
+    const manager = createModalManager({ adapter })
+
+    function Booking() {
+      const [isBooked, setIsBooked] = useState(true)
+
+      async function onCancel() {
+        setIsBooked(!(await manager.confirm({ title: "Cancel booking?" })))
+      }
+
+      return (
+        <>
+          <button>Edit booking</button>
+          {isBooked && <BookingButton onCancel={() => void onCancel()} />}
+        </>
+      )
+    }
+
+    render(
+      <>
+        <Booking />
+        <ModalRenderer manager={manager} />
+      </>
+    )
+    await user.tab()
+    await user.tab()
+    await user.keyboard("{Enter}")
+    await user.click(await screen.findByRole("button", { name: "Confirm" }))
+    await waitFor(() => expect(manager.getSnapshot()).toHaveLength(0))
+    expect(screen.queryByRole("button", { name: "Cancel booking" })).toBeNull()
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Edit booking" })))
+  })
+
+  it("leaves focus where the answer moved it", async () => {
+    const user = userEvent.setup()
+    const manager = createModalManager({ adapter })
+
+    async function onCancel() {
+      await manager.confirm({ title: "Cancel booking?" })
+      screen.getByRole("heading", { name: "Bookings" }).focus()
+    }
+
+    render(
+      <>
+        <h1 tabIndex={-1}>Bookings</h1>
+        <BookingButton onCancel={() => void onCancel()} />
+        <ModalRenderer manager={manager} />
+      </>
+    )
+    await user.click(screen.getByRole("button", { name: "Cancel booking" }))
+    await user.click(await screen.findByRole("button", { name: "Confirm" }))
+    await waitFor(() => expect(manager.getSnapshot()).toHaveLength(0))
+    // Libraries return focus in a microtask or a timer after the dialog is gone.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+    })
+    expect(document.activeElement).toBe(screen.getByRole("heading", { name: "Bookings" }))
   })
 
   it("keeps a typed form open after failure, blocks duplicate submissions and retries", async () => {

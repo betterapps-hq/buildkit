@@ -45,7 +45,7 @@ export type BaseUiModalComponents = ModalContentComponents & {
         onOpenChangeComplete?(isOpen: boolean): void;
     }>;
     DialogContent: ComponentType<DialogContentProps & {
-        finalFocus?: () => HTMLElement | undefined;
+        finalFocus?: false;
     }>;
 };
 

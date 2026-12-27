@@ -39,10 +39,6 @@ export function radixComponents(components: RadixModalComponents): ModalAdapter 
               return
             }
 
-            if (view.returnFocus?.isConnected) {
-              view.returnFocus.focus()
-            }
-
             entry.finishExit()
           }}
         >

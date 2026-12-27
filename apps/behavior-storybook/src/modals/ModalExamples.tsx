@@ -22,8 +22,11 @@ export type ExampleInputProps = {
   required?: boolean
 }
 
+export type ExampleMenuProps = { label: string; item: string; onSelect(): void }
+
 export type ModalScenario =
   | "confirmation"
+  | "menu"
   | "alert"
   | "nested"
   | "required"
@@ -38,6 +41,7 @@ export type ModalExampleScenario = { scenario?: ModalScenario }
 
 const modalDescriptions = {
   confirmation: "Await a boolean result from a confirmation dialog. Cancel keeps the draft.",
+  menu: "Confirm an action chosen from a menu. Focus returns to the menu's button when the dialog closes.",
   alert: "Wait for an acknowledgment before continuing an application workflow.",
   nested: "Open a confirmation from another dialog without losing the parent.",
   required: "Keep a dialog open until its explicit close action is used.",
@@ -73,6 +77,7 @@ export type ModalExamplesProps<TSurface> = ModalExampleScenario & {
   manager: ModalManager<TSurface>
   Button: ComponentType<ExampleButtonProps>
   Input: ComponentType<ExampleInputProps>
+  Menu?: ComponentType<ExampleMenuProps>
   children: ReactNode
 }
 
@@ -80,6 +85,7 @@ export function ModalExamples<TSurface>({
   manager,
   Button,
   Input,
+  Menu,
   children,
   scenario = "confirmation"
 }: ModalExamplesProps<TSurface>) {
@@ -164,6 +170,9 @@ export function ModalExamples<TSurface>({
           </div>
         </div>
         {scenario === "confirmation" && <Button onClick={onConfirm}>Delete draft</Button>}
+        {scenario === "menu" && Menu && (
+          <Menu label="Draft actions" item="Delete draft" onSelect={() => void onConfirm()} />
+        )}
         {scenario === "alert" && (
           <Button
             onClick={async () => {

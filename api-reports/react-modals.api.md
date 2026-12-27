@@ -162,7 +162,6 @@ export type ModalUpdate<TData extends object, TSurface = ModalSurfaceOptions, TR
 // @public (undocumented)
 export type ModalView<TSurface> = Readonly<Omit<ModalOptions<TSurface>, keyof ModalSlots<never>> & {
     renderSlots(activity: ModalActivity): ModalRenderedSlots;
-    returnFocus?: HTMLElement;
 }>;
 
 // @public (undocumented)

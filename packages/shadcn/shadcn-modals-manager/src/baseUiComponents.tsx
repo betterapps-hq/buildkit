@@ -34,7 +34,8 @@ export function baseUiComponents(components: BaseUiModalComponents): ModalAdapte
           aria-busy={entry.isPending || undefined}
           aria-label={view.ariaLabel}
           {...(view.ariaLabel ? { "aria-labelledby": undefined } : {})}
-          finalFocus={() => view.returnFocus}
+          // The renderer returns focus. Base UI would pick any earlier popup's opener when what asked is gone.
+          finalFocus={false}
         >
           <ModalContent {...props} components={components} />
         </DialogContent>

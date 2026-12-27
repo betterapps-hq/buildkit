@@ -1,9 +1,20 @@
 import { createModalManager, ModalRenderer } from "@buildkitgg/fluentui-modals-manager"
-import { Button, FluentProvider, Input, webLightTheme } from "@fluentui/react-components"
+import {
+  Button,
+  FluentProvider,
+  Input,
+  Menu,
+  MenuItem,
+  MenuList,
+  MenuPopover,
+  MenuTrigger,
+  webLightTheme
+} from "@fluentui/react-components"
 import type { Meta, StoryObj } from "@storybook/react-vite"
 import { useState } from "react"
+import { checkMenuFocus } from "./checkMenuFocus.js"
 import { ModalExamples, modalStory } from "./ModalExamples.js"
-import type { ExampleButtonProps, ExampleInputProps, ModalExampleScenario } from "./ModalExamples.js"
+import type { ExampleButtonProps, ExampleInputProps, ExampleMenuProps, ModalExampleScenario } from "./ModalExamples.js"
 
 function NameInput({ onChange, ...props }: ExampleInputProps) {
   return <Input {...props} onChange={(_, data) => onChange(data.value)} />
@@ -13,12 +24,27 @@ function ExampleButton({ variant, ...props }: ExampleButtonProps) {
   return <Button {...props} appearance={variant === "outline" ? "secondary" : "primary"} />
 }
 
+function FluentMenu({ label, item, onSelect }: ExampleMenuProps) {
+  return (
+    <Menu>
+      <MenuTrigger disableButtonEnhancement>
+        <Button>{label}</Button>
+      </MenuTrigger>
+      <MenuPopover>
+        <MenuList>
+          <MenuItem onClick={onSelect}>{item}</MenuItem>
+        </MenuList>
+      </MenuPopover>
+    </Menu>
+  )
+}
+
 function FluentModalsExample({ scenario }: ModalExampleScenario) {
   const [manager] = useState(() => createModalManager())
 
   return (
     <FluentProvider theme={webLightTheme}>
-      <ModalExamples manager={manager} Button={ExampleButton} Input={NameInput} scenario={scenario}>
+      <ModalExamples manager={manager} Button={ExampleButton} Input={NameInput} Menu={FluentMenu} scenario={scenario}>
         <ModalRenderer manager={manager} />
       </ModalExamples>
     </FluentProvider>
@@ -32,6 +58,13 @@ const meta = { title: "Fluent UI/fluentui-modals-manager", component: FluentModa
 export default meta
 
 export const Confirmation: StoryObj<typeof meta> = modalStory("confirmation")
+
+export const OpenedFromMenu: StoryObj<typeof meta> = {
+  ...modalStory("menu"),
+  name: "Opened from a menu",
+  play: checkMenuFocus
+}
+
 export const Acknowledgment: StoryObj<typeof meta> = modalStory("alert")
 export const TypedForm: StoryObj<typeof meta> = { ...modalStory("form"), name: "Typed form" }
 export const InitialState: StoryObj<typeof meta> = { ...modalStory("state"), name: "Initial state" }
