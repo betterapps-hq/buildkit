@@ -40,6 +40,16 @@ export const ComboboxInTanstackForm: Story = {
   name: "Combobox in TanStack Form"
 }
 
+export const DatePickerInReactHookForm: Story = {
+  ...reactHookFormStory("datePicker"),
+  name: "Date picker in React Hook Form"
+}
+
+export const DatePickerInTanstackForm: Story = {
+  ...tanstackFormStory("datePicker"),
+  name: "Date picker in TanStack Form"
+}
+
 export const RadioGroupInReactHookForm: Story = {
   ...reactHookFormStory("radioGroup"),
   name: "Radio group in React Hook Form"

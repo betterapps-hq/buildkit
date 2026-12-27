@@ -76,5 +76,5 @@ own props. See [forms](forms.md).
 `FormFieldControlProps`, `ComboboxOption`, `SelectOption`, `ControlledValue`, and `ControlledValues`. `FormField` passes
 the props that link a control to its label and messages to a render function.
 
-`fluentui-form-controls` exports `ControlledCombobox`, `ControlledRadioGroup`, `ControlledRating`, and
-`ControlledTimePicker`, with their props types, `ComboboxOption`, and `ControlledValue`.
+`fluentui-form-controls` exports `ControlledCombobox`, `ControlledDatePicker`, `ControlledRadioGroup`,
+`ControlledRating`, and `ControlledTimePicker`, with their props types, `ComboboxOption`, and `ControlledValue`.

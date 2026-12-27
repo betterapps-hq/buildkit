@@ -6,12 +6,13 @@
     }
   },
   "name": "@buildkitgg/fluentui-form-controls",
-  "description": "Fluent UI's Combobox, RadioGroup, Rating, and TimePicker, ready for React Hook Form and TanStack Form.",
+  "description": "Fluent UI's Combobox, DatePicker, RadioGroup, Rating, and TimePicker, ready for React Hook Form and TanStack Form.",
   "license": "MIT",
   "peerDependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "@fluentui/react-components": "^9.74.11",
+    "@fluentui/react-datepicker-compat": "^0.6.42",
     "@fluentui/react-timepicker-compat": "^0.4.44"
   },
   "sideEffects": false,
@@ -29,11 +30,12 @@
     "test": "vp test run",
     "build": "tsc -p tsconfig.build.json"
   },
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "devDependencies": {
     "@buildkitgg/typescript-config": "workspace:*",
     "@fluentui/react-components": "^9.75.0",
+    "@fluentui/react-datepicker-compat": "^0.6.42",
     "@fluentui/react-timepicker-compat": "^0.4.44",
     "@tanstack/react-form": "^1.33.6",
     "@testing-library/react": "^16.3.3",
