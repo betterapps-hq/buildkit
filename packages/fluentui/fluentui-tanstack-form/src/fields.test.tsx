@@ -101,10 +101,15 @@ const getDescription = (control: HTMLElement) =>
 
 const isRequired = "[required], [aria-required='true']"
 
-type ExampleProps = { start?: Values; disabled?: boolean; onSave?: (values: Partial<Values>) => void }
+type ExampleProps = {
+  start?: Values
+  disabled?: boolean
+  isNameDisabled?: boolean
+  onSave?: (values: Partial<Values>) => void
+}
 
 /** Every field in one form, each of them required. */
-function Example({ start, disabled, onSave = () => undefined }: ExampleProps) {
+function Example({ start, disabled, isNameDisabled, onSave = () => undefined }: ExampleProps) {
   // SAFETY: a form can start without values, as one does while someone is still filling it in.
   const form = useForm({ defaultValues: start ?? ({} as Values), onSubmit: ({ value }) => onSave(value) })
 
@@ -124,7 +129,7 @@ function Example({ start, disabled, onSave = () => undefined }: ExampleProps) {
           void form.handleSubmit()
         }}
       >
-        <InputField {...getFieldProps("name")} label="Name" />
+        <InputField {...getFieldProps("name")} label="Name" disabled={disabled || isNameDisabled} />
         <TextareaField {...getFieldProps("about")} label="About" />
         <SpinButtonField {...getFieldProps("seats")} label="Seats" />
         <CheckboxField {...getFieldProps("terms")} label="Terms" />
@@ -205,6 +210,20 @@ function City({ start = null, refusedCity, validators, ...props }: CityProps) {
         </button>
       </form>
       <output>{saved}</output>
+    </FluentProvider>
+  )
+}
+
+/** A disabled group of radio buttons above a field that can take focus, both of them required. */
+function PlanThenCity() {
+  const defaultValues: Pick<Values, "city" | "plan"> = { city: null, plan: "" }
+  const form = useForm({ defaultValues })
+
+  return (
+    <FluentProvider theme={webLightTheme}>
+      <RadioGroupField form={form} name="plan" label="Plan" required="Choose a plan" options={plans} disabled />
+      <ComboboxField form={form} name="city" label="City" required="Choose a city" options={options} />
+      <button onClick={() => void form.handleSubmit()}>Save</button>
     </FluentProvider>
   )
 }
@@ -472,6 +491,24 @@ describe("a field", () => {
     await userEvent.type(getCity(), "tw")
     await userEvent.click(await screen.findByRole("option", { name: "Two" }))
     await waitFor(() => expect(getCity().getAttribute("aria-invalid")).not.toBe("true"))
+  })
+
+  it("passes over a disabled field when it takes focus", async () => {
+    render(<Example isNameDisabled />)
+
+    await press("Save")
+
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "About" })))
+    expect(screen.getByText(messages.name)).toBeTruthy()
+  })
+
+  it("passes over a disabled group of radio buttons when it takes focus", async () => {
+    render(<PlanThenCity />)
+
+    await press("Save")
+
+    await waitFor(() => expect(document.activeElement).toBe(getCity()))
+    expect(screen.getByText("Choose a plan")).toBeTruthy()
   })
 
   it("leaves focus alone once an invalid field is gone", async () => {

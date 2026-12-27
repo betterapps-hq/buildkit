@@ -6,9 +6,18 @@ type ControlRef = RefObject<HTMLElement | null>
 // TanStack Form keeps no element refs, so a failed submit has nothing to focus. Each form's fields register here.
 const controlsByForm = new WeakMap<AnyFormApi, Map<string, ControlRef>>()
 
+const enabledControl = ":is(input, button, textarea):not(:disabled)"
+
+/** False for a disabled control, and for a group of radio buttons that are all disabled. */
+function canTakeFocus(control: HTMLElement): boolean {
+  return control.matches(enabledControl) || control.querySelector(enabledControl) !== null
+}
+
 function focusFirstInvalidField(form: AnyFormApi, controls: Map<string, ControlRef>) {
   const [first] = [...controls]
-    .flatMap(([name, { current }]) => (current && form.getFieldMeta(name)?.errors.length ? [current] : []))
+    .flatMap(([name, { current }]) =>
+      current && canTakeFocus(current) && form.getFieldMeta(name)?.errors.length ? [current] : []
+    )
     .sort((a, b) => (a.compareDocumentPosition(b) === Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
 
   first?.focus()

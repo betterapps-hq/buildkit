@@ -87,7 +87,8 @@ as usual.
 - Use `required` without a message when a schema or your own rule checks the field. It then only marks the field.
 - A `required` message is checked when focus leaves the field and on submit, before your own `onBlur` validator.
 - An error from an `onBlur` validator clears as soon as the field is corrected, so you don't need a listener for it.
-- After a failed submit, the first invalid field on the page takes focus, so you don't need `onSubmitInvalid` for it.
+- After a failed submit, the first invalid field on the page takes focus, passing over disabled ones. You don't need
+  `onSubmitInvalid` for it.
 - An error returned for the field from the form's `onSubmitAsync` validator shows until the field is edited.
 - `ComboboxField` drops text that isn't an option when focus leaves, and `SpinButtonField` saves a typed number then.
 
