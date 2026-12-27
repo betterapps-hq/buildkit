@@ -31,14 +31,19 @@ function watchForm(form: AnyFormApi): Map<string, ControlRef> {
   // and this subscription hold each other, so both go together.
   form.store.subscribe(() => {
     const now = form.store.state
-    // A first submit stops here if an error already shows. Later ones check every field again.
-    const isRefused = last.submissionAttempts === 0 && now.submissionAttempts === 1 && !now.canSubmit
+    // A submit can stop here if an error already shows. Whether later ones do too depends on the TanStack Form version.
+    const isRefused = now.submissionAttempts > last.submissionAttempts && !now.canSubmit
     const isFinished = last.isSubmitting && !now.isSubmitting
     last = now
 
     if (!now.isValid && (isRefused || isFinished)) {
       // React renders first, so a control the app disabled while saving can take focus again.
-      setTimeout(() => focusFirstInvalidField(form, controls))
+      setTimeout(() => {
+        // A submit that went on to check every field again takes focus when it finishes.
+        if (!form.store.state.isSubmitting) {
+          focusFirstInvalidField(form, controls)
+        }
+      })
     }
   })
 
