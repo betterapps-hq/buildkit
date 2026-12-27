@@ -2,7 +2,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router"
 import type { ReactNode } from "react"
 import { Providers } from "../app/providers"
 import { appName } from "../app/site"
-import { htmlAttributes } from "../generated/buildkit/client"
+import { htmlAttributes, stylesheets } from "../generated/buildkit/client"
 import styles from "../styles.css?url"
 
 interface HtmlAttributes {
@@ -17,6 +17,9 @@ function useDefaultHtmlAttributes(): HtmlAttributes {
 // The localization add-on sets `lang` and `dir` from the active locale.
 const useHtmlAttributes: () => HtmlAttributes = htmlAttributes ?? useDefaultHtmlAttributes
 
+// Add-ons' stylesheets come first, so the app's own can override them.
+const stylesheetUrls: string[] = [...stylesheets.pre, ...stylesheets.framework, ...stylesheets.post, styles]
+
 export const Route = createRootRoute({
   head: () => ({
     meta: [
@@ -24,7 +27,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: appName }
     ],
-    links: [{ rel: "stylesheet", href: styles }]
+    links: stylesheetUrls.map((href) => ({ rel: "stylesheet", href }))
   }),
   shellComponent: RootDocument
 })

@@ -89,7 +89,10 @@ export function Scaffolder() {
         </ul>
       </div>
       <div className="ready-made">
-        <p>No template yet? Buildkit’s own creates a TanStack Start app.</p>
+        <p>
+          No template yet? Buildkit’s own creates a TanStack Start app, with a component library and form fields if you
+          want them.
+        </p>
         <code>
           <CodeText text="npx @buildkitgg/cli create app my-app" />
         </code>

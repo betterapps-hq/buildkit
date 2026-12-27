@@ -45,12 +45,19 @@ describe("the catalog", () => {
     expect(loose).toEqual([])
   })
 
-  it("asks about localization", () => {
+  it("asks about a UI library, then localization", () => {
     const [template] = describeCatalog(catalog).templates
     expect(template?.id).toBe("app")
-    expect(template?.questionsByMode.ssr?.map((question) => question.id)).toEqual(["i18n"])
+    expect(template?.questionsByMode.ssr?.map((question) => question.id)).toEqual(["ui", "i18n"])
     expect(template?.required.map((addon) => addon.id)).toEqual(["@buildkit/ci"])
     expect(template?.questionsByMode.ssr?.[0]?.choices).toEqual([
+      {
+        id: "@buildkit/shadcn",
+        label: "shadcn",
+        hint: "Components on Base UI, Tailwind CSS and TanStack Form fields"
+      }
+    ])
+    expect(template?.questionsByMode.ssr?.[1]?.choices).toEqual([
       { id: "@buildkit/i18n", label: "Localization", hint: "Lingui, with locale detection and localized URLs" }
     ])
   })
@@ -103,12 +110,20 @@ describe("the TanStack Start target", () => {
     expect(written(planned, generated.server)).toContain("export const requestMiddleware = {")
     const client = written(planned, generated.client)
 
-    for (const name of ["appProviders", "appBootstrap", "routerWrappers", "routerRewrite", "htmlAttributes"]) {
+    for (const name of [
+      "appProviders",
+      "appBootstrap",
+      "routerWrappers",
+      "routerRewrite",
+      "htmlAttributes",
+      "stylesheets"
+    ]) {
       expect(client).toContain(`export const ${name} =`)
     }
 
     expect(written(planned, "src/router.tsx")).toContain("rewrite: routerRewrite")
     expect(written(planned, "src/routes/__root.tsx")).toContain("htmlAttributes ?? useDefaultHtmlAttributes")
+    expect(written(planned, "src/routes/__root.tsx")).toContain("...stylesheets.post, styles]")
     expect(written(planned, "src/client.tsx")).toContain("...appBootstrap.pre")
   })
 
@@ -255,6 +270,55 @@ describe("the localization add-on", () => {
 
     expect(changed).toEqual([])
     expect(written(planned, generated.client)).toContain("withI18n")
+  })
+})
+
+describe("the shadcn add-on", () => {
+  const questions = { ui: ["@buildkit/shadcn"] }
+
+  it("builds the components on install, from a package the first install already records", async () => {
+    const planned = await init({ questions })
+    const { dependencies, devDependencies } = packageJson(planned)
+
+    expect(dependencies["@buildkitgg/shadcn"]).toBe("link:node_modules/.buildkit/shadcn")
+    expect(dependencies["@buildkitgg/shadcn-tanstack-form"]).toBe(
+      `^${catalog.versions?.["@buildkitgg/shadcn-tanstack-form"]}`
+    )
+    expect(devDependencies["@buildkitgg/shadcn-sync"]).toBe(`^${catalog.versions?.["@buildkitgg/shadcn-sync"]}`)
+    expect(JSON.parse(written(planned, "package.json")).scripts.postinstall).toBe(
+      "shadcn-sync sync --base base --icons lucide --style nova --theme neutral --css tailwind"
+    )
+  })
+
+  it("runs Tailwind and links the components' stylesheet before the app's own, in both modes", async () => {
+    for (const mode of ["ssr", "spa"]) {
+      const planned = await init({ mode, questions })
+
+      expect(written(planned, generated.config)).toContain('import vite from "@tailwindcss/vite"')
+      expect(written(planned, generated.config)).toContain('pre: [vitePluginsById["@buildkit/shadcn/tailwind"]]')
+      expect(written(planned, generated.client)).toContain('import shadcn from "../../styles/shadcn.css?url"')
+      expect(written(planned, generated.client)).toContain('framework: [stylesheetsById["@buildkit/shadcn/shadcn"]]')
+      expect(paths(planned)).toEqual(expect.arrayContaining(["src/styles/shadcn.css", "src/routes/example-form.tsx"]))
+    }
+  })
+
+  it("keeps the registry snapshot out of formatting and diffs", async () => {
+    const planned = await init({ questions })
+
+    expect(JSON.parse(written(planned, ".oxfmtrc.json")).ignorePatterns).toContain("shadcn-registry.json")
+    expect(written(planned, ".gitattributes")).toContain("shadcn-registry.json linguist-generated")
+    expect(written(await init(), ".gitattributes")).not.toContain("shadcn-registry.json")
+  })
+
+  it("adds to an app later without touching its starter files", async () => {
+    const planned = await planProject(applied({}, await init()), addRequest(["shadcn"]))
+
+    const changed = planned.operations.filter(
+      (operation) => operation.class === "seed" && operation.action !== "create"
+    )
+
+    expect(planned.status).toBe("planned")
+    expect(changed).toEqual([])
   })
 })
 
