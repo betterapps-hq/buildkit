@@ -5,7 +5,7 @@
 ```ts
 
 import { Combobox } from '@fluentui/react-components';
-import { ComponentProps } from 'react';
+import type { ComponentProps } from 'react';
 import { JSX } from 'react';
 import { RadioGroup } from '@fluentui/react-components';
 import { Rating } from '@fluentui/react-components';
