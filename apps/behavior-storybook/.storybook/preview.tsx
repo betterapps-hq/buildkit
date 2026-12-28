@@ -9,29 +9,7 @@ import "../src/styles.css"
 
 export default definePreview({
   parameters: {
-    layout: "fullscreen",
-    options: {
-      storySort: {
-        order: [
-          "Getting started",
-          ["Welcome", "Architecture"],
-          "Core",
-          ["*", ["Overview", "*"]],
-          "React",
-          ["*", ["Overview", "*"]],
-          "shadcn",
-          ["*", ["Overview", "*"]],
-          "Fluent UI",
-          ["*", ["Overview", "*"]],
-          "Routing",
-          ["Core", "React bindings", "React Router", "TanStack Router"],
-          "Tooling",
-          ["*", ["Overview", "*"]]
-        ],
-        method: "alphabetical",
-        includeNames: true
-      }
-    }
+    layout: "fullscreen"
   },
   decorators: [
     (Story, context) => (

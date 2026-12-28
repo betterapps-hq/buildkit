@@ -22,7 +22,10 @@ export const baseConfig: Omit<StorybookConfig, "stories"> = {
   },
   addons: [packageFolder("@storybook/addon-a11y"), packageFolder("@storybook/addon-vitest")],
   core: {
-    disableTelemetry: true
+    disableTelemetry: true,
+    // Collecting this metadata can hang `storybook build` forever on Windows: the `git` it runs waits on an output pipe
+    // that the TypeScript process reading components' props can inherit and keep open.
+    disableProjectJson: true
   }
 }
 
