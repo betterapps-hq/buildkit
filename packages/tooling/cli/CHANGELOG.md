@@ -1,8 +1,23 @@
 # Change Log - @buildkitgg/cli
 
-<!-- This log was last generated on Tue, 22 Dec 2026 13:27:53 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.7.0
+
+Mon, 28 Dec 2026 01:19:09 GMT
+
+### Minor changes
+
+- Bump @buildkitgg/catalog to v0.7.0
+- Bump @buildkitgg/scaffolder to v0.9.2
+
+### Patches
+
+- The guide covers what every new app starts with, the form library option and local URLs. (ajcraswell@gmail.com)
+- The guide covers new apps with Fluent UI. (ajcraswell@gmail.com)
+- The guide covers new apps with shadcn. (ajcraswell@gmail.com)
 
 ## 0.6.1
 

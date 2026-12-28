@@ -1,8 +1,16 @@
 # Change Log - @buildkitgg/shadcn-tanstack-form
 
-<!-- This log was last generated on Sun, 27 Dec 2026 12:02:39 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.2.1
+
+Mon, 28 Dec 2026 01:19:09 GMT
+
+### Patches
+
+- A first submit shows every field's error, even when one field already shows its own. (ajcraswell@gmail.com)
 
 ## 0.2.0
 
