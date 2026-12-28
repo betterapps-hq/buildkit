@@ -37,12 +37,12 @@ export function ciStep(
   return contribution
 }
 
-/** The steps every Buildkit workflow starts with: check out, then install with the app's pinned pnpm and Node 24. */
+/** The steps every Buildkit workflow starts with: check out, then install with the app's pinned pnpm and Node 26. */
 export function setupSteps(): CiStep[] {
   return [
     { id: "checkout", uses: "actions/checkout@v7", with: { "persist-credentials": false } },
     { id: "pnpm", uses: "pnpm/action-setup@v6" },
-    { id: "node", uses: "actions/setup-node@v7", with: { "node-version": 24, cache: "pnpm" } },
+    { id: "node", uses: "actions/setup-node@v7", with: { "node-version": 26, cache: "pnpm" } },
     { id: "install", run: "pnpm install --frozen-lockfile" }
   ]
 }
