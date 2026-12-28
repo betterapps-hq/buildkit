@@ -40,16 +40,19 @@ function base(ctx: TargetContext): Contribution[] {
     jsonKey("package.json", "/version", "0.0.0"),
     jsonKey("package.json", "/private", true),
     jsonKey("package.json", "/type", "module"),
-    jsonKey("package.json", "/packageManager", "pnpm@12.10.1"),
+    jsonKey("package.json", "/packageManager", "pnpm@12.31.0"),
     jsonKey("package.json", "/engines", { node: ">=24" }),
     { kind: "script", name: "dev", command: "vite dev" },
     { kind: "script", name: "build", command: "vite build" },
     { kind: "script", name: "preview", command: "vite preview" },
     { kind: "script", name: "typecheck", command: "tsc --noEmit" },
+    { kind: "script", name: "test", command: "vitest run" },
     { kind: "script", name: "lint", command: "oxlint --max-warnings=0" },
     { kind: "script", name: "format", command: "oxfmt" },
     { kind: "script", name: "format:check", command: "oxfmt --check" },
-    ...["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start"].map((name) => dependency(ctx, name)),
+    ...["react", "react-dom", "@tanstack/react-router", "@tanstack/react-start", "@buildkitgg/typescript-utils"].map(
+      (name) => dependency(ctx, name)
+    ),
     // Exact, unlike the catalog's caret ranges: the CLI carries the catalog, so `pnpm buildkit` runs the version that
     // made the app.
     { kind: "dependency", name: "@buildkitgg/cli", version: catalogVersion, dev: true },
@@ -62,11 +65,19 @@ function base(ctx: TargetContext): Contribution[] {
       "@types/react-dom",
       "@types/node",
       "oxlint",
-      "oxfmt"
+      "@buildkitgg/oxlint-config",
+      "oxfmt",
+      "vitest",
+      "happy-dom",
+      "@testing-library/react",
+      "@testing-library/dom",
+      "@testing-library/user-event",
+      "@testing-library/jest-dom"
     ].map((name) => dependency(ctx, name, true)),
     { kind: "json", path: "tsconfig.json", pointer: "/compilerOptions", op: "merge", value: compilerOptions },
-    jsonItems("tsconfig.json", "/compilerOptions/types", ["vite/client", "node"]),
-    jsonItems("tsconfig.json", "/include", ["src", "vite.config.ts"]),
+    // The reset makes JSON.parse and response.json() return `unknown`, and `.filter(Boolean)` drop falsy types.
+    jsonItems("tsconfig.json", "/compilerOptions/types", ["@buildkitgg/typescript-utils/reset", "vite/client", "node"]),
+    jsonItems("tsconfig.json", "/include", ["src", "vite.config.ts", "vitest.config.ts", "oxlint.config.ts"]),
     {
       kind: "lines",
       path: ".gitignore",
@@ -77,15 +88,6 @@ function base(ctx: TargetContext): Contribution[] {
       path: ".gitattributes",
       lines: ["* text=auto eol=lf", ...generatedPaths.map((path) => `${path} linguist-generated`)]
     },
-    file(
-      ".oxlintrc.json",
-      json({
-        $schema: "./node_modules/oxlint/configuration_schema.json",
-        plugins: ["typescript", "react", "jsx-a11y", "import", "oxc", "unicorn"],
-        categories: { correctness: "error" },
-        ignorePatterns: ["dist/**", ".output/**", ...generatedPaths]
-      })
-    ),
     file(
       ".oxfmtrc.json",
       json({
@@ -101,15 +103,19 @@ function base(ctx: TargetContext): Contribution[] {
       })
     ),
     fromTemplate(`tanstack-start/${mode}`, "vite.config.ts"),
+    fromTemplate(common, "vitest.config.ts"),
+    fromTemplate(common, "oxlint.config.ts"),
     fromTemplate(common, "src/start.ts"),
     fromTemplate(common, "src/router.tsx"),
     fromTemplate(common, "src/client.tsx"),
     fromTemplate(common, "src/routes/__root.tsx"),
     fromTemplate(common, "src/app/providers.tsx"),
     fromTemplate(common, "src/components/route-states.tsx"),
+    fromTemplate(common, "src/testing/setup.ts"),
     fromTemplate(common, "src/styles.css"),
     file("src/app/site.ts", appName(ctx.project.name)),
     fromTemplate(common, "src/routes/index.tsx", "sample"),
+    fromTemplate(common, "src/components/route-states.test.tsx", "sample"),
     fromTemplate(common, "AGENTS.md", "sample"),
     fromTemplate(common, "README.md", "sample"),
     { kind: "command", run: "pnpm install", when: "after-apply", why: "Install dependencies", setup: true },

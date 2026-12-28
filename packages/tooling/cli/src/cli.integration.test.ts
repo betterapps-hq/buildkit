@@ -95,7 +95,7 @@ describe("buildkit create", () => {
     const description = JSON.parse(result.out)
     expect(description.templates.map((template: { id: string }) => template.id)).toEqual(["app"])
     const questions = description.templates[0].questionsByMode.ssr.map((question: { id: string }) => question.id)
-    expect(questions).toEqual(["ui", "i18n"])
+    expect(questions).toEqual(["ui", "i18n", "urls"])
   })
 })
 

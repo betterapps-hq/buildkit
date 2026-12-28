@@ -18,9 +18,17 @@ pnpm lint
 pnpm format:check
 pnpm build
 pnpm typecheck
+pnpm test
 ```
 
 `pnpm build` also writes `src/routeTree.gen.ts`, the route tree that `pnpm typecheck` reads. Commit it.
+
+`oxlint.config.ts` holds the lint rules. They start from `@buildkitgg/oxlint-config`, and yours go under `rules`. Tests
+run in Vitest with Testing Library, from any `*.test.ts` or `*.test.tsx` file in `src`. `src/testing/setup.ts` runs
+before each file.
+
+`@buildkitgg/typescript-utils` has everyday utilities and type helpers in one import. It also makes `JSON.parse` and
+`response.json()` return `unknown`, so TypeScript asks you to check outside data before you use it.
 
 ## What Buildkit manages
 

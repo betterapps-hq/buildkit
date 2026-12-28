@@ -45,21 +45,21 @@ describe("the catalog", () => {
     expect(loose).toEqual([])
   })
 
-  it("asks about a UI library, then localization", () => {
+  it("asks about a UI library, then localization, then a local URL", () => {
     const [template] = describeCatalog(catalog).templates
     expect(template?.id).toBe("app")
-    expect(template?.questionsByMode.ssr?.map((question) => question.id)).toEqual(["ui", "i18n"])
+    expect(template?.questionsByMode.ssr?.map((question) => question.id)).toEqual(["ui", "i18n", "urls"])
     expect(template?.required.map((addon) => addon.id)).toEqual(["@buildkit/ci"])
     expect(template?.questionsByMode.ssr?.[0]?.choices).toEqual([
       {
         id: "@buildkit/shadcn",
         label: "shadcn",
-        hint: "Components on Base UI, Tailwind CSS and TanStack Form fields"
+        hint: "Components on Base UI, with Tailwind CSS"
       },
       {
         id: "@buildkit/fluentui",
         label: "Fluent UI",
-        hint: "Microsoft's Fluent UI v9 components and TanStack Form fields"
+        hint: "Microsoft's Fluent UI v9 components"
       }
     ])
     expect(template?.questionsByMode.ssr?.[1]?.choices).toEqual([
@@ -155,7 +155,14 @@ describe("the TanStack Start target", () => {
     const planned = await init({ questions: { i18n: ["@buildkit/i18n"] } })
     const workflow = written(planned, ".github/workflows/ci.yml")
 
-    for (const run of ["pnpm buildkit check", "pnpm lint", "pnpm format:check", "pnpm build", "pnpm typecheck"]) {
+    for (const run of [
+      "pnpm buildkit check",
+      "pnpm lint",
+      "pnpm format:check",
+      "pnpm build",
+      "pnpm typecheck",
+      "pnpm test"
+    ]) {
       expect(workflow).toContain(`run: ${run}`)
     }
 
@@ -168,10 +175,90 @@ describe("the TanStack Start target", () => {
     expect(formatter.ignorePatterns).not.toEqual(expect.arrayContaining(["package.json"]))
     expect(formatter.ignorePatterns).not.toEqual(expect.arrayContaining(["tsconfig.json"]))
     // The engine lays these out as the formatter does: short lists on one line, package.json as JSON.stringify writes it.
-    expect(written(planned, "tsconfig.json")).toContain('"include": ["src", "vite.config.ts", "lingui.config.ts"]')
+    expect(written(planned, "tsconfig.json")).toContain(
+      '"include": ["src", "vite.config.ts", "vitest.config.ts", "oxlint.config.ts", "lingui.config.ts"]'
+    )
     expect(written(planned, "package.json")).toBe(
       `${JSON.stringify(JSON.parse(written(planned, "package.json")), null, 2)}\n`
     )
+  })
+})
+
+describe("the tools every app starts with", () => {
+  it("lints with Buildkit's rules, and leaves the generated files out", async () => {
+    const planned = await init()
+    const config = written(planned, "oxlint.config.ts")
+
+    expect(config).toContain('import base from "@buildkitgg/oxlint-config/base"')
+    expect(config).toContain("extends: [base]")
+    expect(config).toContain('"src/generated/buildkit/**", "src/routeTree.gen.ts"')
+    expect(packageJson(planned).devDependencies["@buildkitgg/oxlint-config"]).toBeDefined()
+  })
+
+  it("installs the utilities and turns on their stricter built-in types", async () => {
+    const planned = await init()
+
+    expect(packageJson(planned).dependencies["@buildkitgg/typescript-utils"]).toBeDefined()
+    expect(JSON.parse(written(planned, "tsconfig.json")).compilerOptions.types).toContain(
+      "@buildkitgg/typescript-utils/reset"
+    )
+  })
+
+  it("compiles tests with the add-ons' plugins, so translated text works in them", async () => {
+    const config = written(await init(), "vitest.config.ts")
+
+    expect(config).toContain("plugins: [...vitePlugins.pre, react({ compiler: true })]")
+  })
+})
+
+describe("the UI libraries", () => {
+  const libraries = [
+    { library: "shadcn", addon: "@buildkit/shadcn" },
+    { library: "fluentui", addon: "@buildkit/fluentui" }
+  ]
+
+  const uiPaths = ["provider.tsx", "theme.ts", "theme-select.tsx", "modals.ts", "alerts.ts"].map(
+    (name) => `src/ui/${name}`
+  )
+
+  it.each(libraries)("gives an app with $library themes, dialogs and alerts", async ({ library, addon }) => {
+    for (const mode of ["ssr", "spa"]) {
+      const planned = await init({ mode, questions: { ui: [addon] } })
+      const { dependencies } = packageJson(planned)
+
+      for (const name of ["theme", "modals-manager", "alerts-manager"]) {
+        const dependency = `@buildkitgg/${library}-${name}`
+        expect(dependencies[dependency]).toBe(`^${catalog.versions?.[dependency]}`)
+      }
+
+      expect(paths(planned)).toEqual(expect.arrayContaining(uiPaths))
+      expect(written(planned, generated.client)).toContain(`framework: [appProvidersById["${addon}/ui"]]`)
+    }
+  })
+
+  it.each(libraries)("uses the form library you choose with $library", async ({ library, addon }) => {
+    const questions = { ui: [addon] }
+    const tanstack = await init({ questions })
+    const hookForm = await init({ questions, options: { [addon]: { forms: "react-hook-form" } } })
+
+    expect(packageJson(tanstack).dependencies).toHaveProperty([`@buildkitgg/${library}-tanstack-form`])
+    expect(packageJson(tanstack).dependencies).not.toHaveProperty("react-hook-form")
+    expect(written(tanstack, "src/routes/example-form.tsx")).toContain('from "@tanstack/react-form"')
+
+    expect(packageJson(hookForm).dependencies).toHaveProperty([`@buildkitgg/${library}-react-hook-form`])
+    expect(packageJson(hookForm).dependencies).not.toHaveProperty(["@tanstack/react-form"])
+    expect(written(hookForm, "src/routes/example-form.tsx")).toContain('from "react-hook-form"')
+  })
+})
+
+describe("the local URL add-on", () => {
+  it("adds its own script and leaves pnpm dev alone", async () => {
+    const planned = await init({ questions: { urls: ["@buildkit/dev-domains"] } })
+    const { scripts } = JSON.parse(written(planned, "package.json"))
+
+    expect(scripts.dev).toBe("vite dev")
+    expect(scripts["dev:url"]).toBe("dev-domains run app")
+    expect(JSON.parse(written(await init(), "package.json")).scripts).not.toHaveProperty(["dev:url"])
   })
 })
 
@@ -190,7 +277,7 @@ describe("the localization add-on", () => {
     expect(paths(planned)).toEqual(expect.arrayContaining(["src/locales/en.po", "src/locales/fr.po"]))
     expect(paths(planned)).not.toContain("src/i18n/browser.ts")
     const steps = [...written(planned, ".github/workflows/ci.yml").matchAll(/- id: (\S+)/g)].map((found) => found[1])
-    expect(steps.slice(steps.indexOf("format"))).toEqual(["format", "translations", "build", "typecheck"])
+    expect(steps.slice(steps.indexOf("format"))).toEqual(["format", "translations", "build", "typecheck", "test"])
   })
 
   it("detects the locale in the browser before the first render on a single-page app", async () => {
@@ -344,15 +431,12 @@ describe("the Fluent UI add-on", () => {
     }
   })
 
-  it("gives every page Fluent's theme and a sample form, in both modes", async () => {
+  it("links its stylesheet and writes a sample form, in both modes", async () => {
     for (const mode of ["ssr", "spa"]) {
       const planned = await init({ mode, questions })
 
-      expect(written(planned, generated.client)).toContain('framework: [appProvidersById["@buildkit/fluentui/theme"]]')
       expect(written(planned, generated.client)).toContain('from "../../styles/fluentui.css?url"')
-      expect(paths(planned)).toEqual(
-        expect.arrayContaining(["src/fluentui/provider.tsx", "src/styles/fluentui.css", "src/routes/example-form.tsx"])
-      )
+      expect(paths(planned)).toEqual(expect.arrayContaining(["src/styles/fluentui.css", "src/routes/example-form.tsx"]))
     }
   })
 
@@ -365,18 +449,18 @@ describe("the Fluent UI add-on", () => {
     const browser = await init({ mode: "spa", questions })
 
     expect(written(browser, generated.server)).not.toContain("fluentui")
-    expect(paths(browser)).not.toEqual(expect.arrayContaining(["src/fluentui/server.ts"]))
-    expect(paths(browser)).not.toEqual(expect.arrayContaining(["src/fluentui/renderer.tsx"]))
+    expect(paths(browser)).not.toEqual(expect.arrayContaining(["src/ui/server.ts"]))
+    expect(paths(browser)).not.toEqual(expect.arrayContaining(["src/ui/renderer.tsx"]))
   })
 
   it("follows the locale's direction when localization is added later", async () => {
     const project = applied({}, await init({ questions }))
-    expect(project["src/fluentui/provider.tsx"]).not.toContain("dir=")
+    expect(project["src/ui/provider.tsx"]).not.toContain("dir=")
 
     const planned = await planProject(project, addRequest(["i18n"]))
 
     expect(planned.status).toBe("planned")
-    expect(written(planned, "src/fluentui/provider.tsx")).toContain("dir={dir}")
+    expect(written(planned, "src/ui/provider.tsx")).toContain("dir={dir}")
   })
 
   it("adds to an app later without touching its starter files", async () => {
@@ -406,6 +490,8 @@ describe("the Fluent UI add-on", () => {
     const next = applied(project, swapped)
 
     expect(next["src/styles/shadcn.css"]).toBeUndefined()
+    // Pages import the theme, dialogs and alerts from the same files whichever library the app uses.
+    expect(next["src/ui/modals.ts"]).toContain("@buildkitgg/fluentui-modals-manager")
     expect(next["src/routes/example-form.tsx"]).toBe(project["src/routes/example-form.tsx"])
     expect(JSON.parse(next["package.json"] ?? "").scripts.postinstall).toBeUndefined()
   })

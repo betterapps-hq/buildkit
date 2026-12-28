@@ -11,8 +11,8 @@ messages. Buildkit connects the two, and fixes the controls that don't work in a
 Everything a UI library's form packages share lives in its `-form-controls` package, which doesn't depend on a form
 library. The packages above it hold only what differs: the `form` prop, the names each field accepts, and validation.
 
-A new app from `buildkit create` can start with shadcn or Fluent UI. Either one comes with TanStack Form, that library's
-`-tanstack-form` package and a sample form. See the [catalog](../packages/tooling/catalog/README.md).
+A new app from `buildkit create` can start with shadcn or Fluent UI. Either one comes with its form fields and a sample
+form, on TanStack Form or React Hook Form. See the [catalog](../packages/tooling/catalog/README.md).
 
 ## The form
 

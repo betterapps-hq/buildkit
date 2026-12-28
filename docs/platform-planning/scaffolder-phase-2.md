@@ -58,7 +58,7 @@ A Buildkit app inits, adds i18n, and upgrades.
 | -------------------------- | ------ | -------------- | -------------------------------- | -------------------------- |
 | `vite.plugins`             | list   | `config.ts`    | `vite.config.ts`                 | i18n and shadcn (`pre`)    |
 | `server.requestMiddleware` | chain  | `server.ts`    | `src/start.ts`, after CSRF       | i18n and fluentui on `ssr` |
-| `app.providers`            | nest   | `client.ts`    | `src/app/providers.tsx`          | fluentui                   |
+| `app.providers`            | nest   | `client.ts`    | `src/app/providers.tsx`          | shadcn and fluentui        |
 | `app.bootstrap`            | list   | `client.ts`    | `src/client.tsx`, before hydrate | i18n on `spa`              |
 | `router.wrappers`          | wrap   | `client.ts`    | `getRouter()`                    | i18n                       |
 | `router.rewrite`           | single | `client.ts`    | `createRouter({ rewrite })`      | i18n with `localizedUrls`  |
@@ -69,10 +69,11 @@ Generated files are under `src/generated/buildkit/`. Every point is rendered at 
 files, `package.json`, `tsconfig.json` and new files.
 
 **Base files:** `package.json` and `tsconfig.json` (shared, by key); `.gitignore` and `.gitattributes` (lines);
-`.oxlintrc.json`, `.oxfmtrc.json`, `vite.config.ts`, `src/start.ts`, `src/router.tsx`, `src/client.tsx`,
-`src/routes/__root.tsx`, `src/app/providers.tsx`, `src/app/site.ts`, `src/components/route-states.tsx` and
-`src/styles.css` (seed); `src/routes/index.tsx`, `README.md` and `AGENTS.md` (sample). `src/routeTree.gen.ts` is the
-router's own: `pnpm build` or `pnpm dev` writes it, and the plan lists that command.
+`oxlint.config.ts`, `.oxfmtrc.json`, `vite.config.ts`, `vitest.config.ts`, `src/testing/setup.ts`, `src/start.ts`,
+`src/router.tsx`, `src/client.tsx`, `src/routes/__root.tsx`, `src/app/providers.tsx`, `src/app/site.ts`,
+`src/components/route-states.tsx` and `src/styles.css` (seed); `src/routes/index.tsx`,
+`src/components/route-states.test.tsx`, `README.md` and `AGENTS.md` (sample). `src/routeTree.gen.ts` is the router's
+own: `pnpm build` or `pnpm dev` writes it, and the plan lists that command.
 
 ## The template, questions and add-ons
 
@@ -83,20 +84,26 @@ One template, `app`. Ids drop cloud names, since they're written into `buildkit.
 | Mode            | `ssr`, `spa`                             | asked   |
 | UI library      | `@buildkit/shadcn`, `@buildkit/fluentui` | no      |
 | Localization    | `@buildkit/i18n`                         | no      |
+| Local URL       | `@buildkit/dev-domains`                  | no      |
 | Always included | `@buildkit/ci`                           |         |
 
 **`@buildkit/ci`** writes `.github/workflows/ci.yml` as keyed YAML: one `verify` job whose steps are keyed by `id`
-(checkout, pnpm, Node 24, install, `buildkit check`, lint, format check, build, type-check). Add-ons append their own.
+(checkout, pnpm, Node 24, install, `buildkit check`, lint, format check, build, type-check, test). Add-ons append their
+own.
 
-**`@buildkit/shadcn`** adds shadcn's components on Base UI through `@buildkitgg/shadcn-sync`, with Tailwind CSS v4,
-Lucide and the `@buildkitgg/shadcn-tanstack-form` fields. A `postinstall` builds the components, `src/styles/shadcn.css`
-(seed) imports Tailwind and their stylesheet, and `src/routes/example-form.tsx` (sample) is a form to start from. The
-[catalog README](../../packages/tooling/catalog/README.md#shadcn) describes it.
+**`@buildkit/shadcn`** adds shadcn's components on Base UI through `@buildkitgg/shadcn-sync`, with Tailwind CSS v4, and
+Lucide. A `postinstall` builds the components, and `src/styles/shadcn.css` (seed) imports Tailwind and their stylesheet.
+The [catalog README](../../packages/tooling/catalog/README.md#shadcn) describes it.
 
-**`@buildkit/fluentui`** adds Fluent UI v9 with its light theme and the `@buildkitgg/fluentui-tanstack-form` fields. A
-provider in `src/fluentui/` (seed) wraps every page, and on `ssr` request middleware sends each page's styles in its
-`<head>`. The [catalog README](../../packages/tooling/catalog/README.md#fluent-ui) describes it. Both UI libraries
-provide `ui` and conflict over it, so adding one to an app with the other plans a replacement.
+**`@buildkit/fluentui`** adds Fluent UI v9. On `ssr`, request middleware sends each page's styles in its `<head>`. The
+[catalog README](../../packages/tooling/catalog/README.md#fluent-ui) describes it. Both UI libraries provide `ui` and
+conflict over it, so adding one to an app with the other plans a replacement.
+
+Both also write a provider, a theme, a theme menu, a modal manager and an alert manager to `src/ui/` (seed), under the
+same names, and a sample form that uses them. Their `forms` option (asked) picks TanStack Form or React Hook Form.
+
+**`@buildkit/dev-domains`** adds a `dev:url` script that serves the app at a stable local address. It's a question
+because the address needs a one-time setup on each computer.
 
 **`@buildkit/i18n`** writes Lingui into the app as code you own (research §4.7), starting from Lingui's TanStack Start
 example. Options: `sourceLocale`, `locales` (asked), `detection` (`url`, `cookie`, `header`, in order) and
@@ -121,12 +128,9 @@ is redirected to `/fr`, because the rewrite gives the page its canonical address
 
 ## What the generated app depends on
 
-All pinned exactly, each on npm for at least a day on 2026-10-29: `react` and `react-dom` 19.3.1,
-`@tanstack/react-router` 1.170.46, `@tanstack/react-start` 1.169.4, `vite` 8.3.5, `@vitejs/plugin-react` 6.1.2,
-`oxc-transform-react` 0.155.0, `typescript` 7.0.2, `@types/react` and `@types/react-dom` 19.3.0, `@types/node` 24.19.2,
-`oxlint` 1.89.0, `oxfmt` 0.74.0. The i18n add-on adds `@lingui/core`, `@lingui/react`, `@lingui/cli` and
-`@lingui/vite-plugin` 6.10.1. The shadcn and Fluent UI add-ons' packages are pinned in
-`packages/tooling/catalog/src/versions.ts`.
+`packages/tooling/catalog/src/versions.ts` pins every package at one version that has been on npm for at least a day.
+The target adds React, TanStack Start and Router, Vite with the React Compiler, TypeScript, Oxlint with
+`@buildkitgg/oxlint-config`, Oxfmt, `@buildkitgg/typescript-utils`, and Vitest with happy-dom and Testing Library.
 
 ## Tests
 

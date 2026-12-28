@@ -1,12 +1,13 @@
 import { spawn } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { availableParallelism, tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
+import { z } from "zod"
 
 // pnpm --filter @buildkitgg/cli test:smoke [--case <name>,...] [--out <folder>] [--list]
-// Generates Buildkit apps with the built CLI, then installs, checks, lints, formats, builds and type-checks each one.
+// Generates Buildkit apps with the built CLI, then installs, checks, lints, formats, builds, type-checks and tests each one.
 // The Buildkit packages come from tarballs packed from this checkout, so each app installs what npm would ship.
 // Build first: pnpm exec vp run --cache --filter @buildkitgg/cli... build
 
@@ -36,7 +37,7 @@ interface SmokeCase {
 const cases: SmokeCase[] = [
   {
     name: "ssr",
-    create: ["--mode", "ssr"],
+    create: ["--mode", "ssr", "--urls", "dev-domains"],
     after: [],
     scripts: [],
     probes: [
@@ -65,13 +66,15 @@ const cases: SmokeCase[] = [
     fetchesRegistry: true,
     probes: [
       { path: "/", status: 200, contains: '<link rel="stylesheet" href="/assets/shadcn-' },
-      { path: "/example-form", status: 200, contains: 'data-slot="field"' }
+      { path: "/example-form", status: 200, contains: 'data-slot="field"' },
+      // The theme script runs before the page's content.
+      { path: "/example-form", status: 200, contains: "<body><script>" }
     ]
   },
   {
     name: "spa-add-shadcn",
     create: ["--mode", "spa", "--with", "i18n"],
-    after: [["add", "shadcn"]],
+    after: [["add", "shadcn", "--set", "shadcn.forms=react-hook-form"]],
     scripts: ["i18n:check"],
     fetchesRegistry: true
   },
@@ -83,10 +86,16 @@ const cases: SmokeCase[] = [
     probes: [
       { path: "/", status: 200, contains: '<html lang="en" dir="ltr">' },
       { path: "/example-form", status: 200, contains: 'data-make-styles-rehydration="true"' },
-      { path: "/ar/example-form", status: 200, contains: '<div dir="rtl"' }
+      { path: "/ar/example-form", status: 200, contains: '<div dir="rtl"' },
+      { path: "/example-form", status: 200, contains: "html.dark [data-page-theme]{--" }
     ]
   },
-  { name: "spa-add-fluentui", create: ["--mode", "spa"], after: [["add", "fluentui"]], scripts: [] }
+  {
+    name: "spa-fluentui-hook-form",
+    create: ["--mode", "spa", "--ui", "fluentui", "--set", "fluentui.forms=react-hook-form"],
+    after: [],
+    scripts: []
+  }
 ]
 
 const { values: flags } = parseArgs({
@@ -167,33 +176,66 @@ function pnpm(args: string[], cwd: string, log: string[], ci?: string): Promise<
     : run(`pnpm ${args.join(" ")}`, script, args, cwd, log, ci)
 }
 
-// Pack the Buildkit packages the apps depend on, as npm would ship them. Packing builds each one, so a package comes
-// after those it imports.
+// Pack the Buildkit packages the apps depend on, as npm would ship them. Packing builds each one, so a package comes in a
+// later group than those it imports, and each group packs together.
 const tarballs = join(work, "packages")
 
 mkdirSync(tarballs)
 
 const packed: Record<string, string> = {}
 
-for (const [name, folder] of [
-  ["@buildkitgg/scaffolder", "tooling/scaffolder"],
-  ["@buildkitgg/catalog", "tooling/catalog"],
-  ["@buildkitgg/cli", "tooling/cli"],
-  ["@buildkitgg/shadcn-sync", "shadcn/shadcn-sync"],
-  ["@buildkitgg/shadcn-form-controls", "shadcn/shadcn-form-controls"],
-  ["@buildkitgg/shadcn-tanstack-form", "shadcn/shadcn-tanstack-form"],
-  ["@buildkitgg/fluentui-form-controls", "fluentui/fluentui-form-controls"],
-  ["@buildkitgg/fluentui-tanstack-form", "fluentui/fluentui-tanstack-form"]
-] as const) {
-  const before = new Set(readdirSync(tarballs))
-  await pnpm(["pack", "--pack-destination", tarballs], join(packages, folder), [])
-  const file = readdirSync(tarballs).find((entry) => !before.has(entry))
+const manifest = z.object({ name: z.string(), version: z.string() })
 
-  if (!file) {
+async function pack(folder: string): Promise<void> {
+  const source = join(packages, folder)
+  const { name, version } = manifest.parse(JSON.parse(readFileSync(join(source, "package.json"), "utf8")))
+  await pnpm(["pack", "--pack-destination", tarballs], source, [])
+  const file = join(tarballs, `${name.replace("@", "").replace("/", "-")}-${version}.tgz`)
+
+  if (!existsSync(file)) {
     throw new Error(`pnpm pack wrote no tarball for ${name}.`)
   }
 
-  packed[name] = join(tarballs, file)
+  packed[name] = file
+}
+
+for (const group of [
+  [
+    "tooling/scaffolder",
+    "tooling/dev-domains",
+    "tooling/oxlint-plugin-anti-slop",
+    "core/typescript-utils",
+    "core/theme-core",
+    "core/modal-core",
+    "core/alert-core"
+  ],
+  [
+    "tooling/catalog",
+    "tooling/oxlint-config",
+    "shadcn/shadcn-sync",
+    "shadcn/shadcn-form-controls",
+    "fluentui/fluentui-form-controls",
+    "react/react-theme",
+    "react/react-modals",
+    "react/react-alerts"
+  ],
+  [
+    "tooling/cli",
+    "shadcn/shadcn-tanstack-form",
+    "shadcn/shadcn-react-hook-form",
+    "shadcn/shadcn-theme",
+    "shadcn/shadcn-modals-manager",
+    "shadcn/shadcn-alerts-manager"
+  ],
+  [
+    "fluentui/fluentui-tanstack-form",
+    "fluentui/fluentui-react-hook-form",
+    "fluentui/fluentui-theme",
+    "fluentui/fluentui-modals-manager",
+    "fluentui/fluentui-alerts-manager"
+  ]
+]) {
+  await Promise.all(group.map((folder) => pack(folder)))
 }
 
 const overrides = [
@@ -247,7 +289,7 @@ async function check(entry: SmokeCase): Promise<Result> {
       steps.push("install as CI does")
     }
 
-    for (const script of ["buildkit check", "lint", "format:check", "build", "typecheck", ...entry.scripts]) {
+    for (const script of ["buildkit check", "lint", "format:check", "build", "typecheck", "test", ...entry.scripts]) {
       await pnpm(script.split(" "), project, log)
       steps.push(script)
     }
@@ -298,12 +340,21 @@ function elapsed(since: number): number {
 print(`Smoke-testing ${selected.length} case(s) in ${work}`)
 
 const results: Result[] = []
+const waiting = [...selected]
 
-for (const entry of selected) {
-  const result = await check(entry)
-  results.push(result)
-  print(`${result.status.padEnd(8)} ${result.name} (${result.seconds}s): ${result.detail}`)
+/** Checks the cases that are waiting, one after another. */
+async function checkWaiting(): Promise<void> {
+  for (let entry = waiting.shift(); entry; entry = waiting.shift()) {
+    const result = await check(entry)
+    results.push(result)
+    print(`${result.status.padEnd(8)} ${result.name} (${result.seconds}s): ${result.detail}`)
+  }
 }
+
+// Each case has its own folder, so a few run at once: two on a CI machine, and four at most.
+const jobs = Math.min(4, Math.max(2, Math.floor(availableParallelism() / 4)))
+
+await Promise.all(Array.from({ length: jobs }, () => checkWaiting()))
 
 writeFileSync(join(work, "results.json"), `${JSON.stringify(results, null, 2)}\n`)
 
