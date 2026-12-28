@@ -6,7 +6,7 @@
       "entry": ["scripts/generate.ts", "content/.vitepress/config.ts", "content/.vitepress/theme/index.ts"]
     },
     "apps/site": {
-      "entry": ["src/main.tsx", "src/prerender.tsx", "vite.config.ts"]
+      "entry": ["src/main.tsx", "src/prerender.tsx", "cloudflare.config.ts", "vite.config.ts"]
     },
     "packages/tooling/api-tools": {
       "entry": ["src/reports.ts"]
