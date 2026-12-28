@@ -5,15 +5,12 @@ import { documentationSections, packagePages, type PackageEntry } from "../../na
 
 const catalogFile = new URL("../catalog.json", import.meta.url)
 const catalog: PackageEntry[] = existsSync(catalogFile) ? JSON.parse(readFileSync(catalogFile, "utf8")) : []
-const base = `${process.env.PAGES_BASE ?? "/"}docs/`
-
-const origin =
-  process.env.PAGES_ORIGIN ?? (process.env.NODE_ENV === "production" ? "https://buildkit.gg" : "http://127.0.0.1:4178")
+const origin = process.env.NODE_ENV === "production" ? "https://buildkit.gg" : "http://127.0.0.1:4178"
 
 export default defineConfig({
   title: "Buildkit",
   description: "Package guides and generated TypeScript API reference.",
-  base,
+  base: "/docs/",
   outDir: fileURLToPath(new URL("../../dist/site", import.meta.url)),
   cleanUrls: true,
   lastUpdated: false,
@@ -27,12 +24,9 @@ export default defineConfig({
       { text: "API reference", link: "/reference/" },
       {
         text: "Examples",
-        link:
-          process.env.NODE_ENV === "production"
-            ? `${origin}${process.env.PAGES_BASE ?? "/"}storybook/`
-            : "http://127.0.0.1:6009/"
+        link: process.env.NODE_ENV === "production" ? `${origin}/storybook/` : "http://127.0.0.1:6009/"
       },
-      { text: "Buildkit.gg", link: `${origin}${process.env.PAGES_BASE ?? "/"}` }
+      { text: "Buildkit.gg", link: `${origin}/` }
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/betterapps-hq/buildkit" }],
     search: { provider: "local" },
