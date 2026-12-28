@@ -11,28 +11,20 @@ Run `pnpm --filter @buildkitgg/site dev` and `pnpm --filter @buildkitgg/behavior
 terminals. For reference docs, run `pnpm check:api`, `pnpm --filter @buildkitgg/docs generate`, then
 `pnpm --filter @buildkitgg/docs dev`. The landing page links to these local servers during development.
 
-## GitHub Pages
+## Cloudflare
 
-The `Publish Buildkit website` workflow (`.github/workflows/pages.yml`) runs on every push to `main`. It runs
-`pnpm verify`, which also builds Storybook, then builds the website and reference docs for the configured Pages URL,
-copies Storybook and the docs into the site's `dist`, uploads it as one artifact, and deploys it through the
-`github-pages` environment. Deployment uses GitHub's Pages OIDC token, without a personal access token. CI runs the same
-API check (`pnpm check:api`), and a package release waits for CI to pass.
+A Cloudflare Worker named `buildkit-website` serves the site as static files, without any server code.
+`apps/site/cloudflare.config.ts` has its name, domain and settings, and `apps/site/public/_headers` has its response
+headers. The [site README](../apps/site/README.md#security-headers) explains the security headers.
 
-Before the first deployment, select **GitHub Actions** as the repository's Pages source. Configure **buildkit.gg** as
-the custom domain in Pages settings, verify domain ownership, and apply the DNS records described in
-[GitHub's custom-domain instructions](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site).
-Enable HTTPS once GitHub has issued the certificate. Custom-workflow deployments use the repository's domain setting; a
-checked-in CNAME file does not configure it.
+The `Publish Buildkit website` workflow (`.github/workflows/website.yml`) runs on every push to `main`. It runs
+`pnpm verify`, which builds the website, Storybook and reference docs, copies Storybook and the docs into the site's
+`dist`, and deploys it with `cf deploy`. CI runs the same API check (`pnpm check:api`), and a package release waits for
+CI to pass.
 
-The workflow reads the configured Pages base path, so assets and Storybook links also work at the default `/buildkit/`
-project URL. Canonical and social URLs target buildkit.gg. A local build never deploys or changes DNS.
-
-## Security policies
-
-GitHub Pages can't send custom response headers, so the landing page carries its content security policy and referrer
-policy as meta tags. See the [site README](../apps/site/README.md#security) for what the policy allows. It covers only
-the landing page. The reference docs and Storybook use inline scripts and have no policy of their own.
+The deploy job uses the `website` environment in GitHub. It needs the `CLOUDFLARE_ACCOUNT_ID` variable and the
+`CLOUDFLARE_API_TOKEN` secret, a token that can edit Workers in the account and Workers routes in the `buildkit.gg`
+zone.
 
 ## Documentation boundaries
 
@@ -50,10 +42,9 @@ navigation definition.
 
 ## Domain and visual identity
 
-GitHub Pages hosts the site, and Cloudflare manages DNS for `buildkit.gg`: the apex and `www` records point at GitHub
-Pages as DNS-only records. To set the domain up again, configure the custom domain in GitHub first, then point the
-records at GitHub Pages in Cloudflare. Keep them DNS-only during GitHub's domain and certificate verification, then
-verify HTTPS and the canonical redirect. Use the Cloudflare `cf` CLI for DNS changes.
+Cloudflare manages DNS and certificates for `buildkit.gg`. The domain belongs to the Worker, which creates its DNS
+record on deploy. `www` has a proxied record of its own, and a redirect rule in the zone sends it to
+`https://buildkit.gg` with the same path. The zone redirects HTTP to HTTPS. Use the `cf` CLI for changes to the zone.
 
 The landing page uses Geist and Geist Mono. Its wordmark and favicon share a folded blue b. The **Landing v4** page in
 [Pen](https://pen.dev) has the desktop and phone layouts and the source of the page's artwork.

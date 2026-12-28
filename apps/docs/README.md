@@ -33,5 +33,5 @@ are.
 
 ## Deployment
 
-The Pages workflow publishes `dist/site` under `/docs/`, beside the landing page and Storybook. Set `PAGES_BASE` to the
-deployment base path for project Pages hosting. VitePress and Microsoft's tools are development dependencies only.
+The website workflow publishes `dist/site` under `/docs/`, beside the landing page and Storybook. VitePress and
+Microsoft's tools are development dependencies only. See [website operations](../../docs/website.md).

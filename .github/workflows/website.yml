@@ -1,0 +1,63 @@
+name: Publish Buildkit website
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: website
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Verify packages and build the website
+        run: pnpm verify
+      - name: Add Storybook and the reference docs to the website
+        run: |
+          cp -r apps/behavior-storybook/storybook-static apps/site/dist/storybook
+          cp -r apps/docs/dist/site apps/site/dist/docs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: website
+          path: apps/site/dist
+          retention-days: 7
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: website
+      url: https://buildkit.gg
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @buildkitgg/site --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: website
+          path: apps/site/dist
+      - name: Deploy the verified website
+        working-directory: apps/site
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: pnpm exec cf deploy ./dist
