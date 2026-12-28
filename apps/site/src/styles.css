@@ -113,6 +113,50 @@ p code {
   width: min(var(--content), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
+/* The browser skips these until they are near the screen. The heights stand in for theirs until then. */
+.layers,
+.dev-tools,
+.start,
+.footer {
+  content-visibility: auto;
+}
+.layers {
+  contain-intrinsic-height: auto 1085px;
+}
+.dev-tools {
+  contain-intrinsic-height: auto 4665px;
+}
+.start {
+  contain-intrinsic-height: auto 883px;
+}
+.footer {
+  contain-intrinsic-height: auto 436px;
+}
+@media (max-width: 1179px) {
+  .layers {
+    contain-intrinsic-height: auto 1831px;
+  }
+  .dev-tools {
+    contain-intrinsic-height: auto 6360px;
+  }
+  .start {
+    contain-intrinsic-height: auto 1190px;
+  }
+}
+@media (max-width: 640px) {
+  .layers {
+    contain-intrinsic-height: auto 1793px;
+  }
+  .dev-tools {
+    contain-intrinsic-height: auto 6888px;
+  }
+  .start {
+    contain-intrinsic-height: auto 965px;
+  }
+  .footer {
+    contain-intrinsic-height: auto 705px;
+  }
+}
 .visually-hidden {
   position: absolute;
   width: 1px;

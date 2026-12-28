@@ -4,6 +4,8 @@ import type { Token } from "../../components/Code/tokenize"
 import { ToolSlab } from "./ToolSlab"
 import "./dev-domains.css"
 
+const assets = import.meta.env.BASE_URL
+
 const servers = [
   { name: "App", suffix: "" },
   { name: "Storybook", suffix: "-stories" },
@@ -51,7 +53,9 @@ export function DevDomains() {
     >
       <div className="worktrees-art">
         <img
-          src={`${import.meta.env.BASE_URL}worktrees.webp`}
+          src={`${assets}worktrees.webp`}
+          srcSet={`${assets}worktrees-1312.webp 1312w, ${assets}worktrees.webp 2400w`}
+          sizes="(max-width: 640px) 1040px, min(1312px, 100vw)"
           width="2400"
           height="1000"
           loading="lazy"

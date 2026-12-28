@@ -4,6 +4,8 @@ import { Code, type CodeLine } from "../components/Code/Code"
 import { PackageLink } from "../components/PackageLink"
 import "./package-layers.css"
 
+const assets = import.meta.env.BASE_URL
+
 const archive: CodeLine[] = [
   "import { createModalManager } from",
   '  "@buildkitgg/shadcn-modals-manager"',
@@ -84,7 +86,9 @@ export function PackageLayers() {
         <div>
           <div className="layers-art">
             <img
-              src={`${import.meta.env.BASE_URL}layers.webp`}
+              src={`${assets}layers.webp`}
+              srcSet={`${assets}layers-720.webp 720w, ${assets}layers.webp 1200w`}
+              sizes="min(700px, 135vw)"
               width="1200"
               height="1200"
               loading="lazy"
