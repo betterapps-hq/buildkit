@@ -8,6 +8,7 @@ import {
 } from "../manifest/catalog.js"
 import type { Answers, CatalogManifest } from "../manifest/types.js"
 import type { ResolveIssue, Selection } from "../resolve/resolve.js"
+import { titleInSentence } from "../resolve/titles.js"
 import { requestArgv } from "./argv.js"
 import type { DecisionChoice, Intent, PlanDecision, PlanRequest } from "./types.js"
 
@@ -150,7 +151,7 @@ export function issueDecision(
 
       return {
         id: `question:${issue.question}`,
-        message: `Which ${(question?.title ?? issue.question).toLowerCase()}?`,
+        message: `Which ${titleInSentence(question?.title ?? issue.question)}?`,
         choices: issue.candidates.map((id) => ({
           id,
           label: title(catalog, id),
@@ -164,7 +165,7 @@ export function issueDecision(
       const question = issue.candidates.map((id) => offering(template, id)).find((found) => found !== undefined)
 
       const needs = question
-        ? `a ${question.title.toLowerCase()}. ${question.choose ?? `Which ${question.title.toLowerCase()}?`}`
+        ? `a ${titleInSentence(question.title)}. ${question.choose ?? `Which ${titleInSentence(question.title)}?`}`
         : `an add-on that provides ${issue.capability}. Which one?`
 
       return {
@@ -202,7 +203,9 @@ export function issueDecision(
       const question = offering(template, installed)
 
       const noun =
-        question && question.id === offering(template, incoming)?.id ? question.title.toLowerCase() : issue.capability
+        question && question.id === offering(template, incoming)?.id
+          ? titleInSentence(question.title)
+          : issue.capability
 
       const lead = Object.hasOwn(findAddon(catalog, installed)?.provides ?? {}, issue.capability)
         ? `${title(catalog, installed)} is your ${noun}.`

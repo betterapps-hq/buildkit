@@ -18,8 +18,10 @@ export function getRouter() {
     defaultErrorComponent: RouteError,
     defaultNotFoundComponent: NotFound
   })
+
   for (const wrap of wrappers) {
     wrap(router)
   }
+
   return router
 }

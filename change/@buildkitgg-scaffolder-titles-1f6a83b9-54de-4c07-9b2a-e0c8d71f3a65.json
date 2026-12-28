@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "Prompts and messages keep acronyms in a question's title, such as \"UI library\".",
+  "packageName": "@buildkitgg/scaffolder",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

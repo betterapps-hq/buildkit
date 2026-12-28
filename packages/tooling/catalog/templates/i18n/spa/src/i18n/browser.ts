@@ -16,8 +16,10 @@ export async function bootstrapLocale() {
     cookies: document.cookie,
     languages: navigator.languages
   })
+
   let locale: Locale = detected
   let messages: Messages
+
   try {
     messages = await loadMessages(detected)
   } catch (error) {
@@ -27,6 +29,7 @@ export async function bootstrapLocale() {
     locale = sourceLocale
     messages = await loadMessages(sourceLocale)
   }
+
   browserI18n.loadAndActivate({ locale, messages })
   const { lang, dir } = htmlLangDir(locale)
   document.documentElement.lang = lang

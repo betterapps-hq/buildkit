@@ -18,6 +18,7 @@ async function start() {
       console.error("A bootstrap step failed.", error)
     }
   }
+
   startTransition(() => {
     hydrateRoot(
       document,

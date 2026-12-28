@@ -52,7 +52,8 @@ export const ci = defineAddon({
   id: "@buildkit/ci",
   version: "1.0.0",
   title: "CI",
-  description: "A GitHub Actions workflow that checks, lints, builds and type-checks every push and pull request.",
+  description:
+    "A GitHub Actions workflow that checks, lints, builds, type-checks and tests every push and pull request.",
   contribute: (): Contribution[] => [
     { kind: "yaml", path: ciWorkflow, pointer: "/name", op: "set", value: "CI" },
     {
@@ -71,7 +72,8 @@ export const ci = defineAddon({
       { id: "format", run: "pnpm format:check" },
       // The build writes src/routeTree.gen.ts, which the type check reads.
       { id: "build", run: "pnpm build" },
-      { id: "typecheck", run: "pnpm typecheck" }
+      { id: "typecheck", run: "pnpm typecheck" },
+      { id: "test", run: "pnpm test" }
     ].map((step) => ciStep(step))
   ]
 })

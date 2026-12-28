@@ -1,0 +1,8 @@
+/* The page's background and scrollbars are light, like Fluent's light theme, until <html> has the `dark` class. */
+:root:not(.dark) {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
