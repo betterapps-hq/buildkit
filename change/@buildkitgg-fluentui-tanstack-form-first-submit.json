@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "A first submit shows every field's error, even when one field already shows its own.",
+  "packageName": "@buildkitgg/fluentui-tanstack-form",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

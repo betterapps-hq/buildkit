@@ -228,13 +228,23 @@ function PlanThenCity() {
   )
 }
 
-/** Two required fields, where the first can be taken away. */
-function Pair({ hasFirst }: { hasFirst: boolean }) {
-  const form = useForm({ defaultValues: { first: "", second: "" } })
+type PairProps = { hasFirst: boolean; first?: string; checkFirst?: () => Promise<string> }
+
+/** Two required fields, where the first can be taken away, or have a check that takes a while. */
+function Pair({ hasFirst, first = "", checkFirst }: PairProps) {
+  const form = useForm({ defaultValues: { first, second: "" } })
 
   return (
     <FluentProvider theme={webLightTheme}>
-      {hasFirst && <InputField form={form} name="first" label="First" required="Enter the first" />}
+      {hasFirst && (
+        <InputField
+          form={form}
+          name="first"
+          label="First"
+          required="Enter the first"
+          validators={{ onSubmitAsync: checkFirst }}
+        />
+      )}
       <InputField form={form} name="second" label="Second" required="Enter the second" />
       <button onClick={() => void form.handleSubmit()}>Save</button>
     </FluentProvider>
@@ -474,6 +484,33 @@ describe("a field", () => {
     await press("Save")
 
     await waitFor(() => expect(document.activeElement).toBe(getCity()))
+  })
+
+  it("shows every field's error on a first save when one already shows, and focuses the first", async () => {
+    render(<Pair hasFirst />)
+
+    await userEvent.click(screen.getByRole("textbox", { name: "Second" }))
+    await userEvent.tab()
+    await screen.findByText("Enter the second")
+    expect(screen.queryByText("Enter the first")).toBeNull()
+
+    await press("Save")
+    expect(await screen.findByText("Enter the first")).toBeTruthy()
+    expect(screen.getByText("Enter the second")).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "First" })))
+  })
+
+  it("waits for a field's own async check before it takes focus", async () => {
+    const checkFirst = async () => new Promise<string>((resolve) => setTimeout(() => resolve("That one is taken"), 50))
+    render(<Pair hasFirst first="Taken" checkFirst={checkFirst} />)
+
+    await userEvent.click(screen.getByRole("textbox", { name: "Second" }))
+    await userEvent.tab()
+    await screen.findByText("Enter the second")
+
+    await press("Save")
+    await screen.findByText("That one is taken")
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "First" })))
   })
 
   it("checks a schema once it has a value, and shows the schema's message", async () => {

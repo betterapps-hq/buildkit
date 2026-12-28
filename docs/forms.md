@@ -30,6 +30,10 @@ Each form library's package has a `Form` and a `FormError`:
   the fields' errors. With TanStack Form it takes no `onSubmit`, because `useForm` already has one.
 - `FormError` shows an error about the whole form, such as a save that failed or a schema's check across several fields.
   It uses Fluent's `MessageBar` or shadcn's `FieldError`.
+- `Form` leaves these to the app, as both form libraries do:
+  - Stopping a second submit while the first one saves. Check the form library's `isSubmitting` in your button.
+  - How the browser sends the form if someone submits it before the page's JavaScript runs. Without `method="post"`, the
+    values go in the address, so add it to a form that asks for a password.
 - Each README shows how to use a schema and how to report a failed save with its form library.
 
 ## Fields
@@ -65,11 +69,12 @@ hint, and error, so screen readers can't announce them. Spread `control` onto th
 
 The fields handle these for you. When you connect a control by hand, add them yourself:
 
-| Behavior                                            | React Hook Form                                | TanStack Form                                                     |
-| --------------------------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------- |
-| Clear an error while the field is corrected         | `mode: "onTouched"`                            | A form `onChange` listener that validates again                   |
-| Focus the first invalid field after a failed submit | Built in, through `field.ref`                  | An `onSubmitInvalid` handler that looks inside the submitted form |
-| Lock a field but keep its value                     | `disabled` on the control, not on `Controller` | `disabled` on the control                                         |
+| Behavior                                            | React Hook Form                                | TanStack Form                                                                                |
+| --------------------------------------------------- | ---------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Clear an error while the field is corrected         | `mode: "onTouched"`                            | A form `onChange` listener that validates again                                              |
+| Show every error on a first submit                  | Built in                                       | An `onSubmitInvalid` handler that calls `validateAllFields`, unless a schema checks the form |
+| Focus the first invalid field after a failed submit | Built in, through `field.ref`                  | An `onSubmitInvalid` handler that looks inside the submitted form                            |
+| Lock a field but keep its value                     | `disabled` on the control, not on `Controller` | `disabled` on the control                                                                    |
 
 ## Adding a control
 

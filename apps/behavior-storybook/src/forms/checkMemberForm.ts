@@ -8,10 +8,15 @@ export async function checkMemberForm({ canvas, canvasElement, step, userEvent }
   const getName = () => canvas.getByRole("textbox", { name: "Name" })
   const save = () => userEvent.click(canvas.getByRole("button", { name: "Save" }))
 
-  await step("Shows every field's error, and focuses the first one", async () => {
-    await save()
+  await step("Shows every field's error when one already shows, and focuses the first one", async () => {
+    await userEvent.click(getName())
+    await userEvent.tab()
     await expect(await canvas.findByText(memberMessages.name)).toBeVisible()
-    await expect(canvas.getByText(memberMessages.role)).toBeVisible()
+    await expect(canvas.queryByText(memberMessages.role)).not.toBeInTheDocument()
+
+    await save()
+    await expect(await canvas.findByText(memberMessages.role)).toBeVisible()
+    await expect(canvas.getByText(memberMessages.name)).toBeVisible()
     await waitFor(() => expect(getName()).toHaveFocus())
   })
 
