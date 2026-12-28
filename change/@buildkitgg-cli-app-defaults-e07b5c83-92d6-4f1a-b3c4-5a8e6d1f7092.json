@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "The guide covers what every new app starts with, the form library option and local URLs.",
-  "packageName": "@buildkitgg/cli",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}

@@ -1,8 +1,16 @@
 # Change Log - @buildkitgg/scaffolder
 
-<!-- This log was last generated on Tue, 22 Dec 2026 13:27:53 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.9.2
+
+Mon, 28 Dec 2026 01:19:09 GMT
+
+### Patches
+
+- Prompts and messages keep acronyms in a question's title, such as "UI library". (ajcraswell@gmail.com)
 
 ## 0.9.1
 
