@@ -26,24 +26,42 @@
   line-height: 22px;
   letter-spacing: 0;
 }
-.footer li a {
+.footer nav li a {
   display: inline-block;
   padding-block: 7px;
   color: var(--bp-text);
   font-size: 16px;
   line-height: 22px;
 }
-.footer li a:hover,
-.copyright a:hover {
+.footer nav li a:hover,
+.footer-bottom :is(a, button):hover {
   color: var(--bp-blue);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.copyright {
-  margin-top: 57px;
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 28px;
+  margin-top: 46px;
   color: var(--bp-muted);
   font-size: 15px;
   line-height: 21px;
+}
+.footer-bottom p {
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+.footer-bottom ul {
+  display: flex;
+  gap: 28px;
+}
+.footer-bottom li :is(a, button) {
+  display: block;
+  padding-block: 11px;
 }
 @media (max-width: 959px) {
   .footer-links {
@@ -65,10 +83,10 @@
     grid-template-columns: 1fr 1fr;
     gap: 30px 20px;
   }
-  .footer li a {
+  .footer nav li a {
     padding-block: 8px;
   }
-  .copyright {
-    margin-top: 28px;
+  .footer-bottom {
+    margin-top: 22px;
   }
 }

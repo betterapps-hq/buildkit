@@ -10,8 +10,10 @@ if (!root) {
   throw new Error("The page root is missing")
 }
 
+const page = <Page name={root.dataset.page === "privacy" ? "privacy" : "home"} />
+
 if (root.querySelector("main")) {
-  hydrateRoot(root, <Page />, { identifierPrefix: "buildkit-" })
+  hydrateRoot(root, page, { identifierPrefix: "buildkit-" })
 } else {
-  createRoot(root, { identifierPrefix: "buildkit-" }).render(<Page />)
+  createRoot(root, { identifierPrefix: "buildkit-" }).render(page)
 }

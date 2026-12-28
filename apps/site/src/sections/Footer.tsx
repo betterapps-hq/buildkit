@@ -1,3 +1,5 @@
+import { useRef, useState } from "react"
+import { CookieBanner } from "../components/CookieBanner/CookieBanner"
 import { Link } from "../components/Link"
 import { Logo } from "../components/Logo"
 import { links, packageGuide } from "../links"
@@ -31,35 +33,62 @@ const groups = {
 }
 
 export function Footer() {
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const settings = useRef<HTMLButtonElement>(null)
+
+  function closeSettings() {
+    if (settingsOpen) {
+      settings.current?.focus()
+    }
+
+    setSettingsOpen(false)
+  }
+
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer-links">
-          <div className="footer-about">
-            <a href="#top" aria-label="Back to the top">
-              <Logo />
-            </a>
-            <p>App packages and dev tools for TypeScript projects.</p>
+    <>
+      <footer className="footer">
+        <div className="container">
+          <div className="footer-links">
+            <div className="footer-about">
+              <a href="#top" aria-label="Back to the top">
+                <Logo />
+              </a>
+              <p>App packages and dev tools for TypeScript projects.</p>
+            </div>
+            <nav aria-label="Footer">
+              {Object.entries(groups).map(([title, items]) => (
+                <div key={title}>
+                  <h2>{title}</h2>
+                  <ul>
+                    {Object.entries(items).map(([label, href]) => (
+                      <li key={label}>
+                        <Link href={href}>{label}</Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </nav>
           </div>
-          <nav aria-label="Footer">
-            {Object.entries(groups).map(([title, items]) => (
-              <div key={title}>
-                <h2>{title}</h2>
-                <ul>
-                  {Object.entries(items).map(([label, href]) => (
-                    <li key={label}>
-                      <Link href={href}>{label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
+          <div className="footer-bottom">
+            <p>
+              © {year} <Link href="https://betterapps.io">Better Apps</Link>
+            </p>
+            <ul>
+              <li>
+                <a href={links.privacy}>Privacy policy</a>
+              </li>
+              <li>
+                <button ref={settings} type="button" onClick={() => setSettingsOpen(true)}>
+                  Cookie settings
+                </button>
+              </li>
+            </ul>
+          </div>
         </div>
-        <p className="copyright">
-          © {year} <Link href="https://betterapps.io">Better Apps</Link>
-        </p>
-      </div>
-    </footer>
+      </footer>
+      {/* Outside the footer, whose content-visibility would hide the banner while the footer is off screen. */}
+      <CookieBanner reopened={settingsOpen} onClose={closeSettings} />
+    </>
   )
 }
