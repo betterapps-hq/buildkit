@@ -1,6 +1,19 @@
 .app-packages {
   padding-block: 104px 120px;
 }
+/* The browser skips these until they're near the screen, and uses the heights below in their place. Text wraps
+   differently at each width, so a link to a section turns skipping off and lands by the real heights. */
+:root:not(:has(:target)) .directory {
+  content-visibility: auto;
+}
+.directory {
+  contain-intrinsic-height: auto 908px;
+}
+/* Leaves room for focus outlines, which skipping would otherwise cut off. */
+.directory,
+.note {
+  overflow-clip-margin: 24px;
+}
 .app-packages h2 {
   max-width: 660px;
 }
@@ -13,6 +26,12 @@
   margin-top: 72px;
 }
 @media (max-width: 1263px) {
+  :root:not(:has(:target)) .note {
+    content-visibility: auto;
+  }
+  .note {
+    contain-intrinsic-height: auto 346px;
+  }
   .screen-only {
     display: none;
   }
@@ -21,7 +40,20 @@
     margin-top: 48px;
   }
 }
+@media (max-width: 1099px) {
+  .directory {
+    contain-intrinsic-height: auto 1318px;
+  }
+}
+@media (max-width: 767px) {
+  .directory {
+    contain-intrinsic-height: auto 2044px;
+  }
+}
 @media (max-width: 640px) {
+  .note {
+    contain-intrinsic-height: auto 238px;
+  }
   .app-packages {
     padding-block: 48px 72px;
   }
