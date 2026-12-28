@@ -29,8 +29,10 @@ export const baseConfig: Omit<StorybookConfig, "stories"> = {
   }
 }
 
-/** An app's Storybook config, which needs no framework because the base sets one. */
-export type MainOverrides = Omit<StorybookConfig, "framework"> & Partial<Pick<StorybookConfig, "framework">>
+/** An app's Storybook config. The base names the framework, so an app can leave it out or give only its options. */
+export type MainOverrides = Omit<StorybookConfig, "framework"> & {
+  framework?: StorybookConfig["framework"] | Partial<Exclude<StorybookConfig["framework"], string>>
+}
 
 /**
  * Builds a Storybook `main` config by combining the shared base with an app's

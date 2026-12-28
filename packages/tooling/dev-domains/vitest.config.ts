@@ -3,6 +3,8 @@ import { defineConfig } from "vite-plus"
 export default defineConfig({
   test: {
     fsModuleCachePath: "node_modules/.vitest-cache",
+    // These start git and take file locks, which can stall past Vitest's five seconds when every package's tests run.
+    testTimeout: 20_000,
     exclude: ["**/node_modules/**", "**/dist/**", "**/*.integration.test.ts"],
     coverage: {
       provider: "v8",

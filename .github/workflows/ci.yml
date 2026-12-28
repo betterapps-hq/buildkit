@@ -43,15 +43,29 @@ jobs:
       vite-task-cache-key: build
       concurrency-key: ${{ github.ref }}-build
       command: pnpm check:api && pnpm build
+  # Every story in a browser: it renders, passes an accessibility check and does what its play says.
+  stories:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: betterapps-hq/pipelines/github/actions/setup@main
+      - uses: betterapps-hq/pipelines/github/actions/vite-task-cache@main
+        with:
+          key: stories
+      - run: pnpm build:packages
+      - name: Install the browser
+        run: pnpm --filter @buildkitgg/behavior-storybook exec playwright install --with-deps --only-shell chromium
+      - name: Test the stories
+        run: pnpm --filter @buildkitgg/behavior-storybook exec vp test run
   # main's ruleset requires a check named verify, and a reusable workflow's checks are named after the calling job, such
-  # as "check / Verify (ubuntu-latest)". This job reports the three jobs' results as verify.
+  # as "check / Verify (ubuntu-latest)". This job reports the results of the jobs it needs as verify.
   verify:
-    needs: [check, test, build]
+    needs: [check, test, build, stories]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Require check, test and build to pass
+      - name: Require check, test, build and stories to pass
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
@@ -62,7 +76,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
+          # Off while GitHub so often has no macOS machine free: the job waits, then gets cancelled, which holds up pull
+          # requests and skips releases. To turn it back on, also require "integration (macos-latest)" in main's ruleset.
+          # - macos-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
