@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "Uses Portless 0.19. A server claims all of its names at once or none, and Portless's NetBird sharing is off, as its other sharing already was.",
-  "packageName": "@buildkitgg/dev-domains",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}
