@@ -152,7 +152,7 @@ it("isolates real repositories and linked worktrees, rejects takeover, and clean
         })
       } catch {
         throw new Error(
-          `Expected ${endpoint.origin}; received ${last.slice(-1600) + JSON.stringify(routeStore().loadRoutesRaw())}`
+          `Expected ${endpoint.origin}; received ${last.slice(-1600) + JSON.stringify(routeStore().loadRoutes({ includeStale: true }))}`
         )
       }
     }

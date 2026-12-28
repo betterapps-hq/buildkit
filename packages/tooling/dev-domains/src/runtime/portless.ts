@@ -26,7 +26,7 @@ export async function runEndpoint(project: Project, endpoint: ResolvedEndpoint, 
   for (let attempt = 0; attempt < 3; attempt++) {
     signal?.throwIfAborted()
     const reservation = await reservePort()
-    const claimed: string[] = []
+    let isRegistered = false
 
     try {
       const command = await serverCommand(
@@ -37,27 +37,26 @@ export async function runEndpoint(project: Project, endpoint: ResolvedEndpoint, 
         reservation.port
       )
 
-      for (const hostname of hostnames) {
-        try {
-          const existing = store.loadRoutes().find((route) => route.hostname === hostname)
+      try {
+        const existing = store.loadRoutes().find((route) => hostnames.includes(route.hostname))
 
-          if (existing) {
-            throw new RouteConflictError(hostname, existing.pid)
-          }
-
-          // addRoute takes Portless's cross-process lock and never replaces a live owner.
-          store.addRoute(hostname, reservation.port, process.pid)
-          claimed.push(hostname)
-        } catch (error) {
-          if (error instanceof RouteConflictError) {
-            throw new Error(
-              `Domain ${hostname} is already in use. Rename the worktree or configure a different endpoint name. The existing server was left running.`,
-              { cause: error }
-            )
-          }
-
-          throw error
+        if (existing) {
+          throw new RouteConflictError(existing.hostname, existing.pid)
         }
+
+        // Portless claims every name in one step or none, and never takes one from another running process. It would
+        // replace a name that this process holds, so the check above covers those.
+        await store.register({ hostnames, port: reservation.port, pid: process.pid })
+        isRegistered = true
+      } catch (error) {
+        if (error instanceof RouteConflictError) {
+          throw new Error(
+            `Domain ${error.hostname} is already in use. Rename the worktree or configure a different endpoint name. The existing server was left running.`,
+            { cause: error }
+          )
+        }
+
+        throw error
       }
 
       const env = serverEnvironment(endpoint, reservation.port, proxyEnvironment(project), allowedHosts)
@@ -75,13 +74,12 @@ export async function runEndpoint(project: Project, endpoint: ResolvedEndpoint, 
         return result.code
       }
     } finally {
-      // Closing an already released reservation is harmless. Cleanup must also
-      // cover command validation failures and partially registered alias sets.
+      // Closing an already released reservation is harmless. Cleanup must also cover command validation failures.
       try {
         await reservation.release()
       } finally {
-        for (const hostname of claimed) {
-          store.removeRoute(hostname, process.pid)
+        if (isRegistered) {
+          store.remove(hostnames, process.pid)
         }
       }
     }

@@ -29,6 +29,7 @@ export function proxyEnvironment(project: Project): NodeJS.ProcessEnv {
     PORTLESS_NGROK: "0",
     PORTLESS_TAILSCALE: "0",
     PORTLESS_FUNNEL: "0",
+    PORTLESS_NETBIRD: "0",
     PORTLESS_APP_PORT: ""
   }
 }
