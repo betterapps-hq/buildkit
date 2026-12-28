@@ -3,6 +3,28 @@ import react from "@vitejs/plugin-react"
 
 export default defineMain({
   stories: ["../src/**/*.stories.tsx"],
+  storySorts: [
+    {
+      order: [
+        "Getting started",
+        ["Welcome", "Architecture"],
+        "Core",
+        ["*", ["Overview", "*"]],
+        "React",
+        ["*", ["Overview", "*"]],
+        "shadcn",
+        ["*", ["Overview", "*"]],
+        "Fluent UI",
+        ["*", ["Overview", "*"]],
+        "Routing",
+        ["Core", "React bindings", "React Router", "TanStack Router"],
+        "Tooling",
+        ["*", ["Overview", "*"]]
+      ],
+      method: "alphabetical",
+      includeNames: true
+    }
+  ],
   viteFinal: (config) => ({
     ...config,
     plugins: [...(config.plugins ?? []), react({ compiler: true })],

@@ -36,14 +36,15 @@
     "prepack": "pnpm build"
   },
   "dependencies": {
-    "@storybook/addon-a11y": "10.6.5",
-    "@storybook/addon-vitest": "10.6.5",
-    "@storybook/react": "10.6.5",
-    "@storybook/react-vite": "10.6.5",
-    "storybook": "10.6.5"
+    "@storybook/addon-a11y": "11.1.0",
+    "@storybook/addon-vitest": "11.1.0",
+    "@storybook/react": "11.1.0",
+    "@storybook/react-vite": "11.1.0",
+    "storybook": "11.1.0"
   },
   "peerDependencies": {
-    "react": "^19.2.0"
+    "react": "^19.2.0",
+    "typescript": "^5.9.0 || ^6.0.0 || ^7.1.0"
   },
   "devDependencies": {
     "@buildkitgg/typescript-config": "workspace:*",
