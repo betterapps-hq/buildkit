@@ -17,5 +17,5 @@ addons.setConfig({
     fontBase: "system-ui, sans-serif"
   }),
   sidebar: { showRoots: true },
-  showPanel: false
+  layout: { showPanel: false }
 })
