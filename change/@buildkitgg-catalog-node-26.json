@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "A new app's CI runs on Node 26. Apps still work on Node 24.",
+  "packageName": "@buildkitgg/catalog",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}
