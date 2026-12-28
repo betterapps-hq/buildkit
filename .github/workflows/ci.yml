@@ -76,7 +76,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        os:
+          - ubuntu-latest
+          - windows-latest
+          # Off while GitHub so often has no macOS machine free: the job waits, then gets cancelled, which holds up pull
+          # requests and skips releases. To turn it back on, also require "integration (macos-latest)" in main's ruleset.
+          # - macos-latest
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
