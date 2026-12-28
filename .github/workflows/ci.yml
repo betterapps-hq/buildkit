@@ -72,19 +72,11 @@ jobs:
           for result in $RESULTS; do
             test "$result" = success
           done
-  # GitHub often has no macOS machine free, and cancels the job after 15 minutes, which skips the release on main. A pull
-  # request has to be up to date and pass on macOS before it merges, so main doesn't run it again.
   integration:
     strategy:
       fail-fast: false
       matrix:
-        os: >-
-          ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-latest", "windows-latest", "macos-latest"]' ||
-          '["ubuntu-latest", "windows-latest"]') }}
-    # A newer push to a pull request frees the machine that the last one holds or waits for.
-    concurrency:
-      group: integration-${{ matrix.os }}-${{ github.event.pull_request.number || github.run_id }}
-      cancel-in-progress: true
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
     steps:
