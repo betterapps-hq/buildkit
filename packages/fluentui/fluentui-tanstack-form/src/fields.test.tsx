@@ -476,6 +476,20 @@ describe("a field", () => {
     await waitFor(() => expect(document.activeElement).toBe(getCity()))
   })
 
+  it("shows every field's error on a first save when one already shows, and focuses the first", async () => {
+    render(<Pair hasFirst />)
+
+    await userEvent.click(screen.getByRole("textbox", { name: "Second" }))
+    await userEvent.tab()
+    await screen.findByText("Enter the second")
+    expect(screen.queryByText("Enter the first")).toBeNull()
+
+    await press("Save")
+    expect(await screen.findByText("Enter the first")).toBeTruthy()
+    expect(screen.getByText("Enter the second")).toBeTruthy()
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "First" })))
+  })
+
   it("checks a schema once it has a value, and shows the schema's message", async () => {
     const schema: StandardSchemaV1<string | null> = {
       "~standard": {
