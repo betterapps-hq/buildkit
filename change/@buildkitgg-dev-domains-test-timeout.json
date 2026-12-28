@@ -1,0 +1,7 @@
+{
+  "type": "none",
+  "comment": "Tests get more time on a slow machine.",
+  "packageName": "@buildkitgg/dev-domains",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "none"
+}
