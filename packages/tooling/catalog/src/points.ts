@@ -57,6 +57,14 @@ export const startPoints = [
     export: "routerRewrite"
   }),
   definePoint({
+    id: "html.stylesheets",
+    version: 1,
+    kind: "list",
+    title: "Stylesheets the root shell links, before the app's own",
+    file: client,
+    export: "stylesheets"
+  }),
+  definePoint({
     id: "html.attributes",
     version: 1,
     kind: "single",

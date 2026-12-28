@@ -14,9 +14,9 @@ before the build.
 `scripts/generate.ts` writes a guide for every `@buildkitgg/*` package under `packages/`, skipping private repository
 tooling that has no exports. Relative links in a README become links to the file on GitHub. The root README, `docs/` and
 app READMEs aren't published. Guides and references are generated and ignored by Git, so edit package READMEs and TSDoc
-comments instead. `content/index.md`, `content/routing/index.md` and the theme configuration in `content/.vitepress` are
-authored. VitePress compiles Markdown as Vue, so put placeholders such as `<name>` in backticks; a bare one breaks the
-build.
+comments instead. `content/index.md`, `content/forms/index.md`, `content/routing/index.md` and the theme configuration
+in `content/.vitepress` are authored. VitePress compiles Markdown as Vue, so put placeholders such as `<name>` in
+backticks; a bare one breaks the build.
 
 Generation runs the API Documenter CLI separately for each typed entry point, so each keeps its package and subpath
 identity instead of being treated as its own npm package. Generated navigation links the entry points to each other;

@@ -1,5 +1,6 @@
 import { ArchiveDialog } from "./parts/ArchiveDialog"
 import { OfflineAlert } from "./parts/OfflineAlert"
+import { OwnerField } from "./parts/OwnerField"
 import { PageSize } from "./parts/PageSize"
 import { ProjectTabs } from "./parts/ProjectTabs"
 import { ReportsItem } from "./parts/ReportsItem"
@@ -9,8 +10,7 @@ import "./app-screen.css"
 const projects = [
   { name: "Website redesign", owner: "Maya Patel", status: "Active" },
   { name: "Mobile app", owner: "Leo Kim", status: "Active" },
-  { name: "Design system", owner: "Sam Diaz", status: "Paused" },
-  { name: "Onboarding", owner: "Nina Berg", status: "Active" },
+  { name: "Design system" },
   { name: "Team handbook", owner: "Maya Patel", status: "Active" }
 ]
 
@@ -31,8 +31,14 @@ export function AppScreen() {
         {projects.map(({ name, owner, status }) => (
           <div key={name}>
             <span>{name}</span>
-            <span>{owner}</span>
-            <span>{status}</span>
+            {owner ? (
+              <>
+                <span>{owner}</span>
+                <span>{status}</span>
+              </>
+            ) : (
+              <OwnerField />
+            )}
           </div>
         ))}
       </div>

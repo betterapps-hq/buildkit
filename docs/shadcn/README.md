@@ -8,7 +8,10 @@ style and theme, and imports components like any other package. There's no copie
 
 ## Set up an app
 
-Run the installer in the app's folder:
+A new app from `buildkit create` can start with these components: answer its UI library question, or pass `--ui shadcn`.
+The [catalog](../../packages/tooling/catalog/README.md) lists what that adds.
+
+In an app you already have, run the installer in its folder:
 
 ```sh
 pnpm dlx @buildkitgg/shadcn-sync

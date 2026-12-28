@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from "node:fs"
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -22,6 +22,11 @@ interface SmokeCase {
   after: string[][]
   /** Package scripts to run after the standard checks. */
   scripts: string[]
+  /**
+   * The first install fetches shadcn's registry and writes a snapshot, as on a developer's machine. The case then
+   * installs again from nothing the way the app's own CI does, from the snapshot and the lockfile.
+   */
+  fetchesRegistry?: boolean
   /** Server-rendered pages to request from the built server, and text each must contain. */
   probes?: { path: string; headers?: Record<string, string>; status: number; contains?: string }[]
   /** Why the case can't run yet. */
@@ -51,7 +56,25 @@ const cases: SmokeCase[] = [
       { path: "/", headers: { "accept-language": "fr-CA,fr;q=0.9" }, status: 307 }
     ]
   },
-  { name: "spa-add-i18n", create: ["--mode", "spa"], after: [["add", "i18n"]], scripts: ["i18n:check"] }
+  { name: "spa-add-i18n", create: ["--mode", "spa"], after: [["add", "i18n"]], scripts: ["i18n:check"] },
+  {
+    name: "ssr-shadcn",
+    create: ["--mode", "ssr", "--ui", "shadcn"],
+    after: [],
+    scripts: [],
+    fetchesRegistry: true,
+    probes: [
+      { path: "/", status: 200, contains: '<link rel="stylesheet" href="/assets/shadcn-' },
+      { path: "/example-form", status: 200, contains: 'data-slot="field"' }
+    ]
+  },
+  {
+    name: "spa-add-shadcn",
+    create: ["--mode", "spa", "--with", "i18n"],
+    after: [["add", "shadcn"]],
+    scripts: ["i18n:check"],
+    fetchesRegistry: true
+  }
 ]
 
 const { values: flags } = parseArgs({
@@ -80,7 +103,7 @@ if (flags.list) {
 }
 
 const cliFolder = fileURLToPath(new URL("../", import.meta.url))
-const tooling = resolve(cliFolder, "..")
+const packages = resolve(cliFolder, "../..")
 const bin = join(cliFolder, "dist/bin.js")
 
 if (!existsSync(bin)) {
@@ -99,10 +122,10 @@ mkdirSync(outRoot, { recursive: true })
 
 const work = mkdtempSync(join(outRoot, "run-"))
 
-/** Runs a command and resolves with its output, or rejects with the output when it fails. */
-function run(label: string, executable: string, args: string[], cwd: string, log: string[]): Promise<string> {
+/** Runs a command and resolves with its output, or rejects with the output when it fails. `ci` is what `CI` is set to. */
+function run(label: string, executable: string, args: string[], cwd: string, log: string[], ci = "1"): Promise<string> {
   return new Promise((done, fail) => {
-    const child = spawn(executable, args, { cwd, windowsHide: true, env: { ...process.env, CI: "1" } })
+    const child = spawn(executable, args, { cwd, windowsHide: true, env: { ...process.env, CI: ci } })
     let output = ""
     child.stdout.setEncoding("utf8").on("data", (chunk: string) => (output += chunk))
     child.stderr.setEncoding("utf8").on("data", (chunk: string) => (output += chunk))
@@ -124,15 +147,16 @@ function run(label: string, executable: string, args: string[], cwd: string, log
   })
 }
 
-function pnpm(args: string[], cwd: string, log: string[]): Promise<string> {
+function pnpm(args: string[], cwd: string, log: string[], ci?: string): Promise<string> {
   const script = pnpmScript ?? ""
 
   return /\.[cm]?js$/.test(script)
-    ? run(`pnpm ${args.join(" ")}`, process.execPath, [script, ...args], cwd, log)
-    : run(`pnpm ${args.join(" ")}`, script, args, cwd, log)
+    ? run(`pnpm ${args.join(" ")}`, process.execPath, [script, ...args], cwd, log, ci)
+    : run(`pnpm ${args.join(" ")}`, script, args, cwd, log, ci)
 }
 
-// Pack the Buildkit packages the app depends on, as npm would ship them.
+// Pack the Buildkit packages the apps depend on, as npm would ship them. Packing builds each one, so a package comes
+// after those it imports.
 const tarballs = join(work, "packages")
 
 mkdirSync(tarballs)
@@ -140,12 +164,15 @@ mkdirSync(tarballs)
 const packed: Record<string, string> = {}
 
 for (const [name, folder] of [
-  ["@buildkitgg/scaffolder", "scaffolder"],
-  ["@buildkitgg/catalog", "catalog"],
-  ["@buildkitgg/cli", "cli"]
+  ["@buildkitgg/scaffolder", "tooling/scaffolder"],
+  ["@buildkitgg/catalog", "tooling/catalog"],
+  ["@buildkitgg/cli", "tooling/cli"],
+  ["@buildkitgg/shadcn-sync", "shadcn/shadcn-sync"],
+  ["@buildkitgg/shadcn-form-controls", "shadcn/shadcn-form-controls"],
+  ["@buildkitgg/shadcn-tanstack-form", "shadcn/shadcn-tanstack-form"]
 ] as const) {
   const before = new Set(readdirSync(tarballs))
-  await pnpm(["pack", "--pack-destination", tarballs], join(tooling, folder), [])
+  await pnpm(["pack", "--pack-destination", tarballs], join(packages, folder), [])
   const file = readdirSync(tarballs).find((entry) => !before.has(entry))
 
   if (!file) {
@@ -194,10 +221,17 @@ async function check(entry: SmokeCase): Promise<Result> {
 
     steps.push("generate")
     appendFileSync(join(project, "pnpm-workspace.yaml"), overrides)
-    await pnpm(["install"], project, log)
+    // With CI set, shadcn-sync refuses to fetch the registry.
+    await pnpm(["install"], project, log, entry.fetchesRegistry ? "" : "1")
     // The overrides are the harness's own lines, so they follow the app's formatter like the rest.
     await pnpm(["exec", "oxfmt", "pnpm-workspace.yaml"], project, log)
     steps.push("install")
+
+    if (entry.fetchesRegistry) {
+      rmSync(join(project, "node_modules"), { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+      await pnpm(["install", "--frozen-lockfile"], project, log)
+      steps.push("install as CI does")
+    }
 
     for (const script of ["buildkit check", "lint", "format:check", "build", "typecheck", ...entry.scripts]) {
       await pnpm(script.split(" "), project, log)
