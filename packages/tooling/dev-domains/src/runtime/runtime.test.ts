@@ -91,6 +91,7 @@ it("isolates proxy options from inherited public-sharing settings", () => {
     PORTLESS_TLD: "localhost,local.example.com",
     PORTLESS_HTTPS: "0",
     PORTLESS_NGROK: "0",
+    PORTLESS_NETBIRD: "0",
     PORTLESS_SYNC_HOSTS: "0"
   })
 })

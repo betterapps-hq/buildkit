@@ -1,6 +1,7 @@
 const docs = __DOCS_URL__
 
 export const links = {
+  privacy: "/privacy",
   docs,
   packages: `${docs}packages/`,
   reference: `${docs}reference/`,

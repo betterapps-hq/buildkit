@@ -33,7 +33,7 @@ export async function isWildcardProxy(project: Project, signal?: AbortSignal) {
       throw new Error("Could not open a local port to check the Portless proxy")
     }
 
-    store.addRoute(hostname, port, process.pid)
+    await store.register({ hostnames: [hostname], port, pid: process.pid })
     const deadline = Date.now() + 10000
 
     // The proxy watches the route file, so a new route takes a moment to appear.
@@ -47,7 +47,7 @@ export async function isWildcardProxy(project: Project, signal?: AbortSignal) {
 
     return await isForwarded(`below.${hostname}`)
   } finally {
-    store.removeRoute(hostname, process.pid)
+    store.remove([hostname], process.pid)
     server.close()
     server.closeAllConnections()
   }

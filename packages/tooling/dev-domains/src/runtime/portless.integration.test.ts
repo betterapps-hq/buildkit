@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process"
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises"
 import { createServer, request } from "node:http"
 import os from "node:os"
 import path from "node:path"
@@ -12,6 +12,14 @@ import { loadProject } from "../config/load.js"
 import { resolveEndpoints } from "../domains/resolve.js"
 import { listeningPort } from "./port.js"
 import { runProcess } from "./process.js"
+
+/**
+ * A new folder by its full path. On GitHub's Windows machines the temporary folder is a short path such as `RUNNER~1`,
+ * and Node 24.20 crashes when Portless watches a folder through one.
+ */
+async function temporaryDirectory(prefix: string) {
+  return mkdtemp(path.join(await realpath(os.tmpdir()), prefix))
+}
 
 async function unusedPort() {
   const server = createServer()
@@ -66,7 +74,7 @@ async function stopProxy(cwd: string, port: number) {
 }
 
 it("isolates real repositories and linked worktrees, rejects takeover, and cleans owned routes", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "buildkit-integration-"))
+  const root = await temporaryDirectory("buildkit-integration-")
   const state = path.join(root, "state")
   const primary = path.join(root, "repo one")
   const secondary = path.join(root, "repo two")
@@ -152,7 +160,7 @@ it("isolates real repositories and linked worktrees, rejects takeover, and clean
         })
       } catch {
         throw new Error(
-          `Expected ${endpoint.origin}; received ${last.slice(-1600) + JSON.stringify(routeStore().loadRoutesRaw())}`
+          `Expected ${endpoint.origin}; received ${last.slice(-1600) + JSON.stringify(routeStore().loadRoutes({ includeStale: true }))}`
         )
       }
     }
@@ -193,7 +201,7 @@ it("isolates real repositories and linked worktrees, rejects takeover, and clean
 })
 
 it("lets a server call its own address, and reaches names below it after a restart in wildcard mode", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "buildkit-wildcard-"))
+  const root = await temporaryDirectory("buildkit-wildcard-")
   const port = await unusedPort()
   const controller = new AbortController()
   let running: Promise<number> | undefined

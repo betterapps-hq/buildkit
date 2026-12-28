@@ -16,6 +16,8 @@ buttons, and closing animation. Geist and Geist Mono are bundled from `@fontsour
 
 The hero, layer, and worktree artwork in `public` is exported from the page's [Pen design](../../docs/website.md).
 
+The privacy policy at `/privacy` (`privacy.html`, `src/Privacy.tsx`) is prerendered the same way.
+
 ## Performance
 
 The page should score 100 in every Lighthouse category. Check a production build rather than the dev server.
@@ -30,7 +32,15 @@ The page should score 100 in every Lighthouse category. Check a production build
 ## Search
 
 `index.html` holds the page's title, description, social tags, and structured data. `public/sitemap.xml` lists the
-landing page. Keep the description the same in all three places in `index.html`.
+landing page and the privacy policy. Keep the description the same in all three places in `index.html`.
+
+## Visits and cookies
+
+Google Analytics counts visits to the landing page and the privacy policy, in the "Buildkit" property. Nothing loads
+from Google until a visitor accepts its cookies in `src/components/CookieBanner`, which only asks on
+`https://buildkit.gg`. "Cookie settings" in the footer opens it again, on any host. `src/analytics.ts` has the
+measurement ID. The docs and Storybook aren't counted. When what we count or who hosts the site changes, update the
+privacy policy and its date.
 
 ## Motion
 
@@ -40,9 +50,10 @@ unavailable or the visitor prefers reduced motion.
 
 ## Security headers
 
-`public/_headers` sets the response headers for the landing page, docs, and Storybook. The landing page can load only
-its own scripts, styles, fonts, and images. Its policy blocks inline scripts, inline `style` attributes in the
-prerendered HTML, and `data:` URLs, so update the policy in the same change as anything that needs them.
+`public/_headers` sets the response headers for the whole site. The landing page and the privacy policy have the same
+content policy, written once for each: they can load only their own files and what Google Analytics needs. It blocks
+inline scripts, inline `style` attributes in the prerendered HTML, and `data:` URLs, so update both copies in the same
+change as anything that needs them.
 
 `dev` and `preview` don't send these headers. Check a change to them on a [Cloudflare preview](#deployment).
 
