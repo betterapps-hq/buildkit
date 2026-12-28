@@ -2,6 +2,21 @@
   "name": "@buildkitgg/storybook-config",
   "entries": [
     {
+      "date": "Mon, 28 Dec 2026 01:19:09 GMT",
+      "version": "0.3.0",
+      "tag": "@buildkitgg/storybook-config_v0.3.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/storybook-config",
+            "commit": "c7ceea37e41ee49d77de6b84093de5ca3888ec5e",
+            "comment": "Moves to Storybook 11.1, which apps must install too, with TypeScript 5.9, 6, or 7.1 or later. Set the sidebar order with storySorts in main, because Storybook no longer reads storySort from the preview. Builds no longer write project.json, because collecting it could hang them on Windows"
+          }
+        ]
+      }
+    },
+    {
       "date": "Sun, 27 Dec 2026 03:17:04 GMT",
       "version": "0.2.1",
       "tag": "@buildkitgg/storybook-config_v0.2.1",

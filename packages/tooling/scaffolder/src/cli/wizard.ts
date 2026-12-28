@@ -12,6 +12,7 @@ import {
   type OptionQuestion
 } from "../resolve/questions.js"
 import { projectNameProblem, requireAddonId } from "../resolve/resolve.js"
+import { titleInSentence } from "../resolve/titles.js"
 import { cancelled, type Cancelled, type Prompter, type SelectOption } from "./prompter.js"
 
 type SelectQuestion = Parameters<Prompter["select"]>[0]
@@ -265,7 +266,7 @@ async function askQuestion(
 
   if (!question.required) {
     const wanted = await prompter.confirm({
-      message: question.question ?? `Add ${question.title.toLowerCase()}?`,
+      message: question.question ?? `Add ${titleInSentence(question.title)}?`,
       initialValue: defaults.length > 0
     })
 
@@ -296,7 +297,7 @@ async function askQuestion(
     return option
   })
 
-  const message = question.choose ?? `Which ${question.title.toLowerCase()}?`
+  const message = question.choose ?? `Which ${titleInSentence(question.title)}?`
 
   if (question.pick === "many") {
     return prompter.multiselect({ message, options, initialValues: defaults, required: true })

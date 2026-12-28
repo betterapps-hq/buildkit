@@ -9,6 +9,7 @@ const vary = detection.flatMap((source) => {
   if (source === "cookie") {
     return ["Cookie"]
   }
+
   return source === "header" ? ["Accept-Language"] : []
 })
 
@@ -23,10 +24,13 @@ export const localeMiddleware = createMiddleware({ type: "request" }).server(asy
     cookies: request.headers.get("cookie"),
     languages: acceptedLanguages(request.headers.get("accept-language"))
   })
+
   const i18n = createI18n(locale, await loadMessages(locale))
   const result = await next({ context: { locale, i18n } })
+
   if (vary.length > 0) {
     result.response.headers.append("Vary", vary.join(", "))
   }
+
   return result
 })

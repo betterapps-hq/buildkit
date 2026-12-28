@@ -2,6 +2,21 @@
   "name": "@buildkitgg/tanstack-router",
   "entries": [
     {
+      "date": "Mon, 28 Dec 2026 01:19:09 GMT",
+      "version": "0.1.1",
+      "tag": "@buildkitgg/tanstack-router_v0.1.1",
+      "comments": {
+        "none": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/tanstack-router",
+            "commit": "c7ceea37e41ee49d77de6b84093de5ca3888ec5e",
+            "comment": "Builds with TypeScript 7.1.2; published code is unchanged"
+          }
+        ]
+      }
+    },
+    {
       "date": "Fri, 25 Dec 2026 02:43:36 GMT",
       "version": "0.1.1",
       "tag": "@buildkitgg/tanstack-router_v0.1.1",

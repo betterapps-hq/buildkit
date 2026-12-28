@@ -16,5 +16,6 @@ export function LocaleProvider({ i18n, children }: LocaleProviderProps) {
 /** The `<html lang dir>` attributes of the active locale. */
 export function useLocaleAttributes() {
   const { i18n } = useLingui()
+
   return htmlLangDir(i18n.locale)
 }

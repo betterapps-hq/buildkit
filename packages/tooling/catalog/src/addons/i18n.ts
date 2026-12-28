@@ -84,10 +84,13 @@ function catalogsModule(options: I18nOptions): string {
     "  if (locale === sourceLocale) {",
     "    return sourceMessages",
     "  }",
+    "",
     "  const load = catalogs[`../locales/${locale}.po`]",
+    "",
     "  if (!load) {",
     "    throw new Error(`src/locales/${locale}.po doesn't exist. Run pnpm i18n:extract.`)",
     "  }",
+    "",
     "  return (await load()).messages",
     "}",
     ""

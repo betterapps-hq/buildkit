@@ -2,6 +2,21 @@
   "name": "@buildkitgg/dev-domains",
   "entries": [
     {
+      "date": "Mon, 28 Dec 2026 01:19:09 GMT",
+      "version": "0.2.0",
+      "tag": "@buildkitgg/dev-domains_v0.2.0",
+      "comments": {
+        "none": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/dev-domains",
+            "commit": "c7ceea37e41ee49d77de6b84093de5ca3888ec5e",
+            "comment": "Builds with TypeScript 7.1.2; published code is unchanged"
+          }
+        ]
+      }
+    },
+    {
       "date": "Sat, 26 Dec 2026 23:57:26 GMT",
       "version": "0.2.0",
       "tag": "@buildkitgg/dev-domains_v0.2.0",

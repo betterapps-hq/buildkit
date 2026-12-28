@@ -1,8 +1,24 @@
 # Change Log - @buildkitgg/catalog
 
-<!-- This log was last generated on Tue, 22 Dec 2026 13:27:53 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.7.0
+
+Mon, 28 Dec 2026 01:19:09 GMT
+
+### Minor changes
+
+- New apps start with Buildkit's lint rules, TypeScript utilities, and tests with Vitest and Testing Library. shadcn and
+  Fluent UI come with light and dark themes, dialogs and alerts, and their fields can use TanStack Form or React Hook
+  Form. A new question adds a stable local URL with dev-domains. Apps also move to pnpm 12.31, Oxfmt 0.84 and a newer
+  React Compiler. (ajcraswell@gmail.com)
+- New apps can start with Fluent UI and TanStack Form fields: answer the UI library question, or pass --ui fluentui.
+  Existing apps can run buildkit upgrade, then buildkit add fluentui. (ajcraswell@gmail.com)
+- New apps can start with shadcn on Base UI, Tailwind CSS and TanStack Form fields: answer the UI library question, or
+  pass --ui shadcn. Existing apps can run buildkit upgrade, then buildkit add shadcn. (ajcraswell@gmail.com)
+- Bump @buildkitgg/scaffolder to v0.9.2
 
 ## 0.6.1
 
