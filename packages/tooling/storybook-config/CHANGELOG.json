@@ -2,6 +2,21 @@
   "name": "@buildkitgg/storybook-config",
   "entries": [
     {
+      "date": "Mon, 28 Dec 2026 02:02:41 GMT",
+      "version": "0.3.1",
+      "tag": "@buildkitgg/storybook-config_v0.3.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/storybook-config",
+            "commit": "ed806ef883316e7a37e1e9768a82d30af8c23269",
+            "comment": "defineMain takes the framework's options without its name, and keeps the framework it already sets."
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 28 Dec 2026 01:19:09 GMT",
       "version": "0.3.0",
       "tag": "@buildkitgg/storybook-config_v0.3.0",
