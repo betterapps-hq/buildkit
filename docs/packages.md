@@ -11,6 +11,6 @@ when the package is ready for release. Beachball change files record each packag
 them from main; see [Releases](releases.md).
 
 Run `pnpm verify` before committing. CI runs the same checks on Linux, and the dev-domains, scaffolder and `buildkit`
-CLI integration tests on Linux and Windows. Nothing runs on macOS, so check changes to those there by hand. It tests
-every story in a browser. It also generates Buildkit apps and installs, checks, lints, builds and type-checks each one
+CLI integration tests on Linux and Windows. Nothing runs on macOS, so check changes to those there by hand. CI also
+tests every story in a browser. It generates Buildkit apps and installs, checks, lints, builds and type-checks each one
 (`pnpm --filter @buildkitgg/cli test:smoke`). UI changes need acceptance in a browser.
