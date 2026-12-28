@@ -15,6 +15,7 @@
       content="Open-source TypeScript in two parts: app packages for the business logic most apps need, and dev tools that set up your projects, local URLs, and components."
     />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Buildkit" />
     <meta property="og:url" content="https://buildkit.gg/" />
     <meta property="og:image" content="https://buildkit.gg/social.png" />
     <meta property="og:image:width" content="1200" />
@@ -23,6 +24,44 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" type="image/svg+xml" href="/mark.svg" />
     <link rel="canonical" href="https://buildkit.gg/" />
+    <!--font-preload-->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "https://betterapps.io/#organization",
+            "name": "Better Apps",
+            "url": "https://betterapps.io",
+            "sameAs": ["https://github.com/betterapps-hq"]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://buildkit.gg/#website",
+            "name": "Buildkit",
+            "alternateName": "buildkit.gg",
+            "url": "https://buildkit.gg/",
+            "inLanguage": "en",
+            "publisher": { "@id": "https://betterapps.io/#organization" }
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "@id": "https://buildkit.gg/#software",
+            "name": "Buildkit",
+            "description": "Open-source TypeScript in two parts: app packages for the business logic most apps need, and dev tools that set up your projects, local URLs, and components.",
+            "url": "https://buildkit.gg/",
+            "image": "https://buildkit.gg/social.png",
+            "codeRepository": "https://github.com/betterapps-hq/buildkit",
+            "programmingLanguage": "TypeScript",
+            "license": "https://github.com/betterapps-hq/buildkit/blob/main/LICENSE",
+            "isAccessibleForFree": true,
+            "author": { "@id": "https://betterapps.io/#organization" },
+            "mainEntityOfPage": "https://buildkit.gg/"
+          }
+        ]
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </head>
   <body>

@@ -43,10 +43,18 @@ export function Hero() {
         </div>
       </div>
       <picture>
-        <source media="(max-width: 959px)" srcSet={`${assets}hero-narrow.webp`} width="1100" height="1200" />
+        <source
+          media="(max-width: 959px)"
+          srcSet={`${assets}hero-narrow-800.webp 800w, ${assets}hero-narrow.webp 1100w`}
+          sizes="min(109.2vw, 660px)"
+          width="1100"
+          height="1200"
+        />
         <img
           className="hero-art"
           src={`${assets}hero.webp`}
+          srcSet={`${assets}hero-1104.webp 1104w, ${assets}hero-1600.webp 1600w, ${assets}hero.webp 2000w`}
+          sizes="min(1104px, 76.7vw)"
           width="2000"
           height="1667"
           fetchPriority="high"
