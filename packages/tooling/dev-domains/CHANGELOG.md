@@ -1,8 +1,17 @@
 # Change Log - @buildkitgg/dev-domains
 
-<!-- This log was last generated on Sat, 26 Dec 2026 23:57:26 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 03:27:26 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.2.1
+
+Mon, 28 Dec 2026 03:27:26 GMT
+
+### Patches
+
+- Uses Portless 0.19. A server claims all of its names at once or none, and Portless's NetBird sharing is off, as its
+  other sharing already was. (ajcraswell@gmail.com)
 
 ## 0.2.0
 

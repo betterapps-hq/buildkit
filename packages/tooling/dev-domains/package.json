@@ -1,6 +1,6 @@
 {
   "name": "@buildkitgg/dev-domains",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publishConfig": {
     "access": "public"
   },
@@ -12,7 +12,7 @@
     "citty": "0.2.2",
     "cross-spawn": "^7.0.6",
     "package-manager-detector": "1.9.0",
-    "portless": "0.15.12",
+    "portless": "0.19.0",
     "zod": "4.6.7"
   },
   "devDependencies": {

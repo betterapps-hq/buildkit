@@ -1,8 +1,16 @@
 # Change Log - @buildkitgg/catalog
 
-<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 03:43:22 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.7.1
+
+Mon, 28 Dec 2026 03:43:22 GMT
+
+### Patches
+
+- A new app's CI runs on Node 26. Apps still work on Node 24. (ajcraswell@gmail.com)
 
 ## 0.7.0
 

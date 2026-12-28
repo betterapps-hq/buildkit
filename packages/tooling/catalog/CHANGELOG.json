@@ -2,6 +2,21 @@
   "name": "@buildkitgg/catalog",
   "entries": [
     {
+      "date": "Mon, 28 Dec 2026 03:43:22 GMT",
+      "version": "0.7.1",
+      "tag": "@buildkitgg/catalog_v0.7.1",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/catalog",
+            "commit": "c9f91bf9131afb4f9de19c21cfac39d46f4f3335",
+            "comment": "A new app's CI runs on Node 26. Apps still work on Node 24."
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 28 Dec 2026 01:19:09 GMT",
       "version": "0.7.0",
       "tag": "@buildkitgg/catalog_v0.7.0",
