@@ -1,15 +1,23 @@
 import { spawn } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import {
+  appendFileSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs"
 import { availableParallelism, tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
 import { z } from "zod"
 
 // pnpm --filter @buildkitgg/cli test:smoke [--case <name>,...] [--out <folder>] [--list]
 // Generates Buildkit apps with the built CLI, then installs, checks, lints, formats, builds, type-checks and tests each one.
-// The Buildkit packages come from tarballs packed from this checkout, so each app installs what npm would ship.
-// Build first: pnpm exec vp run --cache --filter @buildkitgg/cli... build
+// The Buildkit packages are built and packed from this checkout, so each app installs what npm would ship.
 
 function print(line: string) {
   process.stdout.write(`${line}\n`)
@@ -124,12 +132,8 @@ if (flags.list) {
 }
 
 const cliFolder = fileURLToPath(new URL("../", import.meta.url))
-const packages = resolve(cliFolder, "../..")
+const root = resolve(cliFolder, "../../..")
 const bin = join(cliFolder, "dist/bin.js")
-
-if (!existsSync(bin)) {
-  throw new Error("Build the CLI first: pnpm exec vp run --cache --filter @buildkitgg/cli... build")
-}
 
 const pnpmScript = process.env.npm_execpath
 
@@ -176,75 +180,103 @@ function pnpm(args: string[], cwd: string, log: string[], ci?: string): Promise<
     : run(`pnpm ${args.join(" ")}`, script, args, cwd, log, ci)
 }
 
-// Pack the Buildkit packages the apps depend on, as npm would ship them. Packing builds each one, so a package comes in a
-// later group than those it imports, and each group packs together.
+const manifestSchema = z.object({
+  name: z.string(),
+  // Private packages can go without a version. They're never packed.
+  version: z.string().optional(),
+  dependencies: z.record(z.string(), z.string()).default({}),
+  peerDependencies: z.record(z.string(), z.string()).default({})
+})
+
+const workspace = new Map(
+  globSync("packages/*/*/package.json", { cwd: root }).map((path) => {
+    const file = join(root, path)
+    const manifest = manifestSchema.parse(JSON.parse(readFileSync(file, "utf8")))
+
+    return [manifest.name, { ...manifest, folder: dirname(file) }]
+  })
+)
+
+/** The Buildkit packages the catalog adds to apps. The ones these import are packed too. */
+const appPackages = [
+  "cli",
+  "dev-domains",
+  "oxlint-config",
+  "typescript-utils",
+  "shadcn-sync",
+  "shadcn-tanstack-form",
+  "shadcn-react-hook-form",
+  "shadcn-theme",
+  "shadcn-modals-manager",
+  "shadcn-alerts-manager",
+  "fluentui-tanstack-form",
+  "fluentui-react-hook-form",
+  "fluentui-theme",
+  "fluentui-modals-manager",
+  "fluentui-alerts-manager"
+].map((name) => `@buildkitgg/${name}`)
+
+/** The packages and every workspace package they depend on. */
+function withDependencies(names: string[]): Set<string> {
+  const found = new Set(names)
+
+  // A set also visits what's added while it's looped over.
+  for (const name of found) {
+    const entry = workspace.get(name)
+
+    if (!entry) {
+      throw new Error(`No package in this repository is named ${name}.`)
+    }
+
+    for (const dependency of Object.keys({ ...entry.dependencies, ...entry.peerDependencies })) {
+      if (workspace.has(dependency)) {
+        found.add(dependency)
+      }
+    }
+  }
+
+  return found
+}
+
 const tarballs = join(work, "packages")
 
 mkdirSync(tarballs)
 
-const packed: Record<string, string> = {}
+/** Packs a built package and returns its tarball. */
+async function pack(name: string): Promise<string> {
+  const entry = workspace.get(name)
 
-const manifest = z.object({ name: z.string(), version: z.string() })
+  if (!entry?.version) {
+    throw new Error(`${name} has no version, so it can't be packed.`)
+  }
 
-async function pack(folder: string): Promise<void> {
-  const source = join(packages, folder)
-  const { name, version } = manifest.parse(JSON.parse(readFileSync(join(source, "package.json"), "utf8")))
-  await pnpm(["pack", "--pack-destination", tarballs], source, [])
-  const file = join(tarballs, `${name.replace("@", "").replace("/", "-")}-${version}.tgz`)
+  // Packing normally builds first. Everything is built by now, and a rebuild would pull files from under the others.
+  await pnpm(["pack", "--ignore-scripts", "--pack-destination", tarballs], entry.folder, [])
+  const file = join(tarballs, `${name.replace("@", "").replace("/", "-")}-${entry.version}.tgz`)
 
   if (!existsSync(file)) {
     throw new Error(`pnpm pack wrote no tarball for ${name}.`)
   }
 
-  packed[name] = file
+  return file
 }
 
-for (const group of [
-  [
-    "tooling/scaffolder",
-    "tooling/dev-domains",
-    "tooling/oxlint-plugin-anti-slop",
-    "core/typescript-utils",
-    "core/theme-core",
-    "core/modal-core",
-    "core/alert-core"
-  ],
-  [
-    "tooling/catalog",
-    "tooling/oxlint-config",
-    "shadcn/shadcn-sync",
-    "shadcn/shadcn-form-controls",
-    "fluentui/fluentui-form-controls",
-    "react/react-theme",
-    "react/react-modals",
-    "react/react-alerts"
-  ],
-  [
-    "tooling/cli",
-    "shadcn/shadcn-tanstack-form",
-    "shadcn/shadcn-react-hook-form",
-    "shadcn/shadcn-theme",
-    "shadcn/shadcn-modals-manager",
-    "shadcn/shadcn-alerts-manager"
-  ],
-  [
-    "fluentui/fluentui-tanstack-form",
-    "fluentui/fluentui-react-hook-form",
-    "fluentui/fluentui-theme",
-    "fluentui/fluentui-modals-manager",
-    "fluentui/fluentui-alerts-manager"
-  ]
-]) {
-  await Promise.all(group.map((folder) => pack(folder)))
-}
+const packageNames = [...withDependencies(appPackages)]
+
+// The task runner builds each package after the ones it imports.
+await pnpm(
+  ["exec", "vp", "run", "--cache", ...packageNames.flatMap((name) => ["--filter", `${name}...`]), "build"],
+  root,
+  []
+)
+
+const packed = await Promise.all(packageNames.map(async (name): Promise<[string, string]> => [name, await pack(name)]))
 
 const overrides = [
   "",
   "# Added by Buildkit's smoke test: the Buildkit packages packed from the checkout under test.",
   "overrides:",
-  ...Object.entries(packed).map(
-    ([name, path]) => `  "${name}": ${JSON.stringify(`file:${path.replaceAll("\\", "/")}`)}`
-  ),
+  ...packed.map(([name, path]) => `  "${name}": ${JSON.stringify(`file:${path.replaceAll("\\", "/")}`)}`),
   ""
 ].join("\n")
 

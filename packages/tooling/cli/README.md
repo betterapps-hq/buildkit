@@ -69,6 +69,6 @@ const code = await runBuildkit(["add", "i18n", "--json", "--yes"], { io: { cwd: 
 
 ## Smoke test
 
-`pnpm --filter @buildkitgg/cli test:smoke` generates apps with the built CLI, installs them with the Buildkit packages
-packed from the checkout, then runs `buildkit check`, lint, format check, build, type-check and tests, and requests
-pages from the built server. Build first with `pnpm exec vp run --cache --filter "@buildkitgg/cli..." build`.
+`pnpm --filter @buildkitgg/cli test:smoke` builds the Buildkit packages in the checkout and generates apps that use
+them. In each app it runs `buildkit check`, lint, format check, build, type-check and tests, then requests pages from
+the built server.
