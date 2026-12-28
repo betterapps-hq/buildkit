@@ -13,7 +13,9 @@ export const baseConfig: Omit<StorybookConfig, "stories">;
 export function defineMain(overrides: MainOverrides): StorybookConfig;
 
 // @public
-export type MainOverrides = Omit<StorybookConfig, "framework"> & Partial<Pick<StorybookConfig, "framework">>;
+export type MainOverrides = Omit<StorybookConfig, "framework"> & {
+    framework?: StorybookConfig["framework"] | Partial<Exclude<StorybookConfig["framework"], string>>;
+};
 
 // @public
 export function packageFolder(name: string): string;

@@ -91,5 +91,5 @@ Each field has a story per form library that runs those scenarios in Chromium wi
 pnpm exec vp test run src/forms
 ```
 
-They're slower than unit tests, so they aren't part of `pnpm verify` or the Git hooks. The first run needs Playwright's
-Chromium, from `pnpm exec playwright install chromium`.
+CI runs every story. They're slower than unit tests, so they aren't part of `pnpm verify` or the Git hooks. The first
+run needs Playwright's Chromium, from `pnpm exec playwright install chromium`.

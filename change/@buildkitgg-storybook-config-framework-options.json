@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "defineMain takes the framework's options without its name, and keeps the framework it already sets.",
+  "packageName": "@buildkitgg/storybook-config",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

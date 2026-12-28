@@ -31,6 +31,15 @@ install those addons: the base names them by path, from this package's own depen
 names from your app's folder, where pnpm doesn't put them. Add app-specific addons, such as Chromatic's, under `addons`
 yourself.
 
+To set the framework's options, leave out its `name`. A name of your own replaces the base's path:
+
+```ts
+export default defineMain({
+  stories: ["../src/**/*.stories.tsx"],
+  framework: { options: { builder: { viteConfigPath: ".storybook/vite.config.ts" } } }
+})
+```
+
 Order the sidebar with `storySorts` here. Storybook doesn't read a sort order from the preview.
 
 Run the Vitest addon's story tests in CI only. They're too slow to run on every local test pass, so keep them out of the

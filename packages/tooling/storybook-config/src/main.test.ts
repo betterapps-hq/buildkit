@@ -30,6 +30,13 @@ describe("defineMain", () => {
     expect(main.stories).toEqual(["../src/**/*.stories.tsx"])
   })
 
+  it("takes the framework's options and keeps the base's framework", () => {
+    const options = { builder: { viteConfigPath: ".storybook/vite.config.ts" } }
+    const main = defineMain({ stories: [], framework: { options } })
+
+    expect(main.framework).toEqual({ name: packageFolder("@storybook/react-vite"), options })
+  })
+
   it("adds an app's addons after the base's", () => {
     const main = defineMain({ stories: [], addons: ["my-addon"] })
 
