@@ -65,3 +65,10 @@ it.
 
 The site prerenders to static HTML. The lines behind the closing section move while they are on screen. Visitors who
 prefer reduced motion or have WebGL disabled see a still.
+
+## Privacy and visit counting
+
+The privacy policy is at `/privacy`, and the footer links to it. Google Analytics counts visits to the landing page and
+the privacy policy, but only on buildkit.gg and only after a visitor accepts its cookies. "Cookie settings" in the
+footer changes the answer. The docs and Storybook aren't counted. The
+[site README](../apps/site/README.md#visits-and-cookies) covers the code and when to update the policy.

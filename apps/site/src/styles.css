@@ -130,7 +130,7 @@ p code {
   contain-intrinsic-height: auto 883px;
 }
 .footer {
-  contain-intrinsic-height: auto 436px;
+  contain-intrinsic-height: auto 447px;
 }
 @media (max-width: 1179px) {
   .layers {
@@ -154,7 +154,7 @@ p code {
     contain-intrinsic-height: auto 965px;
   }
   .footer {
-    contain-intrinsic-height: auto 705px;
+    contain-intrinsic-height: auto 750px;
   }
 }
 .visually-hidden {
