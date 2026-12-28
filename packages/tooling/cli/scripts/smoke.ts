@@ -1,14 +1,23 @@
 import { spawn } from "node:child_process"
-import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from "node:fs"
-import { tmpdir } from "node:os"
-import { join, resolve } from "node:path"
+import {
+  appendFileSync,
+  existsSync,
+  globSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} from "node:fs"
+import { availableParallelism, tmpdir } from "node:os"
+import { dirname, join, resolve } from "node:path"
 import { fileURLToPath } from "node:url"
 import { parseArgs } from "node:util"
+import { z } from "zod"
 
 // pnpm --filter @buildkitgg/cli test:smoke [--case <name>,...] [--out <folder>] [--list]
-// Generates Buildkit apps with the built CLI, then installs, checks, lints, formats, builds and type-checks each one.
-// The Buildkit packages come from tarballs packed from this checkout, so each app installs what npm would ship.
-// Build first: pnpm exec vp run --cache --filter @buildkitgg/cli... build
+// Generates Buildkit apps with the built CLI, then installs, checks, lints, formats, builds, type-checks and tests each one.
+// The Buildkit packages are built and packed from this checkout, so each app installs what npm would ship.
 
 function print(line: string) {
   process.stdout.write(`${line}\n`)
@@ -36,7 +45,7 @@ interface SmokeCase {
 const cases: SmokeCase[] = [
   {
     name: "ssr",
-    create: ["--mode", "ssr"],
+    create: ["--mode", "ssr", "--urls", "dev-domains"],
     after: [],
     scripts: [],
     probes: [
@@ -65,15 +74,35 @@ const cases: SmokeCase[] = [
     fetchesRegistry: true,
     probes: [
       { path: "/", status: 200, contains: '<link rel="stylesheet" href="/assets/shadcn-' },
-      { path: "/example-form", status: 200, contains: 'data-slot="field"' }
+      { path: "/example-form", status: 200, contains: 'data-slot="field"' },
+      // The theme script runs before the page's content.
+      { path: "/example-form", status: 200, contains: "<body><script>" }
     ]
   },
   {
     name: "spa-add-shadcn",
     create: ["--mode", "spa", "--with", "i18n"],
-    after: [["add", "shadcn"]],
+    after: [["add", "shadcn", "--set", "shadcn.forms=react-hook-form"]],
     scripts: ["i18n:check"],
     fetchesRegistry: true
+  },
+  {
+    name: "ssr-fluentui",
+    create: ["--mode", "ssr", "--ui", "fluentui", "--with", "i18n", "--set", "i18n.locales=en,ar"],
+    after: [],
+    scripts: ["i18n:check"],
+    probes: [
+      { path: "/", status: 200, contains: '<html lang="en" dir="ltr">' },
+      { path: "/example-form", status: 200, contains: 'data-make-styles-rehydration="true"' },
+      { path: "/ar/example-form", status: 200, contains: '<div dir="rtl"' },
+      { path: "/example-form", status: 200, contains: "html.dark [data-page-theme]{--" }
+    ]
+  },
+  {
+    name: "spa-fluentui-hook-form",
+    create: ["--mode", "spa", "--ui", "fluentui", "--set", "fluentui.forms=react-hook-form"],
+    after: [],
+    scripts: []
   }
 ]
 
@@ -103,12 +132,8 @@ if (flags.list) {
 }
 
 const cliFolder = fileURLToPath(new URL("../", import.meta.url))
-const packages = resolve(cliFolder, "../..")
+const root = resolve(cliFolder, "../../..")
 const bin = join(cliFolder, "dist/bin.js")
-
-if (!existsSync(bin)) {
-  throw new Error("Build the CLI first: pnpm exec vp run --cache --filter @buildkitgg/cli... build")
-}
 
 const pnpmScript = process.env.npm_execpath
 
@@ -155,40 +180,103 @@ function pnpm(args: string[], cwd: string, log: string[], ci?: string): Promise<
     : run(`pnpm ${args.join(" ")}`, script, args, cwd, log, ci)
 }
 
-// Pack the Buildkit packages the apps depend on, as npm would ship them. Packing builds each one, so a package comes
-// after those it imports.
+const manifestSchema = z.object({
+  name: z.string(),
+  // Private packages can go without a version. They're never packed.
+  version: z.string().optional(),
+  dependencies: z.record(z.string(), z.string()).default({}),
+  peerDependencies: z.record(z.string(), z.string()).default({})
+})
+
+const workspace = new Map(
+  globSync("packages/*/*/package.json", { cwd: root }).map((path) => {
+    const file = join(root, path)
+    const manifest = manifestSchema.parse(JSON.parse(readFileSync(file, "utf8")))
+
+    return [manifest.name, { ...manifest, folder: dirname(file) }]
+  })
+)
+
+/** The Buildkit packages the catalog adds to apps. The ones these import are packed too. */
+const appPackages = [
+  "cli",
+  "dev-domains",
+  "oxlint-config",
+  "typescript-utils",
+  "shadcn-sync",
+  "shadcn-tanstack-form",
+  "shadcn-react-hook-form",
+  "shadcn-theme",
+  "shadcn-modals-manager",
+  "shadcn-alerts-manager",
+  "fluentui-tanstack-form",
+  "fluentui-react-hook-form",
+  "fluentui-theme",
+  "fluentui-modals-manager",
+  "fluentui-alerts-manager"
+].map((name) => `@buildkitgg/${name}`)
+
+/** The packages and every workspace package they depend on. */
+function withDependencies(names: string[]): Set<string> {
+  const found = new Set(names)
+
+  // A set also visits what's added while it's looped over.
+  for (const name of found) {
+    const entry = workspace.get(name)
+
+    if (!entry) {
+      throw new Error(`No package in this repository is named ${name}.`)
+    }
+
+    for (const dependency of Object.keys({ ...entry.dependencies, ...entry.peerDependencies })) {
+      if (workspace.has(dependency)) {
+        found.add(dependency)
+      }
+    }
+  }
+
+  return found
+}
+
 const tarballs = join(work, "packages")
 
 mkdirSync(tarballs)
 
-const packed: Record<string, string> = {}
+/** Packs a built package and returns its tarball. */
+async function pack(name: string): Promise<string> {
+  const entry = workspace.get(name)
 
-for (const [name, folder] of [
-  ["@buildkitgg/scaffolder", "tooling/scaffolder"],
-  ["@buildkitgg/catalog", "tooling/catalog"],
-  ["@buildkitgg/cli", "tooling/cli"],
-  ["@buildkitgg/shadcn-sync", "shadcn/shadcn-sync"],
-  ["@buildkitgg/shadcn-form-controls", "shadcn/shadcn-form-controls"],
-  ["@buildkitgg/shadcn-tanstack-form", "shadcn/shadcn-tanstack-form"]
-] as const) {
-  const before = new Set(readdirSync(tarballs))
-  await pnpm(["pack", "--pack-destination", tarballs], join(packages, folder), [])
-  const file = readdirSync(tarballs).find((entry) => !before.has(entry))
+  if (!entry?.version) {
+    throw new Error(`${name} has no version, so it can't be packed.`)
+  }
 
-  if (!file) {
+  // Packing normally builds first. Everything is built by now, and a rebuild would pull files from under the others.
+  await pnpm(["pack", "--ignore-scripts", "--pack-destination", tarballs], entry.folder, [])
+  const file = join(tarballs, `${name.replace("@", "").replace("/", "-")}-${entry.version}.tgz`)
+
+  if (!existsSync(file)) {
     throw new Error(`pnpm pack wrote no tarball for ${name}.`)
   }
 
-  packed[name] = join(tarballs, file)
+  return file
 }
+
+const packageNames = [...withDependencies(appPackages)]
+
+// The task runner builds each package after the ones it imports.
+await pnpm(
+  ["exec", "vp", "run", "--cache", ...packageNames.flatMap((name) => ["--filter", `${name}...`]), "build"],
+  root,
+  []
+)
+
+const packed = await Promise.all(packageNames.map(async (name): Promise<[string, string]> => [name, await pack(name)]))
 
 const overrides = [
   "",
   "# Added by Buildkit's smoke test: the Buildkit packages packed from the checkout under test.",
   "overrides:",
-  ...Object.entries(packed).map(
-    ([name, path]) => `  "${name}": ${JSON.stringify(`file:${path.replaceAll("\\", "/")}`)}`
-  ),
+  ...packed.map(([name, path]) => `  "${name}": ${JSON.stringify(`file:${path.replaceAll("\\", "/")}`)}`),
   ""
 ].join("\n")
 
@@ -233,7 +321,7 @@ async function check(entry: SmokeCase): Promise<Result> {
       steps.push("install as CI does")
     }
 
-    for (const script of ["buildkit check", "lint", "format:check", "build", "typecheck", ...entry.scripts]) {
+    for (const script of ["buildkit check", "lint", "format:check", "build", "typecheck", "test", ...entry.scripts]) {
       await pnpm(script.split(" "), project, log)
       steps.push(script)
     }
@@ -284,12 +372,21 @@ function elapsed(since: number): number {
 print(`Smoke-testing ${selected.length} case(s) in ${work}`)
 
 const results: Result[] = []
+const waiting = [...selected]
 
-for (const entry of selected) {
-  const result = await check(entry)
-  results.push(result)
-  print(`${result.status.padEnd(8)} ${result.name} (${result.seconds}s): ${result.detail}`)
+/** Checks the cases that are waiting, one after another. */
+async function checkWaiting(): Promise<void> {
+  for (let entry = waiting.shift(); entry; entry = waiting.shift()) {
+    const result = await check(entry)
+    results.push(result)
+    print(`${result.status.padEnd(8)} ${result.name} (${result.seconds}s): ${result.detail}`)
+  }
 }
+
+// Each case has its own folder, so a few run at once: two on a CI machine, and four at most.
+const jobs = Math.min(4, Math.max(2, Math.floor(availableParallelism() / 4)))
+
+await Promise.all(Array.from({ length: jobs }, () => checkWaiting()))
 
 writeFileSync(join(work, "results.json"), `${JSON.stringify(results, null, 2)}\n`)
 

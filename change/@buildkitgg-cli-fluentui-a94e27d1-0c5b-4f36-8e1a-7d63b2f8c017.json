@@ -1,0 +1,7 @@
+{
+  "type": "patch",
+  "comment": "The guide covers new apps with Fluent UI.",
+  "packageName": "@buildkitgg/cli",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

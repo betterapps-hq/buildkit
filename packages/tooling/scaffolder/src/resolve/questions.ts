@@ -23,6 +23,7 @@ import type {
 import { PlanError } from "../plan/errors.js"
 import { isRecord, isString } from "../plan/json.js"
 import { addonsConflict, addonSupports, requireAddonId } from "./resolve.js"
+import { titleInSentence } from "./titles.js"
 
 export interface ChoiceDescription {
   /** An add-on id, or `npm:<name>`. */
@@ -267,7 +268,7 @@ function checkedAnswer(
     if (question.required) {
       throw new PlanError(
         "E_USAGE",
-        `${template.title} needs a ${question.title.toLowerCase()}, so "no" isn't an answer.`
+        `${template.title} needs a ${titleInSentence(question.title)}, so "no" isn't an answer.`
       )
     }
 
@@ -281,7 +282,7 @@ function checkedAnswer(
     if (!offered.includes(id)) {
       throw new PlanError(
         "E_USAGE",
-        `${id} isn't a choice for ${question.title.toLowerCase()}. Choose ${listText(offered, "or")}.`
+        `${id} isn't a choice for ${titleInSentence(question.title)}. Choose ${listText(offered, "or")}.`
       )
     }
   }

@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "New apps start with Buildkit's lint rules, TypeScript utilities, and tests with Vitest and Testing Library. shadcn and Fluent UI come with light and dark themes, dialogs and alerts, and their fields can use TanStack Form or React Hook Form. A new question adds a stable local URL with dev-domains. Apps also move to pnpm 12.31, Oxfmt 0.84 and a newer React Compiler.",
+  "packageName": "@buildkitgg/catalog",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}
