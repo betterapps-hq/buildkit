@@ -44,17 +44,25 @@
 .app-screen-rows {
   margin-inline: 27px;
 }
-.app-screen-rows div {
+.app-screen-rows > div {
   display: grid;
   grid-template-columns: 428px 1fr auto;
   padding-block: 14px;
   height: 52px;
 }
-.app-screen-rows div + div {
+.app-screen-rows > div + div {
   border-top: 1px solid #e9edf4;
 }
-.app-screen-rows span:first-child {
+.app-screen-rows > div > span:first-child {
   font-weight: 500;
+}
+/* The row being edited is as tall as two. */
+.app-screen-rows > div:has(.part-field) {
+  height: 104px;
+  padding-block: 8px;
+}
+.app-screen-rows .part-field {
+  grid-column: 2 / -1;
 }
 .app-screen-foot {
   position: absolute;

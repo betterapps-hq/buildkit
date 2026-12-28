@@ -37,6 +37,7 @@ add-on wires itself in through those generated files and never edits the starter
 | `router.wrappers`          | wrap   | `client.ts`    | `getRouter()` in `src/router.tsx`                                               |
 | `router.rewrite`           | single | `client.ts`    | The router's `rewrite` option                                                   |
 | `html.attributes`          | single | `client.ts`    | A hook the root shell calls for `<html lang dir>`                               |
+| `html.stylesheets`         | list   | `client.ts`    | The root shell's stylesheet links, before the app's own `src/styles.css`        |
 
 Every app also gets lint, format, build and type-check scripts, a `.gitattributes` that marks generated files, and the
 `@buildkitgg/cli` dev dependency at the catalog's version, so `pnpm buildkit upgrade` runs in the project.
@@ -46,10 +47,10 @@ is the exception: it's pinned exactly, because it carries the catalog that made 
 
 ## The `app` template
 
-The wizard asks for the mode (`ssr` or `spa`), then "Add localization?", which defaults to no, and the locales when you
-add it. `ci` is always included, and `--i18n i18n` or `--no-i18n` answers the question from the command line.
-`catalog --json` describes the template with its gallery tags (`react`, `tanstack-start`, `ssr`, `spa`) and links to
-this README and its source.
+The wizard asks for the mode (`ssr` or `spa`), then "Add a UI library?" and "Add localization?". Both default to no, and
+localization also asks for the locales. `ci` is always included. From the command line, `--ui shadcn` and `--i18n i18n`
+answer the questions with yes, and `--no-ui` and `--no-i18n` with no. `catalog --json` describes the template with its
+gallery tags (`react`, `tanstack-start`, `ssr`, `spa`) and links to this README and its source.
 
 Once the app is applied, `buildkit create` offers the setup steps: `pnpm install`, then `pnpm build`, which writes
 `src/routeTree.gen.ts` for the type check, then a git repository with a first commit. Apps pin pnpm in `packageManager`,
@@ -60,6 +61,33 @@ The add-ons:
 
 - `@buildkit/ci` writes `.github/workflows/ci.yml`, which runs `buildkit check`, lint, format, build and type-check on
   pushes to `main` and pull requests into it. Its steps are keyed by `id`, so other add-ons add their own.
+- `@buildkit/shadcn` sets up shadcn's components on Base UI, with Tailwind CSS, Lucide icons and TanStack Form fields.
+  See [shadcn](#shadcn).
 - `@buildkit/i18n` writes Lingui 6 into `src/i18n/` as app code you own: request middleware on `ssr`, browser detection
   on `spa`, a router wrapper, localized URLs through the router's rewrite, `<html lang dir>`, and catalogs in
   `src/locales`. It adds `i18n:extract` and `i18n:check` scripts, and a translation check to CI.
+
+### shadcn
+
+`@buildkit/shadcn` adds [`shadcn-sync`](../../shadcn/shadcn-sync/README.md), which builds the components into a
+`@buildkitgg/shadcn` package inside the app, and [`shadcn-tanstack-form`](../../shadcn/shadcn-tanstack-form/README.md)
+for forms. It writes:
+
+- a `postinstall` script, `shadcn-sync sync --base base --icons lucide --style nova --theme neutral --css tailwind`, so
+  every install builds the components
+- `src/styles/shadcn.css`, which imports Tailwind and the components' stylesheet. The root shell links it before
+  `src/styles.css`, so your own styles win
+- `src/routes/example-form.tsx`, a sample form at `/example-form`. It's yours to change or delete
+
+The first install downloads the components from shadcn's registry and records them in `shadcn-registry.json`. Commit
+that file: later installs, CI included, build from it without the network. With `CI` set and no snapshot yet, that first
+install stops and asks you to run it locally.
+
+To change the style, theme, icons or primitives, run `shadcn-sync` in the app. It updates the `postinstall` to match:
+
+```sh
+pnpm exec shadcn-sync set --style vega
+```
+
+The components use shadcn's light colors until `<html>` has the `dark` class.
+[`shadcn-theme`](../../shadcn/shadcn-theme/README.md) sets it from the device or each user's choice.

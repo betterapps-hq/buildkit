@@ -9,6 +9,9 @@ const common = "tanstack-start/common"
 /** Paths tools regenerate. The formatter and linter skip them, and GitHub collapses them in diffs. */
 const generatedPaths = [`${generatedFolder}/**`, "src/routeTree.gen.ts", ".buildkit/lock.json"]
 
+/** Written by shadcn-sync in an app with the shadcn add-on. The formatter's config is a starter file, so it's listed for every app. */
+const shadcnSnapshot = "shadcn-registry.json"
+
 const compilerOptions = {
   target: "ES2023",
   lib: ["ES2023", "DOM", "DOM.Iterable"],
@@ -94,7 +97,7 @@ function base(ctx: TargetContext): Contribution[] {
         trailingComma: "none",
         sortImports: { enabled: true, newlinesBetween: false, sortSpecifiers: true },
         sortPackageJson: false,
-        ignorePatterns: ["dist/**", ".output/**", "pnpm-lock.yaml", ...generatedPaths]
+        ignorePatterns: ["dist/**", ".output/**", "pnpm-lock.yaml", shadcnSnapshot, ...generatedPaths]
       })
     ),
     fromTemplate(`tanstack-start/${mode}`, "vite.config.ts"),

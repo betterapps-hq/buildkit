@@ -1,6 +1,6 @@
 import { catalogVersion } from "./version.js"
 
-/** Pins for every package the generated apps depend on. Every version was on npm for at least a day on 2026-10-29. */
+/** Pins for every package the generated apps depend on. Check that a version is on npm before you pin it. */
 export const versions = {
   // The CLI and the catalog release together, so an app pins the CLI at the catalog's own version.
   "@buildkitgg/cli": catalogVersion,
@@ -20,5 +20,12 @@ export const versions = {
   "@lingui/core": "6.10.1",
   "@lingui/react": "6.10.1",
   "@lingui/cli": "6.10.1",
-  "@lingui/vite-plugin": "6.10.1"
+  "@lingui/vite-plugin": "6.10.1",
+  "@buildkitgg/shadcn-sync": "0.2.0",
+  "@buildkitgg/shadcn-tanstack-form": "0.2.0",
+  "@base-ui/react": "1.10.0",
+  "@tanstack/react-form": "1.33.6",
+  "lucide-react": "1.96.0",
+  tailwindcss: "4.3.5",
+  "@tailwindcss/vite": "4.3.5"
 } satisfies Record<string, string>

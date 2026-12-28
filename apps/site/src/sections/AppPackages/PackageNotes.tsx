@@ -1,6 +1,7 @@
 import { PackageLink } from "../../components/PackageLink"
 import { ArchiveDialog } from "./parts/ArchiveDialog"
 import { OfflineAlert } from "./parts/OfflineAlert"
+import { OwnerField } from "./parts/OwnerField"
 import { PageSize } from "./parts/PageSize"
 import { ProjectTabs } from "./parts/ProjectTabs"
 import { ReportsItem } from "./parts/ReportsItem"
@@ -19,6 +20,12 @@ const notes = [
     text: "Add, update, and dismiss inline alerts in any part of a page.",
     packageName: "react-alerts",
     Example: OfflineAlert
+  },
+  {
+    name: "Forms",
+    text: "Show each error under its field, and focus the first one to fix.",
+    packageName: "shadcn-tanstack-form",
+    Example: OwnerField
   },
   {
     name: "Themes",

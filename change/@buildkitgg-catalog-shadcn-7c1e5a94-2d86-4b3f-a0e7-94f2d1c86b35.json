@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "New apps can start with shadcn on Base UI, Tailwind CSS and TanStack Form fields: answer the UI library question, or pass --ui shadcn. Existing apps can run buildkit upgrade, then buildkit add shadcn.",
+  "packageName": "@buildkitgg/catalog",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

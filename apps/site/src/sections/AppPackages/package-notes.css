@@ -58,6 +58,7 @@
   }
   .note-react-theme,
   .note-react-alerts,
+  .note-shadcn-tanstack-form,
   .note-react-preferences {
     --leader: 62px;
     left: 1008px;
@@ -65,12 +66,14 @@
   }
   .note-react-theme h3,
   .note-react-alerts h3,
+  .note-shadcn-tanstack-form h3,
   .note-react-preferences h3 {
     position: relative;
     width: auto;
   }
   .note-react-theme .note-leader,
   .note-react-alerts .note-leader,
+  .note-shadcn-tanstack-form .note-leader,
   .note-react-preferences .note-leader {
     position: absolute;
     right: calc(100% + 12px);
@@ -79,6 +82,7 @@
   }
   .note-react-theme .note-leader::after,
   .note-react-alerts .note-leader::after,
+  .note-shadcn-tanstack-form .note-leader::after,
   .note-react-preferences .note-leader::after {
     right: auto;
     left: -8px;
@@ -89,6 +93,9 @@
   }
   .note-react-alerts {
     top: 257px;
+  }
+  .note-shadcn-tanstack-form {
+    top: 454px;
   }
   .note-react-preferences {
     top: 613px;
@@ -120,6 +127,9 @@
   .note-example .part-alert-text {
     display: none;
   }
+  .note-example .part-field {
+    width: min(234px, 100% - 32px);
+  }
   .note-example .part-tabs {
     gap: 22px;
     font-size: 16px;
@@ -134,5 +144,8 @@
   }
   .note:not(.note-react-modals) .note-example {
     height: 104px;
+  }
+  .note-shadcn-tanstack-form .note-example {
+    height: 132px;
   }
 }
