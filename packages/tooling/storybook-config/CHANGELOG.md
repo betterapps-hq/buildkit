@@ -1,8 +1,18 @@
 # Change Log - @buildkitgg/storybook-config
 
-<!-- This log was last generated on Sun, 27 Dec 2026 03:17:04 GMT and should not be manually modified. -->
+<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.3.0
+
+Mon, 28 Dec 2026 01:19:09 GMT
+
+### Minor changes
+
+- Moves to Storybook 11.1, which apps must install too, with TypeScript 5.9, 6, or 7.1 or later. Set the sidebar order
+  with storySorts in main, because Storybook no longer reads storySort from the preview. Builds no longer write
+  project.json, because collecting it could hang them on Windows (ajcraswell@gmail.com)
 
 ## 0.2.1
 

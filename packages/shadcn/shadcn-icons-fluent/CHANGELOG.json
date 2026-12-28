@@ -2,6 +2,29 @@
   "name": "@buildkitgg/shadcn-icons-fluent",
   "entries": [
     {
+      "date": "Mon, 28 Dec 2026 01:19:09 GMT",
+      "version": "0.1.6",
+      "tag": "@buildkitgg/shadcn-icons-fluent_v0.1.6",
+      "comments": {
+        "none": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/shadcn-icons-fluent",
+            "commit": "c7ceea37e41ee49d77de6b84093de5ca3888ec5e",
+            "comment": "Builds with TypeScript 7.1.2; published code is unchanged"
+          }
+        ],
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/shadcn-icons-fluent",
+            "comment": "Bump @buildkitgg/shadcn-sync to v0.2.1",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Tue, 17 Nov 2026 06:56:03 GMT",
       "version": "0.1.5",
       "tag": "@buildkitgg/shadcn-icons-fluent_v0.1.5",

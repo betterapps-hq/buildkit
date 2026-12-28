@@ -1,7 +1,0 @@
-{
-  "type": "none",
-  "comment": "Builds with TypeScript 7.1.2; published code is unchanged",
-  "packageName": "@buildkitgg/react-routing",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "none"
-}
