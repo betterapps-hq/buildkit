@@ -24,9 +24,11 @@ The page should score 100 in every Lighthouse category. Check a production build
 
 - `src/App.tsx` gives each section its own `Suspense` boundary, so React hydrates them one at a time. `src/main.tsx`
   hydrates in a transition, which splits the work into short steps.
-- `src/styles.css` sets `content-visibility: auto` on the sections, package notes, and package list below the first
-  screen, so the browser skips them until they are near it. Its `contain-intrinsic-height` values are their real heights
-  without padding, so in-page links land in the right place. Update them when a height changes a lot.
+- `src/styles.css` sets `content-visibility: auto` on the sections far down the page. Its `contain-intrinsic-height`
+  values are the sections' real heights, so in-page links land in the right place. Update them when a section's height
+  changes a lot.
+- `src/sections/AppPackages/app-packages.css` does the same for the package notes and the package list, but only while
+  the address has no `#section`. In-page links then use the real heights, so its values can be rough.
 - `src/prerender.tsx` preloads the Geist file that the first screen uses.
 - Artwork has smaller copies named after their width, such as `hero-1104.webp`. Export them again with the artwork.
 

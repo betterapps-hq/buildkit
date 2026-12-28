@@ -114,20 +114,11 @@ p code {
   margin-inline: auto;
 }
 /* The browser skips these until they are near the screen. The heights stand in for theirs until then. */
-.directory,
 .layers,
 .dev-tools,
 .start,
 .footer {
   content-visibility: auto;
-}
-.directory {
-  contain-intrinsic-height: auto 908px;
-}
-/* These have no padding at their edges, so this keeps focus outlines and shadows from being cut off there. */
-.directory,
-.note {
-  overflow-clip-margin: 24px;
 }
 .layers {
   contain-intrinsic-height: auto 1085px;
@@ -141,13 +132,6 @@ p code {
 .footer {
   contain-intrinsic-height: auto 447px;
 }
-/* On wider screens the notes surround the app screen, and each one's line reaches outside it. */
-@media (max-width: 1263px) {
-  .note {
-    content-visibility: auto;
-    contain-intrinsic-height: auto 346px;
-  }
-}
 @media (max-width: 1179px) {
   .layers {
     contain-intrinsic-height: auto 1831px;
@@ -159,25 +143,9 @@ p code {
     contain-intrinsic-height: auto 1190px;
   }
 }
-@media (max-width: 1099px) {
-  .directory {
-    contain-intrinsic-height: auto 1318px;
-  }
-}
-@media (max-width: 767px) {
-  .directory {
-    contain-intrinsic-height: auto 1992px;
-  }
-}
 @media (max-width: 640px) {
-  .note {
-    contain-intrinsic-height: auto 238px;
-  }
-  .directory {
-    contain-intrinsic-height: auto 2044px;
-  }
   .layers {
-    contain-intrinsic-height: auto 1780px;
+    contain-intrinsic-height: auto 1793px;
   }
   .dev-tools {
     contain-intrinsic-height: auto 6888px;
@@ -187,11 +155,6 @@ p code {
   }
   .footer {
     contain-intrinsic-height: auto 750px;
-  }
-}
-@media (max-width: 340px) {
-  .directory {
-    contain-intrinsic-height: auto 2356px;
   }
 }
 .visually-hidden {
