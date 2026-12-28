@@ -11,6 +11,7 @@ export function isLocale(value: string): value is Locale {
 export function matchLocale(tag: string): Locale | undefined {
   const wanted = tag.trim().toLowerCase()
   const language = wanted.split("-")[0]
+
   return (
     locales.find((locale) => locale.toLowerCase() === wanted) ??
     locales.find((locale) => locale.toLowerCase().split("-")[0] === language)
@@ -22,13 +23,16 @@ export function localeFromPath(pathname: string): Locale | undefined {
   if (!localizedUrls) {
     return undefined
   }
+
   const [, first = ""] = pathname.split("/")
+
   return locales.find((locale) => locale !== sourceLocale && locale === first)
 }
 
 /** Removes a locale prefix: /fr/about becomes /about. */
 export function stripLocale(pathname: string, locale: Locale): string {
   const rest = pathname.slice(locale.length + 1)
+
   return rest.startsWith("/") ? rest : `/${rest}`
 }
 
@@ -37,6 +41,7 @@ export function addLocale(pathname: string, locale: Locale): string {
   if (locale === sourceLocale) {
     return pathname
   }
+
   return pathname === "/" ? `/${locale}` : `/${locale}${pathname}`
 }
 
@@ -47,6 +52,7 @@ export function acceptedLanguages(header: string | null): string[] {
     .map((part) => {
       const [tag = "", ...parameters] = part.split(";").map((piece) => piece.trim())
       const quality = parameters.find((parameter) => parameter.startsWith("q="))
+
       return { tag, quality: quality === undefined ? 1 : Number(quality.slice(2)) }
     })
     .filter((entry) => entry.tag !== "" && entry.tag !== "*" && entry.quality > 0)
@@ -58,10 +64,12 @@ export function acceptedLanguages(header: string | null): string[] {
 export function cookieLocale(cookies: string | null): Locale | undefined {
   for (const pair of (cookies ?? "").split(";")) {
     const [name = "", value = ""] = pair.split("=").map((piece) => piece.trim())
+
     if (name === localeCookie) {
       return matchLocale(value)
     }
   }
+
   return undefined
 }
 
@@ -87,15 +95,23 @@ function fromSource(source: (typeof detection)[number], sources: LocaleSources):
 export function detectLocale(sources: LocaleSources): Locale {
   for (const source of detection) {
     const found = fromSource(source, sources)
+
     if (found) {
       return found
     }
   }
+
   return sourceLocale
 }
 
+export interface LocaleAttributes {
+  lang: string
+  dir: "ltr" | "rtl"
+}
+
 /** The `<html>` attributes for a locale: its tag, and whether it's written right to left. */
-export function htmlLangDir(locale: string): { lang: string; dir: "ltr" | "rtl" } {
+export function htmlLangDir(locale: string): LocaleAttributes {
   const language = locale.toLowerCase().split("-")[0] ?? ""
+
   return { lang: locale, dir: rightToLeft.has(language) ? "rtl" : "ltr" }
 }

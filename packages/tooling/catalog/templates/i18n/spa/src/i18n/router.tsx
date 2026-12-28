@@ -20,6 +20,7 @@ export function withI18n(router: AnyRouter) {
   router.options.Wrap = function LocaleWrap({ children }: LocaleWrapProps) {
     return <LocaleProvider i18n={i18n}>{Inner ? <Inner>{children}</Inner> : children}</LocaleProvider>
   }
+
   if (!router.isServer) {
     followLocale(router, i18n)
   }

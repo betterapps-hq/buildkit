@@ -38,8 +38,10 @@ interface RootDocumentProps {
 
 function RootDocument({ children }: RootDocumentProps) {
   const { lang, dir } = useHtmlAttributes()
+
   return (
-    <html lang={lang} dir={dir}>
+    // A theme's script marks <html> light or dark before React starts, so React expects its attributes to differ.
+    <html lang={lang} dir={dir} suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>

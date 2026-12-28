@@ -94,6 +94,19 @@ describe("Form", () => {
     expect(onSave).not.toHaveBeenCalled()
   })
 
+  it("doesn't save when an error already shows, even in the form's own async check", async () => {
+    const onSave = vi.fn<() => undefined>()
+    render(<Example onSave={onSave} />)
+
+    await userEvent.click(getName())
+    await userEvent.tab()
+    await screen.findByText("Enter a name")
+
+    await save()
+    await waitFor(() => expect(document.activeElement).toBe(getName()))
+    expect(onSave).not.toHaveBeenCalled()
+  })
+
   it("leaves a form that's opened inside it alone", async () => {
     render(<Example>{createPortal(searchForm, document.body)}</Example>)
 

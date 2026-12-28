@@ -1,8 +1,11 @@
+import { AlertRegion } from "@buildkitgg/shadcn-alerts-manager"
 import { Form, InputField, SelectField } from "@buildkitgg/shadcn-tanstack-form"
 import { Button } from "@buildkitgg/shadcn/button"
 import { useForm } from "@tanstack/react-form"
 import { createFileRoute } from "@tanstack/react-router"
-import { useState } from "react"
+import { alerts } from "../ui/alerts"
+import { modals } from "../ui/modals"
+import { ThemeSelect } from "../ui/theme-select"
 
 export const Route = createFileRoute("/example-form")({ component: ExampleForm })
 
@@ -19,25 +22,42 @@ const roles = [
 ]
 
 function ExampleForm() {
-  const [savedName, setSavedName] = useState<string>()
-
   const form = useForm({
     defaultValues: newMember,
     // Save the member here, such as with a server function.
-    onSubmit: ({ value }) => setSavedName(value.name)
+    onSubmit: ({ value }) => {
+      alerts.success({ id: "saved", title: `Saved ${value.name}` })
+    }
   })
+
+  async function clear() {
+    const isConfirmed = await modals.confirm({
+      title: "Clear the form?",
+      description: "You’ll lose what you entered.",
+      confirmLabel: "Clear",
+      cancelLabel: "Keep editing"
+    })
+
+    if (isConfirmed) {
+      form.reset()
+    }
+  }
 
   return (
     <main className="page">
+      <ThemeSelect />
       <h1>Add a member</h1>
       <Form form={form} className="grid gap-6">
         <InputField form={form} name="name" label="Name" required="Enter a name" />
         <SelectField form={form} name="role" label="Role" required="Choose a role" items={roles} />
-        <Button type="submit" className="justify-self-start">
-          Save
-        </Button>
+        <div className="flex gap-2">
+          <Button type="submit">Save</Button>
+          <Button type="button" variant="outline" onClick={clear}>
+            Clear
+          </Button>
+        </div>
+        <AlertRegion manager={alerts} />
       </Form>
-      <output className="mt-4 block">{savedName ? `Saved ${savedName}.` : null}</output>
     </main>
   )
 }

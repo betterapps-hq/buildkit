@@ -14,27 +14,32 @@ export function followLocale(router: AnyRouter, i18n: I18n) {
     if (!pathChanged) {
       return
     }
+
     // Only the newest navigation's locale is activated, whichever catalog loads first.
     const navigation = ++latest
+
     const locale = detectLocale({
       pathname: new URL(toLocation.publicHref, window.location.href).pathname,
       cookies: document.cookie,
       languages: navigator.languages
     })
+
     if (locale === i18n.locale) {
       return
     }
+
     loadMessages(locale).then(
       (messages) => {
         if (navigation !== latest) {
           return
         }
+
         const { lang, dir } = htmlLangDir(locale)
         document.documentElement.lang = lang
         document.documentElement.dir = dir
         i18n.loadAndActivate({ locale, messages })
       },
-      (error: unknown) => console.error(`Couldn't load the ${locale} messages.`, error)
+      (cause: unknown) => console.error(`Couldn't load the ${locale} messages.`, cause)
     )
   })
 }

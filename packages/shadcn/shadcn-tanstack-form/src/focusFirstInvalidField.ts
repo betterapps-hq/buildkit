@@ -19,6 +19,20 @@ function canTakeFocus(control: HTMLElement): boolean {
   return items.some((item) => !item.matches(disabledSelector))
 }
 
+/**
+ * Checks the fields that show no error yet. TanStack Form refuses a first submit while an error shows, without checking
+ * the other fields. This leaves out the form's own checks, because an app can save in them.
+ */
+async function checkOtherFields(form: AnyFormApi, controls: Map<string, ControlRef>) {
+  await Promise.all(
+    [...controls.keys()].map((name) => {
+      const field = form.getFieldInfo(name).instance
+
+      return field?.getMeta().errors.length === 0 ? field.validate("submit", { skipFormValidation: true }) : undefined
+    })
+  )
+}
+
 function focusFirstInvalidField(form: AnyFormApi, controls: Map<string, ControlRef>) {
   const [first] = [...controls]
     .flatMap(([name, { current }]) =>
@@ -44,7 +58,11 @@ function watchForm(form: AnyFormApi): Map<string, ControlRef> {
 
     if (!now.isValid && (isRefused || isFinished)) {
       // React renders first, so a control the app disabled while saving can take focus again.
-      setTimeout(() => {
+      setTimeout(async () => {
+        if (isRefused && !form.store.state.isSubmitting) {
+          await checkOtherFields(form, controls)
+        }
+
         // A submit that went on to check every field again takes focus when it finishes.
         if (!form.store.state.isSubmitting) {
           focusFirstInvalidField(form, controls)
@@ -58,7 +76,7 @@ function watchForm(form: AnyFormApi): Map<string, ControlRef> {
   return controls
 }
 
-/** Lets a failed submit focus this field, if it's the first invalid one on the page. Returns a function to stop. */
+/** Lets a failed submit check this field, and focus it if it's the first invalid one. Returns a function to stop. */
 export function registerControl(form: AnyFormApi, name: string, control: ControlRef): () => void {
   const controls = controlsByForm.get(form) ?? watchForm(form)
   controls.set(name, control)

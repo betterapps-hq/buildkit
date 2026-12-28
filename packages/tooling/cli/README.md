@@ -12,16 +12,18 @@ Requires Node.js 24 or later.
 npx @buildkitgg/cli create app my-app
 ```
 
-In a terminal it asks for the mode, a UI library and localization, shows the plan, and asks once before it writes
-anything. Once the app is written, it offers to install dependencies, build, and make a first git commit when the folder
-isn't in a repository yet. The same answers work as flags:
+In a terminal it asks for the mode, a UI library, localization and a local URL, shows the plan, and asks once before it
+writes anything. Once the app is written, it offers to install dependencies, build, and make a first git commit when the
+folder isn't in a repository yet. The same answers work as flags:
 
 ```sh
 npx @buildkitgg/cli create app my-app --mode ssr --ui shadcn --with i18n --set i18n.locales=en,fr --yes
 ```
 
-`--ui shadcn` adds shadcn components and TanStack Form fields, with a sample form at `/example-form`. The
-[catalog](../catalog/README.md#the-app-template) describes each add-on.
+Every app starts with Buildkit's lint rules, TypeScript utilities, tests and a CI workflow. `--ui shadcn` or
+`--ui fluentui` adds components, form fields, light and dark themes, dialogs and alerts, with a sample page at
+`/example-form`. The fields use TanStack Form unless you pass `--set shadcn.forms=react-hook-form`. `--urls dev-domains`
+adds a stable local address. The [catalog](../catalog/README.md#the-app-template) describes each add-on.
 
 `--yes` accepts every default but never makes a decision for you, and `--json` prints one JSON envelope without
 prompting. Without a terminal, a command plans and writes nothing unless you pass `--yes`.
@@ -67,6 +69,6 @@ const code = await runBuildkit(["add", "i18n", "--json", "--yes"], { io: { cwd: 
 
 ## Smoke test
 
-`pnpm --filter @buildkitgg/cli test:smoke` generates apps with the built CLI, installs them with the Buildkit packages
-packed from the checkout, then runs `buildkit check`, lint, format check, build and type-check, and requests pages from
-the built server. Build first with `pnpm exec vp run --cache --filter "@buildkitgg/cli..." build`.
+`pnpm --filter @buildkitgg/cli test:smoke` builds the Buildkit packages in the checkout and generates apps that use
+them. In each app it runs `buildkit check`, lint, format check, build, type-check and tests, then requests pages from
+the built server.

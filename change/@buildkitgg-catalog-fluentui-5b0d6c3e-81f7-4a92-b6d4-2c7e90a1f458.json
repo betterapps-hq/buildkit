@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "New apps can start with Fluent UI and TanStack Form fields: answer the UI library question, or pass --ui fluentui. Existing apps can run buildkit upgrade, then buildkit add fluentui.",
+  "packageName": "@buildkitgg/catalog",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

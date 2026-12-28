@@ -10,6 +10,7 @@ import {
   type ResolveIssue,
   type Selection
 } from "../resolve/resolve.js"
+import { titleInSentence } from "../resolve/titles.js"
 import type { Lock, ProjectConfig } from "../state/schemas.js"
 import { PlanError } from "./errors.js"
 import type { Intent } from "./types.js"
@@ -194,7 +195,7 @@ function addSelection(
       const [only] = candidates
 
       if (only === undefined) {
-        throw new PlanError("E_UNSUPPORTED", `Nothing more can be added for ${question.title.toLowerCase()}.`)
+        throw new PlanError("E_UNSUPPORTED", `Nothing more can be added for ${titleInSentence(question.title)}.`)
       }
 
       if (candidates.length > 1) {
