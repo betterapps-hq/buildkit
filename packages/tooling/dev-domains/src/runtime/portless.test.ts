@@ -46,11 +46,11 @@ it("retries only explicit bind failures and stops at the bounded limit", async (
   vi.mocked(runProcess).mockReset().mockResolvedValue({ code: 8, stderr: "application failed" })
   expect(await runEndpoint(project, endpoint)).toBe(8)
   expect(runProcess).toHaveBeenCalledTimes(1)
-  expect(routeStore().loadRoutesRaw()).toEqual([])
+  expect(routeStore().loadRoutes({ includeStale: true })).toEqual([])
 })
 
 it("registers before launch, releases the socket, and cleans only its exact route", async () => {
-  routeStore().addRoute("other.localhost", 4011, process.pid)
+  await routeStore().register({ hostnames: ["other.localhost"], port: 4011, pid: process.pid })
   vi.mocked(runProcess).mockImplementation(async (_command, options) => {
     const route = routeStore()
       .loadRoutes()
@@ -69,23 +69,23 @@ it("registers before launch, releases the socket, and cleans only its exact rout
   await runEndpoint(project, endpoint)
   expect(
     routeStore()
-      .loadRoutesRaw()
+      .loadRoutes({ includeStale: true })
       .map((route) => route.hostname)
   ).toEqual(["other.localhost"])
   vi.stubEnv("BUILDKIT_ACTIVE", "1")
   await expect(runEndpoint(project, endpoint)).rejects.toThrow("Recursive")
 })
 
-it("rolls back partial aliases and never replaces an occupied name", async () => {
+it("claims none of its names when one is taken, and leaves that one alone", async () => {
   const aliased = {
     ...project,
     config: configSchema.parse({ ...config, proxy: { domains: ["localhost", "example.test"] } })
   }
 
-  routeStore().addRoute(`${endpoint.name}.example.test`, 4050, process.pid)
+  await routeStore().register({ hostnames: [`${endpoint.name}.example.test`], port: 4050, pid: process.pid })
   await expect(runEndpoint(aliased, endpoint)).rejects.toThrow("already in use")
   expect(runProcess).not.toHaveBeenCalled()
-  expect(routeStore().loadRoutesRaw()).toEqual([
+  expect(routeStore().loadRoutes({ includeStale: true })).toEqual([
     expect.objectContaining({ hostname: `${endpoint.name}.example.test`, port: 4050, pid: process.pid })
   ])
 })
@@ -93,7 +93,7 @@ it("rolls back partial aliases and never replaces an occupied name", async () =>
 it("cleans routes when spawning fails and does not start after cancellation or proxy failure", async () => {
   vi.mocked(runProcess).mockRejectedValue(new Error("spawn failed"))
   await expect(runEndpoint(project, endpoint)).rejects.toThrow("spawn failed")
-  expect(routeStore().loadRoutesRaw()).toEqual([])
+  expect(routeStore().loadRoutes({ includeStale: true })).toEqual([])
   vi.mocked(runProcess).mockClear()
   await expect(runEndpoint(project, endpoint, AbortSignal.abort())).rejects.toThrow("aborted")
   vi.mocked(ensureProxy).mockRejectedValue(new Error("proxy failed"))
@@ -120,7 +120,7 @@ it("preserves explicit aliases without inheriting another project's domains", as
     return { code: 0, stderr: "" }
   })
   await runEndpoint(aliased, endpoint)
-  expect(routeStore().loadRoutesRaw()).toEqual([])
+  expect(routeStore().loadRoutes({ includeStale: true })).toEqual([])
 })
 
 it("lets Vite accept names below the server's own when the project uses wildcard mode", async () => {

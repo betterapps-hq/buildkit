@@ -40,7 +40,7 @@ async function setupAgainst(proxy: { strict: boolean }, options: { wildcard?: bo
 
     const result = await proxyCommand({ config, root: "/work/shop", worktree: null, file: undefined }, "setup")
     expect(result.code).toBe(0)
-    expect(routeStore().loadRoutesRaw()).toEqual([])
+    expect(routeStore().loadRoutes({ includeStale: true })).toEqual([])
 
     return write.mock.calls.map(([text]) => String(text)).join("")
   } finally {
