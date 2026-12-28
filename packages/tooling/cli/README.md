@@ -12,13 +12,16 @@ Requires Node.js 24 or later.
 npx @buildkitgg/cli create app my-app
 ```
 
-In a terminal it asks for the mode and localization, shows the plan, and asks once before it writes anything. Once the
-app is written, it offers to install dependencies, build, and make a first git commit when the folder isn't in a
-repository yet. The same answers work as flags:
+In a terminal it asks for the mode, a UI library and localization, shows the plan, and asks once before it writes
+anything. Once the app is written, it offers to install dependencies, build, and make a first git commit when the folder
+isn't in a repository yet. The same answers work as flags:
 
 ```sh
-npx @buildkitgg/cli create app my-app --mode ssr --with i18n --set i18n.locales=en,fr --yes
+npx @buildkitgg/cli create app my-app --mode ssr --ui shadcn --with i18n --set i18n.locales=en,fr --yes
 ```
+
+`--ui shadcn` adds shadcn components and TanStack Form fields, with a sample form at `/example-form`. The
+[catalog](../catalog/README.md#the-app-template) describes each add-on.
 
 `--yes` accepts every default but never makes a decision for you, and `--json` prints one JSON envelope without
 prompting. Without a terminal, a command plans and writes nothing unless you pass `--yes`.
@@ -29,7 +32,7 @@ Every app pins `@buildkitgg/cli` as a dev dependency, so run it through pnpm ins
 
 | Command                                          | What it does                                                         |
 | ------------------------------------------------ | -------------------------------------------------------------------- |
-| `pnpm buildkit add i18n`                         | Add an add-on                                                        |
+| `pnpm buildkit add shadcn`                       | Add an add-on                                                        |
 | `pnpm buildkit config set i18n.locales=en,fr,de` | Change an option                                                     |
 | `pnpm buildkit upgrade`                          | Move to the installed catalog, merging template fixes into your code |
 | `pnpm buildkit check`                            | Fail when generated files or the lock are out of date                |

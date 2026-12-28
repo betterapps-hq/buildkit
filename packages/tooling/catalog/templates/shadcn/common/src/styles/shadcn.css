@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "@buildkitgg/shadcn/tailwind.css";
+
+/* shadcn’s colors are light until <html> has the `dark` class, so the browser’s own scrollbars and controls match. */
+:root:not(.dark) {
+  color-scheme: light;
+}
+
+:root.dark {
+  color-scheme: dark;
+}
+
+/* Tailwind removes the browser’s heading sizes, margins and link underlines. The starter pages get theirs back here. */
+@layer base {
+  .page > h1 {
+    margin-block: 1rem;
+    font-size: 1.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .page > p {
+    margin-block: 1rem;
+  }
+
+  .page > a,
+  .page > button {
+    text-decoration: underline;
+  }
+}

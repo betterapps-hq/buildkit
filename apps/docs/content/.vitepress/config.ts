@@ -41,6 +41,7 @@ export default defineConfig({
         text: "Start here",
         items: [
           { text: "Introduction", link: "/" },
+          { text: "Forms", link: "/forms/" },
           { text: "API reference", link: "/reference/" }
         ]
       },
