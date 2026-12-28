@@ -1,14 +1,15 @@
 # @buildkitgg/storybook-config
 
-Shared Storybook configuration for React and Vite: a base `main` config with the accessibility and Vitest addons, a base
-preview, and frames that give example stories a consistent layout.
+Shared Storybook 11 configuration for React and Vite: a base `main` config with the accessibility and Vitest addons, a
+base preview, and frames that give example stories a consistent layout.
 
 ```sh
 pnpm add -D @buildkitgg/storybook-config storybook @storybook/react-vite
 ```
 
-Your app installs `storybook` for its CLI and `@storybook/react-vite` for story types such as `Meta` and `StoryObj`. It
-needs React 19.2 or later.
+Your app installs `storybook` for its CLI and `@storybook/react-vite` for story types such as `Meta` and `StoryObj`.
+Keep both on the Storybook version this package depends on. The app also needs React 19.2 or later, and TypeScript 5.9,
+6, or 7.1 or later. Storybook uses TypeScript to find your components' props, which TypeScript 7.0 can't do.
 
 ## Main config
 
@@ -25,9 +26,12 @@ export default defineMain({
 ```
 
 The base uses the `@storybook/react-vite` framework, adds `@storybook/addon-a11y` and `@storybook/addon-vitest`, and
-turns off telemetry. Your app doesn't install those addons: the base names them by path, from this package's own
-dependencies, because Storybook resolves names from your app's folder, where pnpm doesn't put them. Add app-specific
-addons, such as Chromatic's, under `addons` yourself.
+turns off telemetry and `project.json`, the metadata file whose generation can hang builds on Windows. Your app doesn't
+install those addons: the base names them by path, from this package's own dependencies, because Storybook resolves
+names from your app's folder, where pnpm doesn't put them. Add app-specific addons, such as Chromatic's, under `addons`
+yourself.
+
+Order the sidebar with `storySorts` here. Storybook doesn't read a sort order from the preview.
 
 Run the Vitest addon's story tests in CI only. They're too slow to run on every local test pass, so keep them out of the
 test project your app runs locally.
