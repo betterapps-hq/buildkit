@@ -1,3 +1,4 @@
+import { Suspense } from "react"
 import { AppPackages } from "./sections/AppPackages/AppPackages"
 import { DevTools } from "./sections/DevTools/DevTools"
 import { Footer } from "./sections/Footer"
@@ -6,6 +7,7 @@ import { Hero } from "./sections/Hero"
 import { PackageLayers } from "./sections/PackageLayers"
 import { Start } from "./sections/Start"
 
+/** Each boundary hydrates on its own, so a long page doesn't hold up the first scroll or tap. */
 export function App() {
   return (
     <>
@@ -15,12 +17,22 @@ export function App() {
       <Header />
       <main id="main" tabIndex={-1}>
         <Hero />
-        <AppPackages />
-        <PackageLayers />
-        <DevTools />
-        <Start />
+        <Suspense>
+          <AppPackages />
+        </Suspense>
+        <Suspense>
+          <PackageLayers />
+        </Suspense>
+        <Suspense>
+          <DevTools />
+        </Suspense>
+        <Suspense>
+          <Start />
+        </Suspense>
       </main>
-      <Footer />
+      <Suspense>
+        <Footer />
+      </Suspense>
     </>
   )
 }
