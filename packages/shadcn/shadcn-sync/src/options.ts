@@ -51,6 +51,8 @@ export interface SyncSettings {
   readonly css: CssMode
   /** `rtl` has the shadcn CLI write logical classes (`ms-2`, `start-0`) and flip directional icons for right-to-left. */
   readonly direction: Direction
+  /** Goes before every class, as in `ui:flex` for `ui`, so the components can run in someone else's app. Empty for none. */
+  readonly prefix: string
 }
 
 export const defaultSettings: SyncSettings = {
@@ -59,7 +61,8 @@ export const defaultSettings: SyncSettings = {
   style: DEFAULT_PRESET_CONFIG.style,
   theme: DEFAULT_PRESET_CONFIG.baseColor,
   css: "compiled",
-  direction: "ltr"
+  direction: "ltr",
+  prefix: ""
 }
 
 /** Raw flag values as citty parses them; anything missing takes its default. */
@@ -70,9 +73,10 @@ export interface SettingFlags {
   readonly theme?: string | undefined
   readonly css?: string | undefined
   readonly direction?: string | undefined
+  readonly prefix?: string | undefined
 }
 
-export const settingKeys = ["base", "icons", "style", "theme", "css", "direction"] as const
+export const settingKeys = ["base", "icons", "style", "theme", "css", "direction", "prefix"] as const
 
 /** Whether any setting flag was given. */
 export function hasSettingFlags(flags: SettingFlags): boolean {
@@ -99,13 +103,21 @@ export function parseSettings(flags: SettingFlags, base: SyncSettings = defaultS
     throw new SyncError("configuration", `--icons ${icons} isn't an icon library id or a package name.`)
   }
 
+  const prefix = flags.prefix ?? base.prefix
+
+  // Tailwind takes nothing else in a prefix.
+  if (!/^[a-z]*$/.test(prefix)) {
+    throw new SyncError("configuration", `--prefix ${prefix} isn't valid. Use lowercase letters only, such as "ui".`)
+  }
+
   return {
     base: pick("base", flags.base ?? base.base, bases),
     icons,
     style: pick("style", flags.style ?? base.style, styles),
     theme: pick("theme", flags.theme ?? base.theme, themes),
     css: pick("css", flags.css ?? base.css, cssModes),
-    direction: pick("direction", flags.direction ?? base.direction, directions)
+    direction: pick("direction", flags.direction ?? base.direction, directions),
+    prefix
   }
 }
 

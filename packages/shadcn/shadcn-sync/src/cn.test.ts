@@ -24,7 +24,7 @@ describe("swapCnImports", () => {
 
     swapCnImports(project, "/src")
 
-    expect(project.getSourceFileOrThrow("/src/lib/utils.ts").getFullText()).toBe(cnSource)
+    expect(project.getSourceFileOrThrow("/src/lib/utils.ts").getFullText()).toBe(cnSource(""))
     expect(project.getSourceFileOrThrow("/src/ui/button.tsx").getFullText()).toContain(
       'import { cn } from "../lib/utils"'
     )

@@ -24,7 +24,8 @@ describe("parseSettings", () => {
     [{ style: "nope" }, "--style nope isn't valid. Use nova,"],
     [{ theme: "slate" }, "--theme slate isn't valid. Use neutral, stone,"],
     [{ icons: "../icons" }, "--icons ../icons isn't an icon library id or a package name."],
-    [{ direction: "auto" }, "--direction auto isn't valid. Use ltr or rtl."]
+    [{ direction: "auto" }, "--direction auto isn't valid. Use ltr or rtl."],
+    [{ prefix: "my-ui" }, '--prefix my-ui isn\'t valid. Use lowercase letters only, such as "ui".']
   ])("rejects %o", (flags, message) => {
     expect(() => parseSettings(flags)).toThrow(message)
   })
@@ -67,6 +68,14 @@ describe("sync scripts", () => {
     expect(withSettings(rtl, defaultSettings)).toBe(
       "shadcn-sync sync --base base --icons=lucide --style nova --direction ltr && echo done"
     )
+  })
+
+  it("reads, sets and takes back a prefix", () => {
+    const prefixed = withSettings(command, { ...defaultSettings, prefix: "ui" })
+
+    expect(prefixed).toBe("shadcn-sync sync --base base --icons=lucide --style nova --prefix ui && echo done")
+    expect(scriptFlags(prefixed).prefix).toBe("ui")
+    expect(withSettings(prefixed, defaultSettings)).toBe(command)
   })
 
   it("prefers the postinstall, then any script that runs sync", () => {

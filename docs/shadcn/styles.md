@@ -2,9 +2,10 @@
 
 [shadcn components](README.md)
 
-Sync builds the whole shadcn catalog for one set of choices: primitives, style, theme, icons, CSS and text direction.
-The installer asks for all of them except direction, which you set with `--direction` when you need it. The
-`postinstall` records the choices as flags, leaving out `--css` and `--direction` while they're the defaults:
+Sync builds the whole shadcn catalog for one set of choices: primitives, style, theme, icons, CSS, text direction and
+class prefix. The installer asks for all of them except the last two, which you set with `--direction` and `--prefix`
+when you need them. The `postinstall` records the choices as flags, leaving out `--css`, `--direction` and `--prefix`
+while they're the defaults:
 
 ```json
 {
@@ -46,6 +47,11 @@ built once (see [Tailwind mode](../../packages/shadcn/shadcn-sync/README.md#tail
 
 `--direction rtl` has the shadcn CLI write logical classes that follow the page's `dir`, for apps in right-to-left
 languages. See [text direction and labels](localization.md).
+
+## Prefix
+
+`--prefix ui` starts every class with `ui:`, for components that run inside other people's apps. They still follow the
+app's shadcn theme. See [Prefix](../../packages/shadcn/shadcn-sync/README.md#prefix).
 
 ## Changing a choice
 

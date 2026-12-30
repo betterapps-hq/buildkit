@@ -1,5 +1,14 @@
+import postcss from "postcss"
 import { describe, expect, it } from "vite-plus/test"
-import { checkTailwindStylesheet, compileStyles, specificity, tailwindInput, tailwindStylesheet } from "./css.js"
+import {
+  checkPrefixed,
+  checkTailwindStylesheet,
+  compileStyles,
+  readPrefix,
+  specificity,
+  tailwindInput,
+  tailwindStylesheet
+} from "./css.js"
 
 const cliCss = `@import "tailwindcss";
 @import "tw-animate-css";
@@ -51,7 +60,7 @@ describe("specificity", () => {
 
 describe("tailwindInput", () => {
   it("swaps Tailwind's full import for its theme and utilities and drops the CLI's base layer", () => {
-    const input = tailwindInput(cliCss)
+    const input = tailwindInput(cliCss, process.cwd())
 
     expect(input).toContain('@import "tailwindcss/theme.css" layer(theme);')
     expect(input).not.toContain('@import "tailwindcss";')
@@ -100,15 +109,128 @@ describe("compileStyles", () => {
   })
 })
 
-describe("tailwindStylesheet", () => {
-  // The CLI's stylesheet maps every color its base layer applies; the shared fixture maps only the primary.
-  const styleCss = cliCss
-    .replace('@import "tw-animate-css";', '@import "tw-animate-css";\n@import "shadcn/tailwind.css";')
-    .replace(
-      "--color-primary: var(--primary);",
-      "--color-primary: var(--primary);\n  --color-background: var(--primary);"
+// The CLI's stylesheet maps every color its base layer applies; the shared fixture maps only the primary.
+const styleCss = cliCss
+  .replace('@import "tw-animate-css";', '@import "tw-animate-css";\n@import "shadcn/tailwind.css";')
+  .replace(
+    "--color-primary: var(--primary);",
+    "--color-primary: var(--primary);\n  --color-background: var(--primary);"
+  )
+
+describe("a prefix", async () => {
+  const base = process.cwd()
+  const prefix = await readPrefix("ui", styleCss, base, ['"[.border-b]:pb-2 [&_.recharts-dot]:p-0"', "props.children"])
+
+  const words = [
+    "flex",
+    "p-4",
+    "md:hover:bg-primary",
+    "animate-in",
+    "slide-in-from-top-2",
+    "animate-spin",
+    "shimmer",
+    "ring-3"
+  ]
+
+  const compiled = async (own: readonly string[], option?: typeof prefix) => {
+    const styles = await compileStyles(
+      styleCss,
+      base,
+      new Set(own),
+      new Map([["one", new Set(own)]]),
+      undefined,
+      option
     )
 
+    return `${styles.shared}\n${styles.components.get("one")}`
+  }
+
+  it("knows the theme's variables, without those the page sets itself", () => {
+    expect([...prefix.themeVariables]).toEqual(expect.arrayContaining(["--spacing", "--radius-md", "--color-primary"]))
+    expect(prefix.themeVariables).not.toContain("--primary")
+    expect(prefix.themeVariables).not.toContain("--radius")
+  })
+
+  it("tells utilities in a selector from other classes, and finds them with and without the prefix", async () => {
+    expect([...prefix.namedClasses]).toEqual(["border-b"])
+
+    const css = await compiled(["ui:[:is(.border-b,[class~='ui:border-b'])]:pb-2"], prefix)
+
+    expect(css).toContain(":is(:is(.border-b, [class~='ui:border-b'])) {")
+  })
+
+  it("changes only names in the compiled CSS", async () => {
+    const own = await compiled(
+      words.map((word) => `ui:${word}`),
+      prefix
+    )
+
+    const plain = await compiled(words)
+
+    const upTo = (css: string) =>
+      css.slice(0, css.indexOf("@layer base {")).replaceAll(/:where\((:root|\.dark)\)/g, "$1")
+
+    expect(
+      upTo(own)
+        .replaceAll("ui\\:", "")
+        .replaceAll("--ui-", "--")
+        .replaceAll(/\bui-(?=[a-z])/g, "")
+    ).toBe(upTo(plain))
+  })
+
+  it("leaves nothing in the compiled CSS that another stylesheet on the page could share", async () => {
+    const root = postcss.parse(
+      await compiled(
+        words.map((word) => `ui:${word}`),
+        prefix
+      )
+    )
+
+    const shared = new Set<string>()
+
+    root.walkAtRules(/^(property|keyframes)$/, (rule) => {
+      shared.add(rule.params)
+    })
+    root.walkDecls(/^--tw-/, (declaration) => {
+      shared.add(declaration.prop)
+    })
+    expect([...shared].filter((name) => !/^(--)?ui-/.test(name))).toEqual([])
+
+    const classes = new Set<string>()
+
+    root.walkRules((rule) => {
+      for (const [name] of rule.selector.matchAll(/\.(?:\\.|[\w-])+/g)) {
+        classes.add(name)
+      }
+    })
+    expect([...classes].filter((name) => !name.startsWith(String.raw`.ui\:`))).toEqual([".dark"])
+    // The theme keeps shadcn's names and gives way to any other, so the components take the colors of the app they run in.
+    expect(root.toString()).toContain("background-color: var(--primary)")
+    expect(root.toString()).toMatch(/:where\(:root\) \{\s*--primary:/)
+    expect(root.toString()).toContain(':where(a)[data-slot][class*="ui:"]')
+  })
+
+  it("prepares the stylesheet for an app's Tailwind with the same prefix", async () => {
+    const css = await checkTailwindStylesheet(
+      tailwindStylesheet(styleCss, base, undefined, prefix),
+      base,
+      ["ui:data-open:bg-primary", "ui:slide-in-from-top-2"],
+      prefix
+    )
+
+    expect(css).toContain(String.raw`.ui\:data-open\:bg-primary`)
+    expect(css).toContain("calc(2*var(--ui-spacing)*-1)")
+  })
+
+  it("stops on a class list that didn't get the prefix", async () => {
+    const check = (text: string) => checkPrefixed(styleCss, base, [{ path: "card.tsx", text }], prefix)
+
+    await expect(check("Close the menu")).resolves.toBeUndefined()
+    await expect(check("flex p-4")).rejects.toThrow('"flex p-4" in card.tsx')
+  })
+})
+
+describe("tailwindStylesheet", () => {
   it("sources the generated JavaScript and inlines the style's imports, leaving Tailwind to the app", () => {
     const stylesheet = tailwindStylesheet(styleCss, process.cwd(), "@acme/icons/styles.css")
 

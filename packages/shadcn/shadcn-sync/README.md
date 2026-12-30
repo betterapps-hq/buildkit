@@ -81,7 +81,7 @@ terminal, `sync` in an app that isn't set up yet runs the installer.
 
 Run `update` and `set` by hand, for example `pnpm exec shadcn-sync set --icons phosphor`. They read the other settings
 from the script that runs sync, which is the `postinstall` unless another script runs it. At a terminal, `set` asks for
-each setting you didn't pass, except direction, and confirms before it applies them.
+each setting you didn't pass, except direction and prefix, and confirms before it applies them.
 
 The CLI asks questions only at a terminal, outside CI, and never during an install. A setting passed as a flag skips its
 question, and `--yes` skips them all and installs whatever is missing.
@@ -96,6 +96,7 @@ question, and `--yes` skips them all and installs whatever is missing.
 | `--theme`     | `neutral`, `stone`, `zinc`, `gray`, `mauve`, `olive`, `mist`, `taupe`        | `neutral`  |
 | `--css`       | `compiled`, `tailwind` (see [CSS](#css))                                     | `compiled` |
 | `--direction` | `ltr`, `rtl` (see [Right to left](#right-to-left))                           | `ltr`      |
+| `--prefix`    | Lowercase letters, such as `ui` (see [Prefix](#prefix))                      | None       |
 | `--yes`, `-y` | Don't ask; install what's missing (installer and `set`)                      | `false`    |
 | `--force`     | Rebuild even when the output is current (`sync` only)                        | `false`    |
 | `--verbose`   | Log each stage                                                               | `false`    |
@@ -139,7 +140,7 @@ Classes are stock shadcn, so `className` overrides merge the usual way.
 
 By default, sync compiles the CSS itself (`--css compiled`). Every stylesheet it writes is in a cascade layer, so your
 own unlayered CSS overrides the components without specificity tricks. Because classes aren't prefixed, a class of your
-own named like a Tailwind utility (`grid`, `flex`) also applies to the components.
+own named like a Tailwind utility (`grid`, `flex`) also applies to the components. A [prefix](#prefix) prevents that.
 
 The compiled CSS doesn't reset your page. A small base layer gives only the elements with a `data-slot`, which every
 component part has, the defaults Tailwind's Preflight would.
@@ -167,6 +168,36 @@ It holds what `shadcn init` would add to the app's stylesheet:
 The app's own classes can use all of these too. Preflight and the rest of the theme stay the app's own. Tailwind scans
 the whole generated package, so the app's CSS holds the classes of every component, not just the ones it imports. The
 installer asks for this mode when the app has Tailwind installed.
+
+## Prefix
+
+Pass `--prefix` when the components run inside other people's apps, such as in a component library you publish. With
+`--prefix ui`, every class starts with `ui:`, as in `ui:flex`, so the components and the app don't change each other:
+
+- A class of the app's own, such as `.grid`, doesn't apply to the components, and theirs don't apply to the app.
+- Animations and Tailwind's internal variables get the prefix too, so the app can run a Tailwind of its own, of any
+  version.
+- The small base layer covers only elements with a prefixed class, so shadcn components of the app's own stay as they
+  are.
+
+The components still follow the app's shadcn theme. The theme's variables keep shadcn's names, so `ui:bg-primary` takes
+its color from the app's `--primary`, in dark mode as well. The colors and radius that `--theme` picks count only where
+the app doesn't set its own.
+
+`cn` compares classes without the prefix, so people can style the components with their own Tailwind: a `className` of
+`p-12` replaces `ui:p-4`.
+
+The CSS stays in cascade layers, so an app's unlayered rule for a plain element, such as `button`, still overrides the
+components. An icon adapter's stylesheet keeps the names it came with.
+
+In [Tailwind mode](#tailwind-mode), import Tailwind with the same prefix:
+
+```css
+@import "tailwindcss" prefix(ui);
+@import "@buildkitgg/shadcn/tailwind.css";
+```
+
+To take the prefix off again, run `pnpm exec shadcn-sync set --prefix ""`.
 
 ## Right to left
 

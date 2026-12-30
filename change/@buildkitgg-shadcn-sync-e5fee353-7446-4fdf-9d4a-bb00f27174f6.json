@@ -1,0 +1,7 @@
+{
+  "type": "minor",
+  "comment": "Add --prefix, which puts a prefix on every class for components that run in other people's apps",
+  "packageName": "@buildkitgg/shadcn-sync",
+  "email": "ajcraswell@gmail.com",
+  "dependentChangeType": "patch"
+}

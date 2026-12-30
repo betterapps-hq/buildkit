@@ -18,7 +18,8 @@ describe("importStyles", () => {
         { path: "lib/highlighter.tsx", values: ["highlightCode"], types: [] }
       ],
       packages: [],
-      candidates: new Map()
+      candidates: new Map(),
+      unprefixed: []
     }
 
     importStyles(prepared, "/src", new Set(["lib/highlighter.tsx"]))

@@ -3,8 +3,10 @@ import { detection, localeCookie, locales, localizedUrls, sourceLocale, type Loc
 /** Languages written right to left. */
 const rightToLeft = new Set(["ar", "ckb", "dv", "fa", "he", "ks", "ps", "sd", "ug", "ur", "yi"])
 
+const supported = new Set<string>(locales)
+
 export function isLocale(value: string): value is Locale {
-  return locales.some((locale) => locale === value)
+  return supported.has(value)
 }
 
 /** The supported locale that best matches a language tag: the same tag, or the same language, such as fr for fr-CA. */

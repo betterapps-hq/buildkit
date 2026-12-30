@@ -3,6 +3,7 @@ import { dirname, resolve } from "node:path"
 import postcss, { type AtRule, type ChildNode, type Container, type Root, type Rule } from "postcss"
 import { compile } from "tailwindcss"
 import { SyncError } from "./errors.js"
+import { prefixStylesheet, renameGlobals, selectorNames, type ClassPrefix, type UnprefixedText } from "./prefix.js"
 import { resolveFile } from "./resolve.js"
 
 /** Tailwind's layers, then the per-rule sublayers of `utilities` that keep its order across files. */
@@ -64,10 +65,20 @@ const scopedBase = `@layer base {
 `
 
 /**
+ * The scoped base layer for prefixed components. An app they run in can have shadcn components of its own, which carry
+ * a `data-slot` as well, so only elements with one of the prefixed classes count.
+ */
+function prefixedBase(prefix: string) {
+  const own = `[class*="${prefix}:"]`
+
+  return scopedBase.replaceAll("[data-slot]", `[data-slot]${own}`).replaceAll("[class])", `${own})`)
+}
+
+/**
  * Turns the CLI's stylesheet into Tailwind input without Preflight: Tailwind's theme and utilities in their layers,
  * and the CLI's own base layer swapped for the scoped one.
  */
-export function tailwindInput(cliCss: string): string {
+export function tailwindInput(cliCss: string, base: string, prefix?: ClassPrefix): string {
   const root = postcss.parse(cliCss)
 
   root.walkAtRules("import", (rule) => {
@@ -81,7 +92,40 @@ export function tailwindInput(cliCss: string): string {
     }
   })
 
-  return `${tailwindLayers}\n@import "tailwindcss/theme.css" layer(theme);\n@import "tailwindcss/utilities.css" layer(utilities);\n${root.toString()}\n`
+  let option = ""
+
+  if (prefix) {
+    inlineImports(root, base)
+    prefixStylesheet(root, prefix)
+    option = ` prefix(${prefix.name})`
+  }
+
+  return `${tailwindLayers}\n@import "tailwindcss/theme.css" layer(theme)${option};\n@import "tailwindcss/utilities.css" layer(utilities)${option};\n${root.toString()}\n`
+}
+
+/** Every variable Tailwind's theme has once the CLI's stylesheet is added to it, such as `--spacing` or `--color-card`. */
+function themeVariables(cliCss: string, base: string): ReadonlySet<string> {
+  const names = new Set<string>()
+  const own = postcss.parse(cliCss)
+
+  inlineImports(own, base)
+
+  for (const root of [postcss.parse(readFileSync(stylesheetPath("tailwindcss/theme.css", base), "utf8")), own]) {
+    root.walkAtRules("theme", (theme) => {
+      // Tailwind never writes the variables of a reference theme, so a `var()` with such a name reads the page's own.
+      if (/\breference\b/.test(theme.params)) {
+        return
+      }
+
+      theme.each((node) => {
+        if (node.type === "decl") {
+          names.add(node.prop)
+        }
+      })
+    })
+  }
+
+  return names
 }
 
 /** Finds a stylesheet an `@import` names, the way Tailwind resolves it: relative to the importer, or a package's CSS. */
@@ -121,10 +165,19 @@ function inlineImports(container: Container<ChildNode>, from: string) {
  * mapping and the style's base layer, with the style's imports (shadcn's custom variants and animations, and
  * tw-animate-css) inlined so nothing has to resolve from the generated folder.
  */
-export function tailwindStylesheet(cliCss: string, base: string, iconStyles: string | undefined): string {
+export function tailwindStylesheet(
+  cliCss: string,
+  base: string,
+  iconStyles: string | undefined,
+  prefix?: ClassPrefix
+): string {
   const root = postcss.parse(cliCss)
 
   inlineImports(root, base)
+
+  if (prefix) {
+    prefixStylesheet(root, prefix)
+  }
 
   // Tailwind needs imports before everything else, so the icon library's stylesheet comes first.
   const iconImport = iconStyles ? `@import ${JSON.stringify(iconStyles)} layer(base);\n` : ""
@@ -139,10 +192,11 @@ export function tailwindStylesheet(cliCss: string, base: string, iconStyles: str
 export async function checkTailwindStylesheet(
   stylesheet: string,
   base: string,
-  candidates: Iterable<string>
+  candidates: Iterable<string>,
+  prefix?: ClassPrefix
 ): Promise<string> {
   // The icon library's stylesheet resolves from the app, not from the temp project this runs in.
-  const input = `@import "tailwindcss";\n${stylesheet.replace(/^@import (?!"tailwindcss").*\n/m, "")}`
+  const input = `@import "tailwindcss"${prefix ? ` prefix(${prefix.name})` : ""};\n${stylesheet.replace(/^@import (?!"tailwindcss").*\n/m, "")}`
 
   return (await compileCandidates(input, base, candidates)).toString()
 }
@@ -165,6 +219,53 @@ async function compileCandidates(input: string, base: string, candidates: Iterab
   })
 
   return postcss.parse(compiler.build([...candidates]))
+}
+
+/** Finds out what a prefix has to change in the CLI's stylesheet and in `sources`, the text of every module. */
+export async function readPrefix(
+  name: string,
+  cliCss: string,
+  base: string,
+  sources: readonly string[]
+): Promise<ClassPrefix> {
+  const names = new Set(sources.flatMap(selectorNames))
+  const css = (await compileCandidates(tailwindInput(cliCss, base), base, names)).toString()
+
+  return {
+    name,
+    themeVariables: themeVariables(cliCss, base),
+    namedClasses: new Set([...names].filter((entry) => css.includes(`${classSelector(entry)} {`)))
+  }
+}
+
+/** A class as a selector writes it. */
+function classSelector(name: string) {
+  return `.${name.replace(/[^\w-]/g, String.raw`\$&`)}`
+}
+
+/**
+ * Fails when a string that didn't get the prefix is a class list after all: when Tailwind knows every word in it. A
+ * component would lose those styles without a word, since nothing else would ask for them.
+ */
+export async function checkPrefixed(
+  cliCss: string,
+  base: string,
+  unprefixed: readonly UnprefixedText[],
+  prefix: ClassPrefix
+) {
+  const wordsOf = (text: string) => text.split(/\s+/).filter(Boolean)
+  const candidates = new Set(unprefixed.flatMap(({ text }) => wordsOf(text)).map((word) => `${prefix.name}:${word}`))
+  const css = (await compileCandidates(tailwindInput(cliCss, base, prefix), base, candidates)).toString()
+  const isClass = (word: string) => css.includes(classSelector(`${prefix.name}:${word}`))
+  const missed = unprefixed.filter(({ text }) => wordsOf(text).every(isClass))
+
+  if (missed.length > 0) {
+    throw new SyncError(
+      "css",
+      `These classes didn't get the ${prefix.name}: prefix, because sync doesn't know this way of setting them:\n${missed.map(({ path, text }) => `"${text}" in ${path}`).join("\n")}`,
+      true
+    )
+  }
 }
 
 /** One output rule with the at-rules it sits in, such as a `@media` variant. */
@@ -441,10 +542,22 @@ export async function compileStyles(
   base: string,
   allCandidates: ReadonlySet<string>,
   componentCandidates: ReadonlyMap<string, ReadonlySet<string>>,
-  iconStyles: string | undefined
+  iconStyles: string | undefined,
+  prefix?: ClassPrefix
 ): Promise<CompiledStyles> {
-  const input = tailwindInput(cliCss)
-  const full = await compileCandidates(input, base, allCandidates)
+  const input = tailwindInput(cliCss, base, prefix)
+
+  const compileOwn = async (candidates: Iterable<string>) => {
+    const root = await compileCandidates(input, base, candidates)
+
+    if (prefix) {
+      renameGlobals(root, prefix)
+    }
+
+    return root
+  }
+
+  const full = await compileOwn(allCandidates)
   const utilities = utilitiesLayer(full)
   const all = utilities ? leaves(utilities) : []
   const layers = assignLayers(all)
@@ -475,11 +588,11 @@ export async function compileStyles(
   }
 
   const iconImport = iconStyles ? `@import ${JSON.stringify(iconStyles)} layer(base);\n` : ""
-  const shared = `${order}${iconImport}${full.toString().trim()}\n${scopedBase}`
+  const shared = `${order}${iconImport}${full.toString().trim()}\n${prefix ? prefixedBase(prefix.name) : scopedBase}`
   const components = new Map<string, string>()
 
   for (const [name, candidates] of componentCandidates) {
-    const own = utilitiesLayer(await compileCandidates(input, base, candidates))
+    const own = utilitiesLayer(await compileOwn(candidates))
     const grouped = new Map<number, string[]>()
 
     for (const leaf of own ? leaves(own) : []) {
