@@ -1,5 +1,6 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
+import { pathToFileURL } from "node:url"
 import { runCommand } from "citty"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { main } from "./cli.js"
@@ -180,6 +181,30 @@ describe("shadcn-sync", () => {
     expect(stylesheet).toContain("@custom-variant data-open")
     expect(stylesheet).toContain("@theme inline")
     expect(stylesheet).not.toContain('@import "tailwindcss"')
+  })
+
+  it("puts a prefix on every class, and merges an app's own classes over them", async () => {
+    const result = await cli("set", "--css", "compiled", "--prefix", "ui")
+
+    expect(result.errors).toBe("")
+    expect(JSON.parse(read("package.json")).scripts.postinstall).toBe(
+      "shadcn-sync sync --icons @buildkitgg/shadcn-icons-fluent --css compiled --prefix ui"
+    )
+    expect(read(`${outputFolder}/ui/button.js`)).toContain("ui:rounded-[min(var(--ui-radius-md),10px)]")
+    // The shadcn CLI's own prefix setting misses these, inside `mergeProps`.
+    expect(read(`${outputFolder}/ui/bubble.js`)).toContain('"ui:w-fit ui:max-w-full')
+    expect(read(`${outputFolder}/components/button/styles.css`)).toContain(String.raw`.ui\:inline-flex {`)
+
+    const { cn } = await import(pathToFileURL(join(output, "lib/utils.js")).href)
+
+    expect(cn("ui:p-4 ui:flex", { "ui:text-sm": true }, "p-12 card")).toBe("ui:flex ui:text-sm p-12 card")
+    expect(cn("ui:hover:bg-muted", "hover:bg-red-500", undefined)).toBe("hover:bg-red-500")
+    expect(cn("p-12", "ui:p-4")).toBe("ui:p-4")
+    expect(cn("card card", "ui:flex ui:flex")).toBe("card card ui:flex")
+    expect(cn()).toBe("")
+
+    expect((await cli("set", "--prefix", "")).errors).toBe("")
+    expect(read(`${outputFolder}/ui/button.js`)).toContain('"group/button inline-flex')
   })
 
   it("stops on icons an adapter doesn't map and keeps the previous output", async () => {

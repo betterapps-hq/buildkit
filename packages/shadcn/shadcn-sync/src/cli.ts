@@ -22,6 +22,11 @@ const settingArgs = {
     type: "string",
     description: "Text direction: ltr, or rtl for logical classes that follow the page's dir",
     valueHint: "direction"
+  },
+  prefix: {
+    type: "string",
+    description: "Put this before every class, such as ui for ui:flex, for components that run in other apps",
+    valueHint: "letters"
   }
 } as const
 

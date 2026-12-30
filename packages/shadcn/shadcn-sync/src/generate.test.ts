@@ -30,7 +30,8 @@ const identity = {
     style: "nova",
     theme: "neutral",
     css: "compiled" as const,
-    direction: "ltr" as const
+    direction: "ltr" as const,
+    prefix: ""
   },
   snapshot: "sha256-snapshot",
   fingerprint: "sha256-fingerprint",

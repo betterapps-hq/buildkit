@@ -44,14 +44,15 @@ managers and monorepos.
 
 ## Choices
 
-| Option        | Picks                                                            |
-| ------------- | ---------------------------------------------------------------- |
-| `--base`      | The primitives: `base` (Base UI), `radix` or `aria`              |
-| `--icons`     | A built-in icon library or an icon adapter package               |
-| `--style`     | The shadcn style, such as `nova` or `vega`                       |
-| `--theme`     | The color theme, such as `neutral` or `zinc`                     |
-| `--css`       | `compiled` CSS, or `tailwind` for an app that runs Tailwind      |
-| `--direction` | `ltr`, or `rtl` for logical classes that follow the page's `dir` |
+| Option        | Picks                                                             |
+| ------------- | ----------------------------------------------------------------- |
+| `--base`      | The primitives: `base` (Base UI), `radix` or `aria`               |
+| `--icons`     | A built-in icon library or an icon adapter package                |
+| `--style`     | The shadcn style, such as `nova` or `vega`                        |
+| `--theme`     | The color theme, such as `neutral` or `zinc`                      |
+| `--css`       | `compiled` CSS, or `tailwind` for an app that runs Tailwind       |
+| `--direction` | `ltr`, or `rtl` for logical classes that follow the page's `dir`  |
+| `--prefix`    | Letters before every class, for components in other people's apps |
 
 Imports stay the same when a choice changes. See [choosing what sync builds](styles.md).
 

@@ -13,7 +13,7 @@ import {
 import * as z from "zod"
 import { installedAdapters, publishedAdapters, type AdapterChoice } from "./adapters.js"
 import { SyncError } from "./errors.js"
-import { generatedName } from "./generate.js"
+import { generatedName, tailwindImports } from "./generate.js"
 import { loadAdapter } from "./icons.js"
 import { readJson } from "./json.js"
 import {
@@ -382,7 +382,14 @@ async function apply(request: ApplyRequest, display: Display) {
       : []),
     ...(settings.css === "tailwind" && request.previous?.css !== "tailwind"
       ? [
-          `The components import no CSS. Add @import "${tailwindImport}" after @import "tailwindcss" in the app's stylesheet.`
+          `The components import no CSS. Add @import "${tailwindImport}" after @import "tailwindcss"${settings.prefix && ` prefix(${settings.prefix})`} in the app's stylesheet.`
+        ]
+      : []),
+    ...(settings.css === "tailwind" &&
+    request.previous?.css === "tailwind" &&
+    request.previous.prefix !== settings.prefix
+      ? [
+          `The app's Tailwind needs the same prefix as the components. Import it with @import "tailwindcss"${settings.prefix && ` prefix(${settings.prefix})`}.`
         ]
       : []),
     ...(settings.css === "compiled" && request.previous?.css === "tailwind"
@@ -441,8 +448,7 @@ async function apply(request: ApplyRequest, display: Display) {
     prompts.log.warn(note)
   }
 
-  const sample =
-    settings.css === "tailwind" ? `${pc.cyan(`@import "tailwindcss";\n@import "${tailwindImport}";`)}\n\n` : ""
+  const sample = settings.css === "tailwind" ? `${pc.cyan(tailwindImports(settings.prefix))}\n\n` : ""
 
   prompts.log.message(
     `${sample}${pc.cyan(`import { Button } from "${generatedName}"`)}\n\nSee your choices at ${pc.underline(previewUrl(settings))}`
@@ -579,8 +585,16 @@ async function askSettings(current: SyncSettings, flags: SettingFlags, appDirect
         )
       : current.css)
 
-  // Right to left is only for apps that ask for it with `--direction`, so it isn't asked.
-  return parseSettings({ base, style, theme, icons, css, direction: flags.direction ?? current.direction })
+  // Right to left and a prefix are only for apps that ask for them with a flag, so they aren't asked.
+  return parseSettings({
+    base,
+    style,
+    theme,
+    icons,
+    css,
+    direction: flags.direction ?? current.direction,
+    prefix: flags.prefix ?? current.prefix
+  })
 }
 
 const labels = {
@@ -589,10 +603,11 @@ const labels = {
   theme: "Theme",
   icons: "Icons",
   css: "CSS",
-  direction: "Direction"
+  direction: "Direction",
+  prefix: "Prefix"
 } as const
 
-const shownKeys = ["base", "style", "theme", "icons", "css", "direction"] as const
+const shownKeys = ["base", "style", "theme", "icons", "css", "direction", "prefix"] as const
 const cssTitles = { compiled: "Compiled stylesheets", tailwind: "The app's own Tailwind" } as const
 const directionTitles = { ltr: "Left to right", rtl: "Right to left" } as const
 
@@ -607,6 +622,10 @@ function settingTitle(key: keyof typeof labels, settings: SyncSettings) {
 
   if (key === "direction") {
     return directionTitles[settings.direction]
+  }
+
+  if (key === "prefix") {
+    return settings.prefix || "None"
   }
 
   return key === "icons" ? iconTitle(settings.icons) : titleCase(settings[key])

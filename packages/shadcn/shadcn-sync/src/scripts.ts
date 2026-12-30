@@ -53,7 +53,8 @@ export function addedSyncScript(appDirectory: string, settings: SyncSettings): S
     "shadcn-sync sync",
     ...flags,
     ...(settings.css === defaultSettings.css ? [] : [`--css ${settings.css}`]),
-    ...(settings.direction === defaultSettings.direction ? [] : [`--direction ${settings.direction}`])
+    ...(settings.direction === defaultSettings.direction ? [] : [`--direction ${settings.direction}`]),
+    ...(settings.prefix === defaultSettings.prefix ? [] : [`--prefix ${settings.prefix}`])
   ]
 
   return { name: "postinstall", command: existing ? `${existing} && ${call.join(" ")}` : call.join(" ") }
@@ -65,7 +66,7 @@ export function scriptFlags(command: string): SettingFlags {
   const flags: Partial<Record<(typeof settingKeys)[number], string>> = {}
 
   for (const [index, word] of words.entries()) {
-    const match = /^--(base|icons|style|theme|css|direction)(?:=(.+))?$/.exec(word)
+    const match = /^--(base|icons|style|theme|css|direction|prefix)(?:=(.+))?$/.exec(word)
     const key = settingKeys.find((entry) => entry === match?.[1])
 
     if (key) {
@@ -78,7 +79,7 @@ export function scriptFlags(command: string): SettingFlags {
 
 /**
  * The command with every setting flag in its sync call set to the new value. A flag it didn't have is added unless the
- * new value is the default.
+ * new value is the default, and one whose new value is empty goes.
  */
 export function withSettings(command: string, settings: SyncSettings): string {
   return command.replace(syncCall, (call) => {
@@ -88,7 +89,9 @@ export function withSettings(command: string, settings: SyncSettings): string {
     for (const key of settingKeys) {
       const pattern = new RegExp(`--${key}(=|\\s+)\\S+`)
 
-      if (pattern.test(next)) {
+      if (settings[key] === "") {
+        next = next.replace(new RegExp(`\\s+${pattern.source}`), "")
+      } else if (pattern.test(next)) {
         next = next.replace(pattern, `--${key}$1${settings[key]}`)
       } else if (settings[key] !== defaultSettings[key]) {
         next = `${next} --${key} ${settings[key]}`

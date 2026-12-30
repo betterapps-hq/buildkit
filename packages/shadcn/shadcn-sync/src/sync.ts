@@ -1,12 +1,12 @@
 import { createHash } from "node:crypto"
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
 import pc from "picocolors"
 import postcss from "postcss"
 import * as z from "zod"
-import { checkTailwindStylesheet, compileStyles, tailwindStylesheet } from "./css.js"
+import { checkPrefixed, checkTailwindStylesheet, compileStyles, readPrefix, tailwindStylesheet } from "./css.js"
 import { SyncError } from "./errors.js"
 import {
   checkDependencies,
@@ -23,6 +23,7 @@ import { loadAdapter, type LoadedAdapter } from "./icons.js"
 import { canonicalJson, readJson } from "./json.js"
 import { linkAll, linkMissing, packageTargets } from "./links.js"
 import { baseTitle, isBuiltInIcons, registryStyle, type SyncSettings } from "./options.js"
+import type { ClassPrefix } from "./prefix.js"
 import {
   assertRegistrable,
   dependencySpecifier,
@@ -104,6 +105,13 @@ function fingerprint(settings: SyncSettings, snapshot: RegistrySnapshot, icons: 
   })
 
   return `sha256-${createHash("sha256").update(identity).digest("base64")}`
+}
+
+/** The text of every module the CLI installed. */
+function readModules(root: string) {
+  return readdirSync(root, { recursive: true, encoding: "utf8" })
+    .filter((path) => /\.tsx?$/.test(path))
+    .map((path) => readFileSync(join(root, path), "utf8"))
 }
 
 /** Removes a folder, tolerating Windows keeping a handle open for a moment. */
@@ -248,7 +256,13 @@ async function buildStaging(build: StagingBuild): Promise<StagedBuild> {
   progress({ step: "rewrite" })
 
   const sourceRoot = join(work, "src")
-  const prepared = prepareSources(sourceRoot, adapter?.adapter, settings.icons)
+  const cliCss = readFileSync(join(sourceRoot, "index.css"), "utf8")
+
+  const prefix = settings.prefix
+    ? await readPrefix(settings.prefix, cliCss, sourceRoot, readModules(sourceRoot))
+    : undefined
+
+  const prepared = prepareSources(sourceRoot, adapter?.adapter, settings.icons, prefix)
 
   const targets = packageTargets(prepared.packages, build.appDirectory, true)
 
@@ -265,12 +279,14 @@ async function buildStaging(build: StagingBuild): Promise<StagedBuild> {
 
   const all = new Set([...prepared.candidates.values()].flatMap((words) => [...words]))
 
-  const cliCss = readFileSync(join(sourceRoot, "index.css"), "utf8")
+  if (prefix) {
+    await checkPrefixed(cliCss, sourceRoot, prepared.unprefixed, prefix)
+  }
 
   const css =
     settings.css === "tailwind"
-      ? await tailwindCss(build, cliCss, all)
-      : await compiledCss(build, prepared, cliCss, all)
+      ? await tailwindCss(build, cliCss, all, prefix)
+      : await compiledCss(build, prepared, cliCss, all, prefix)
 
   if (css.mode === "compiled") {
     importStyles(prepared, sourceRoot, new Set(css.shared.keys()))
@@ -316,11 +332,16 @@ async function buildStaging(build: StagingBuild): Promise<StagedBuild> {
 }
 
 /** The stylesheet a Tailwind mode build exports, checked by compiling it after Tailwind with every component class. */
-async function tailwindCss(build: StagingBuild, cliCss: string, candidates: ReadonlySet<string>) {
+async function tailwindCss(
+  build: StagingBuild,
+  cliCss: string,
+  candidates: ReadonlySet<string>,
+  prefix: ClassPrefix | undefined
+) {
   const sourceRoot = join(build.work, "src")
-  const stylesheet = tailwindStylesheet(cliCss, sourceRoot, build.adapter?.adapter.styles)
+  const stylesheet = tailwindStylesheet(cliCss, sourceRoot, build.adapter?.adapter.styles, prefix)
 
-  await checkTailwindStylesheet(stylesheet, sourceRoot, candidates)
+  await checkTailwindStylesheet(stylesheet, sourceRoot, candidates, prefix)
 
   return { mode: "tailwind" as const, stylesheet }
 }
@@ -333,7 +354,8 @@ async function compiledCss(
   build: StagingBuild,
   prepared: PreparedSources,
   cliCss: string,
-  candidates: ReadonlySet<string>
+  candidates: ReadonlySet<string>,
+  prefix: ClassPrefix | undefined
 ) {
   const words = (paths: readonly string[]) =>
     new Set(paths.flatMap((path) => [...(prepared.candidates.get(path) ?? [])]))
@@ -348,7 +370,8 @@ async function compiledCss(
     join(build.work, "src"),
     candidates,
     perModule,
-    build.adapter?.adapter.styles
+    build.adapter?.adapter.styles,
+    prefix
   )
 
   const shared = new Map(

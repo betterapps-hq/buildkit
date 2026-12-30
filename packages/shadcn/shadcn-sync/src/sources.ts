@@ -4,6 +4,7 @@ import type { ShadcnIconAdapter } from "./adapter.js"
 import { swapCnImports } from "./cn.js"
 import { SyncError } from "./errors.js"
 import { applyAdapter, type UnmappedIcon } from "./icons.js"
+import { prefixSources, type ClassPrefix, type UnprefixedText } from "./prefix.js"
 import { packageName } from "./resolve.js"
 
 /** One component the generated package exports: a `ui/` module and what it exports. */
@@ -37,6 +38,8 @@ export interface PreparedSources {
   readonly packages: readonly string[]
   /** Class candidates per source path: every whitespace-separated word in a string or template literal. */
   readonly candidates: ReadonlyMap<string, ReadonlySet<string>>
+  /** With a prefix, the strings that didn't get it and might be classes. */
+  readonly unprefixed: readonly UnprefixedText[]
 }
 
 function slashes(path: string) {
@@ -104,14 +107,22 @@ function exportsOf(file: SourceFile) {
 
 /**
  * Loads the CLI's output from `src/`, points `cn` imports at the swappable module, turns its aliases into relative
- * `.js` imports, applies an icon adapter, and checks that every icon placeholder was replaced and every local import
- * resolves.
+ * `.js` imports, puts the prefix on their classes, applies an icon adapter, and checks that every icon placeholder was
+ * replaced and every local import resolves.
  */
-export function prepareSources(root: string, adapter: ShadcnIconAdapter | undefined, adapterName: string) {
+export function prepareSources(
+  root: string,
+  adapter: ShadcnIconAdapter | undefined,
+  adapterName: string,
+  prefix: ClassPrefix | undefined
+) {
   const project = new Project({ skipAddingFilesFromTsConfig: true })
 
   project.addSourceFilesAtPaths([join(root, "**/*.ts"), join(root, "**/*.tsx")])
-  swapCnImports(project, root)
+
+  const unprefixed = prefix ? prefixSources(project, prefix) : []
+
+  swapCnImports(project, root, prefix?.name)
 
   const files = project.getSourceFiles()
   const unmapped: UnmappedIcon[] = []
@@ -221,7 +232,14 @@ export function prepareSources(root: string, adapter: ShadcnIconAdapter | undefi
     files.map((file) => [posix.relative(rootPath, slashes(file.getFilePath())), literalWords(file)])
   )
 
-  return { project, components, shared, packages: [...packages].toSorted(), candidates } satisfies PreparedSources
+  return {
+    project,
+    components,
+    shared,
+    packages: [...packages].toSorted(),
+    candidates,
+    unprefixed
+  } satisfies PreparedSources
 }
 
 /** The stylesheet of a `hooks/` or `lib/` module, beside it: `lib/highlighter.css` for `lib/highlighter.tsx`. */

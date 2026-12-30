@@ -21,7 +21,7 @@ output. See [Phases](#phases) for what's left.
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | **Sync drives the shadcn CLI**                                             | Sync knows the public registry format and nothing about shadcn's repo           |
 | **Each app commits a registry snapshot**                                   | Installs build from `shadcn-registry.json`; only `update` refreshes it          |
-| **No class prefix**                                                        | Generated classes stay stock shadcn, so `className` overrides merge as usual    |
+| **No class prefix by default**                                             | Stock classes, so `className` overrides merge. `--prefix` adds [one](#prefix)   |
 | **No `--components` option**                                               | Sync always builds the whole catalog                                            |
 | **Icon libraries outside upstream come as adapter packages**               | Anyone can publish one; Buildkit publishes `@buildkitgg/shadcn-icons-fluent`    |
 | **Sync adds the generated package to the app's `dependencies`**            | Linking the generated package is never a manual step                            |
@@ -146,6 +146,7 @@ Settings, taken by the installer, `sync` and `set`:
 | `--theme`     | A shadcn base color: `neutral`, `stone`, `zinc`, `gray`, `mauve`, `olive`, `mist`, `taupe`              | `neutral`  |
 | `--css`       | `compiled`, `tailwind` (see [CSS modes](#css-modes))                                                    | `compiled` |
 | `--direction` | `ltr`, or `rtl`, which sets `rtl: true` in the CLI's `components.json` so it writes logical classes     | `ltr`      |
+| `--prefix`    | Lowercase letters before every class, for components in other people's apps (see [Prefix](#prefix))     | None       |
 
 The bases, styles, themes and icon libraries are read from the pinned shadcn CLI's own data (`shadcn/preset` and
 `shadcn/icons`), so the lists above follow upstream whenever sync moves to a new shadcn version.
@@ -715,8 +716,9 @@ and 30 KB gzipped.
   Button alone is 6.6 KB gzipped (2.8 KB of its own and 3.9 KB shared); the example app's 15 components are 11.6 KB.
 - **App CSS still wins.** Everything sync emits is layered, so the app's own unlayered CSS overrides it without
   specificity tricks.
-- **No prefix.** Classes are stock shadcn, so `cn()` and tailwind-merge resolve `className` overrides the usual way. The
-  flip side: an app class named like a utility, such as `grid`, also applies to the components.
+- **No prefix by default.** Classes are stock shadcn, so `cn()` and tailwind-merge resolve `className` overrides the
+  usual way. The flip side: an app class named like a utility, such as `grid`, also applies to the components. See
+  [Prefix](#prefix) for components that can't accept that.
 - **No Preflight.** Instead, a small base layer gives elements that carry a `data-slot`, which every component part
   does, the Preflight defaults the components rely on: box sizing, margins, borders, form control fonts, list styles and
   link colors. Other elements inside components only get box sizing and the border color. Nothing resets the app's own
@@ -759,6 +761,25 @@ build.
 The app's Tailwind then emits each utility once, for its own classes and the components' together, with Preflight as the
 app configures it. That one import is the only setup `tailwind` mode needs; the scaffolder's templates include it. The
 installer asks which mode to use when the app has `tailwindcss` installed.
+
+### Prefix
+
+`--prefix ui` is for components that run inside other people's apps, such as a published component library. Those apps
+can have a Tailwind and shadcn components of their own, so nothing in the output may share a name with them.
+
+- **Sync adds it, not the shadcn CLI.** The CLI's own setting (`tailwind.prefix` in `components.json`) misses classes
+  deeper in an expression, such as those in `mergeProps`, and drops the quotes in others.
+- **In the sources,** it goes before every class in a `className`, `cn` or `cva`. Theme variables that classes and
+  styles name get it as well, since Tailwind writes `--radius-md` as `--ui-radius-md`. A class another one looks for,
+  such as `border-b` in `[.border-b]:pb-2`, is found with and without the prefix.
+- **A build stops on classes it would miss.** Any other string in which Tailwind knows every word fails the sync, so a
+  new way of setting classes in shadcn can't lose styles silently.
+- **In compiled CSS,** Tailwind's `--tw-*` variables, registered properties and animations get it too.
+- **The theme's variables keep shadcn's names,** in `:where(:root)` and `:where(.dark)`. An app's own values win in any
+  order, so the components follow its shadcn theme.
+- **`cn` merges without looking at the prefix,** so an app's `p-12` replaces `ui:p-4`.
+
+Apart from names, the components have the same styles with a prefix as without.
 
 ## Validation
 
