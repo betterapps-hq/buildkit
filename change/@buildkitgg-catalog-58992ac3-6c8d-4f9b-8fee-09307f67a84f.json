@@ -1,7 +1,0 @@
-{
-  "type": "patch",
-  "comment": "New apps with translations pass Oxlint 1.100, which has a new rule for looking something up in a list",
-  "packageName": "@buildkitgg/catalog",
-  "email": "ajcraswell@gmail.com",
-  "dependentChangeType": "patch"
-}

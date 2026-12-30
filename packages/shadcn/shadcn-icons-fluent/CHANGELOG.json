@@ -2,6 +2,21 @@
   "name": "@buildkitgg/shadcn-icons-fluent",
   "entries": [
     {
+      "date": "Wed, 30 Dec 2026 09:23:26 GMT",
+      "version": "0.1.7",
+      "tag": "@buildkitgg/shadcn-icons-fluent_v0.1.7",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/shadcn-icons-fluent",
+            "comment": "Bump @buildkitgg/shadcn-sync to v0.3.0",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 28 Dec 2026 01:19:09 GMT",
       "version": "0.1.6",
       "tag": "@buildkitgg/shadcn-icons-fluent_v0.1.6",

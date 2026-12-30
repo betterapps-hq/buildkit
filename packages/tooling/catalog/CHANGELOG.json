@@ -2,6 +2,21 @@
   "name": "@buildkitgg/catalog",
   "entries": [
     {
+      "date": "Wed, 30 Dec 2026 09:23:26 GMT",
+      "version": "0.7.2",
+      "tag": "@buildkitgg/catalog_v0.7.2",
+      "comments": {
+        "patch": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/catalog",
+            "commit": "5df51e72d06e5478f1b3aaf98f9a750f62ae5a7a",
+            "comment": "New apps with translations pass Oxlint 1.100, which has a new rule for looking something up in a list"
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 28 Dec 2026 03:43:22 GMT",
       "version": "0.7.1",
       "tag": "@buildkitgg/catalog_v0.7.1",

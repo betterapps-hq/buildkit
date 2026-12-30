@@ -1,8 +1,16 @@
 # Change Log - @buildkitgg/shadcn-icons-fluent
 
-<!-- This log was last generated on Mon, 28 Dec 2026 01:19:09 GMT and should not be manually modified. -->
+<!-- This log was last generated on Wed, 30 Dec 2026 09:23:26 GMT and should not be manually modified. -->
 
 <!-- Start content -->
+
+## 0.1.7
+
+Wed, 30 Dec 2026 09:23:26 GMT
+
+### Patches
+
+- Bump @buildkitgg/shadcn-sync to v0.3.0
 
 ## 0.1.6
 

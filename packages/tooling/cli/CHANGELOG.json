@@ -2,6 +2,21 @@
   "name": "@buildkitgg/cli",
   "entries": [
     {
+      "date": "Wed, 30 Dec 2026 09:23:26 GMT",
+      "version": "0.7.2",
+      "tag": "@buildkitgg/cli_v0.7.2",
+      "comments": {
+        "patch": [
+          {
+            "author": "beachball",
+            "package": "@buildkitgg/cli",
+            "comment": "Bump @buildkitgg/catalog to v0.7.2",
+            "commit": "not available"
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 28 Dec 2026 03:43:22 GMT",
       "version": "0.7.1",
       "tag": "@buildkitgg/cli_v0.7.1",

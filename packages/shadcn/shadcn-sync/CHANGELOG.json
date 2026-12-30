@@ -2,6 +2,21 @@
   "name": "@buildkitgg/shadcn-sync",
   "entries": [
     {
+      "date": "Wed, 30 Dec 2026 09:23:26 GMT",
+      "version": "0.3.0",
+      "tag": "@buildkitgg/shadcn-sync_v0.3.0",
+      "comments": {
+        "minor": [
+          {
+            "author": "ajcraswell@gmail.com",
+            "package": "@buildkitgg/shadcn-sync",
+            "commit": "5df51e72d06e5478f1b3aaf98f9a750f62ae5a7a",
+            "comment": "Add --prefix, which puts a prefix on every class for components that run in other people's apps"
+          }
+        ]
+      }
+    },
+    {
       "date": "Mon, 28 Dec 2026 01:19:09 GMT",
       "version": "0.2.1",
       "tag": "@buildkitgg/shadcn-sync_v0.2.1",
