@@ -62,7 +62,7 @@
     "diff": "9.0.0",
     "jsonc-parser": "3.3.1",
     "magic-string": "1.4.5",
-    "node-diff3": "3.2.1",
+    "node-diff3": "4.0.0",
     "oxc-parser": "0.156.0",
     "semver": "7.8.5",
     "yaml": "2.9.1",
