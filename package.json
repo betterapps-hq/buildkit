@@ -38,7 +38,7 @@
     "knip": "^6.43.0",
     "vite-plus": "catalog:",
     "@betterapps/playbook": "github:betterapps-hq/playbook",
-    "rulesync": "43.5.0",
+    "rulesync": "56.0.1",
     "skills": "1.7.6"
   }
 }
